@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS ক্লাস ২ — Tenancy, Purchasing Options, Elastic IP, Placement Group ও ENI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Hind Siliguri','Noto Sans Bengali','Segoe UI',sans-serif;background:#f4f6fb;color:#1f2937;line-height:1.75;font-size:17px}
+.wrap{max-width:920px;margin:auto;padding:16px}
+header{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;padding:26px 20px;border-radius:14px;margin-bottom:16px}
+header h1{margin:0 0 6px;font-size:1.55em;line-height:1.35}
+header p{margin:0;opacity:.92}
+.card{background:#fff;border-radius:14px;padding:18px 20px;margin:16px 0;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.guide{border-left:5px solid #2563eb}
+.legend span{display:block;margin:4px 0}
+.note{background:#ecfdf5;border-left:5px solid #10b981;padding:10px 14px;border-radius:8px;margin-top:10px}
+.toc ol{padding-left:24px;margin:6px 0}.toc li{margin:3px 0}.toc a{color:#1d4ed8;text-decoration:none}.toc a:hover{text-decoration:underline}
+section h2{margin-top:0;color:#1e3a8a;font-size:1.28em;line-height:1.4}
+.core{background:#eff6ff;border:1px solid #bfdbfe;border-left:5px solid #3b82f6;padding:12px 16px;border-radius:10px;margin-bottom:14px}
+.core b.t{display:block;color:#1d4ed8;margin-bottom:4px}
+.q{border:1px solid #e5e7eb;border-radius:10px;padding:12px 14px;margin:10px 0;background:#fafafa}
+.q.imp{background:#fefce8;border-color:#fde047;border-left:5px solid #eab308}
+.q>p{margin:0 0 6px;font-weight:600}
+.fix{background:#fef2f2;border:1px solid #fecaca;border-left:5px solid #dc2626;padding:12px 14px;border-radius:10px;margin:10px 0}
+details summary{cursor:pointer;color:#2563eb;font-weight:600;outline:none}
+details[open] summary{margin-bottom:6px}
+details>div{background:#fff;border-radius:8px;padding:8px 12px;border:1px dashed #cbd5e1}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:.92em}
+th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#dbeafe}
+code{background:#eef2ff;padding:1px 5px;border-radius:4px;font-size:.9em;word-break:break-word}
+pre{background:#0f172a;color:#e2e8f0;padding:10px 12px;border-radius:8px;overflow-x:auto;font-size:.85em;line-height:1.5}
+.top{display:inline-block;margin-top:10px;font-size:.9em;color:#64748b;text-decoration:none}
+.cheat ul{padding-left:20px}.cheat li{margin:3px 0}.cheat h3{color:#1e3a8a;margin:14px 0 4px;font-size:1.05em}
+@media(max-width:600px){body{font-size:16px}.card{padding:14px}header h1{font-size:1.25em}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header id="top">
+<h1>AWS ক্লাস ২ — EC2 Tenancy, Purchasing Options, Public/Private/Elastic IP, Placement Group ও ENI</h1>
+<p>Novice-দের জন্য প্রশ্নোত্তর ভিত্তিক রিভিশন পেজ</p>
+</header>
+
+<div class="card guide">
+<p><b>📘 নির্দেশনা:</b> প্রতিটা topic-এ আগে ছোট করে মূল ধারণা, তারপর প্রশ্ন। প্রথমে নিজে উত্তর ভাবো, তারপর "উত্তর দেখো" তে ক্লিক করো।</p>
+<div class="legend">
+<span>🟨 হলুদ বক্স = পরীক্ষায় আসার সম্ভাবনা বেশি (শিক্ষক নিজে বলেছেন)।</span>
+<span>🟥 লাল বক্স = ক্লাসে মুখে বলতে গিয়ে যেটা একটু উল্টাপাল্টা হয়েছিল, তার সঠিক রূপ।</span>
+</div>
+<div class="note">📝 <b>পরীক্ষা নিয়ে শিক্ষকের নির্দেশনা:</b> Regions, AZ, Data Center, Edge Location থেকে প্রশ্ন আসে। <b>Purchasing Options</b> (On-Demand, Reserved ইত্যাদি) থেকে অনেক প্রশ্ন আসে। Dedicated Host + BYOL একটা গুরুত্বপূর্ণ প্রশ্ন। Spot Fleet-এর strategy মুখস্থ লাগবে না, শুধু "অনেক Spot (+ On-Demand) চালাতে কী ব্যবহার করবো → Spot Fleet" জানলেই চলবে। Spread আর Partition-এর সর্বোচ্চ instance সংখ্যার হিসাব পরীক্ষায় আসে। CloudShell script পরীক্ষার অংশ না।</div>
+</div>
+
+<div class="card toc">
+<h2>📑 সূচিপত্র</h2>
+<ol>
+<li><a href="#t1">আগের ক্লাসের রিভিউ</a></li>
+<li><a href="#t2">IAM Group, Permission ও CloudShell Script</a></li>
+<li><a href="#t3">Script-এর ভুল সংশোধন ও Student Login</a></li>
+<li><a href="#t4">Tenancy কী? Shared Tenancy</a></li>
+<li><a href="#t5">Dedicated Instance</a></li>
+<li><a href="#t6">Dedicated Host ও BYOL</a></li>
+<li><a href="#t7">Purchasing Options ও On-Demand</a></li>
+<li><a href="#t8">Reserved Instances (Standard)</a></li>
+<li><a href="#t9">Convertible Reserved Instances</a></li>
+<li><a href="#t10">Savings Plans</a></li>
+<li><a href="#t11">Spot Instances</a></li>
+<li><a href="#t12">Spot Fleet</a></li>
+<li><a href="#t13">EC2 Capacity Reservations</a></li>
+<li><a href="#t14">Public IP ও Private IP</a></li>
+<li><a href="#t15">Elastic IP: ডেমো ও খরচ</a></li>
+<li><a href="#t16">Placement Group: Cluster</a></li>
+<li><a href="#t17">Placement Group: Spread</a></li>
+<li><a href="#t18">Placement Group: Partition</a></li>
+<li><a href="#t19">VPC-র প্রাথমিক ধারণা</a></li>
+<li><a href="#t20">Elastic Network Interface (ENI) ও এর বৈশিষ্ট্য</a></li>
+<li><a href="#t21">ENI হ্যান্ডস-অন ডেমো</a></li>
+<li><a href="#t22">ক্লাস শেষের কথা (Free Tier সতর্কতা, Attendance)</a></li>
+<li><a href="#t23">Quick Revision Cheat Sheet</a></li>
+</ol>
+</div>
+
+<!-- t1 -->
+<section id="t1" class="card">
+<h2>১. আগের ক্লাসের রিভিউ</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+আগের ক্লাসগুলোতে যা পড়া হয়েছে: AWS ও IAM, Region/AZ/Data Center/Edge Location, Policy ও Role, MFA, AWS-এ ঢোকার উপায় (Console, CLI, SDK), User Data, Instance Types, Security Group (শুধু Allow) আর SSH।</div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: মুম্বাই (ap-south-1) বেছে instance বানানোর পর AZ দেখাচ্ছে ap-south-1c। এর মানে কী? 1c পুরো down হলে কী হবে?</p>
+<details><summary>উত্তর দেখো</summary><div>Instance আছে 1c AZ-এর কোনো একটা data center-এ। 1c পুরো down হলে তোমার instance-ও down হবে।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ২: Policy কাকে দেওয়া হয় আর Role কাকে?</p>
+<details><summary>উত্তর দেখো</summary><div>IAM <b>Policy</b> দেওয়া হয় user (বা group)-কে। <b>Role</b> দেওয়া হয় AWS service-কে (যেমন EC2)।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৩: AWS-এ ঢোকার উপায়গুলো কী কী?</p>
+<details><summary>উত্তর দেখো</summary><div>Console (UI), CLI, আর programmatically SDK দিয়ে।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৪: User Data কখন ব্যবহার করবে?</p>
+<details><summary>উত্তর দেখো</summary><div>Instance জীবনে <b>প্রথমবার</b> চালু হওয়ার সময় কিছু কাজ আপনাআপনি করাতে চাইলে। এরপর আর চলে না।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৫: কোন instance type নেবে বুঝতে না পারলে কী নেবে? Processor-এর কাজ বেশি হলে কী নেবে?</p>
+<details><summary>উত্তর দেখো</summary><div>নিশ্চিত না হলে General Purpose; CPU-heavy হলে Compute Optimized। এছাড়া Memory, HPC, Accelerated, Storage Optimized আছে।</div></details></div>
+
+<div class="fix"><b>🟥 অসম্পূর্ণ তথ্যের পূরণ:</b> ক্লাসে "Policy → User, Role → Service" বলা হয়েছে।<br>✅ <b>পূর্ণ তথ্য:</b> Policy আসলে User, Group <b>এবং</b> Role সবার সাথেই attach হয়; Role-এর ভেতরেও policy থাকে। আর Role শুধু service না, user বা বাইরের identity-ও "assume" করতে পারে। তবে পরীক্ষার সাধারণ নিয়ম হিসেবে "service-কে permission দিতে Role" মনে রাখো।</div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t2 -->
+<section id="t2" class="card">
+<h2>২. IAM Group, Permission ও CloudShell Script</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+DIPTI-র দেওয়া account-এ শিক্ষক একটা <b>User Group</b> বানিয়েছেন: <code>AWS_SSI_Students</code>, যাতে <b>AdministratorAccess</b> দেওয়া। প্রত্যেক student-এর আলাদা user তৈরি হবে। একটা একটা করে বানাতে অনেক সময় লাগে, তাই <b>CloudShell</b>-এ একটা Bash script দিয়ে loop চালিয়ে সবার user একসাথে বানানো হলো।</div>
+<pre>for name in "${names[@]}"; do
+  aws iam create-user --user-name "$name"
+  echo "User $name created"
+  aws iam create-login-profile --user-name "$name" \
+      --password "TempPass123!" --password-reset-required
+  aws iam add-user-to-group --user-name "$name" --group-name AWS_SSI_Students
+done
+# ফাইল সেভ করে: chmod +x create_users.sh && ./create_users.sh</pre>
+
+<div class="q"><p>প্রশ্ন ১: Student-দের কোন permission দেওয়া হয়েছে? কী সতর্কতা মানতে হবে?</p>
+<details><summary>উত্তর দেখো</summary><div>AdministratorAccess, অর্থাৎ account-এর সবকিছু ব্যবহার করা যাবে। তাই সাবধানে ব্যবহার করতে হবে, অন্যের resource মুছবে না। ক্লাসে যা পড়ানো হয়েছে তা practice করো; অন্য service চালালে কাজ শেষে মুছে দিও। সবার সব কাজ track হয়।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ২: কে কী করছে, কোথা থেকে দেখা যায়?</p>
+<details><summary>উত্তর দেখো</summary><div><b>Access Advisor</b>-এ দেখা যায় কোন service কখন ব্যবহার হয়েছে। আরও বিস্তারিতভাবে কোন API call হয়েছে, সেটা দেখা যায় <b>AWS CloudTrail</b>-এ (পরে পড়ানো হবে)।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৩: <code>create-user</code> করলেই কি user console-এ ঢুকতে পারে?</p>
+<details><summary>উত্তর দেখো</summary><div>না। Console বা UI-তে ঢোকার জন্য আলাদা করে <code>create-login-profile</code> (password) দিতে হয়।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৪: <code>--password-reset-required</code> দিলে কী হয়?</p>
+<details><summary>উত্তর দেখো</summary><div>প্রথমবার লগইন করার সময় user-কে নিজের পছন্দমতো নতুন password দিতে বাধ্য করা হয়।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৫: Script কি পাওয়া যাবে? এটা কি পরীক্ষায় আসবে?</p>
+<details><summary>উত্তর দেখো</summary><div>নাম ও গোপন তথ্য সরিয়ে শিক্ষক GitHub-এ দেবেন। এটা পরীক্ষার সাথে সম্পর্কিত না, শুধু দেখানো হয়েছে।</div></details></div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t3 -->
+<section id="t3" class="card">
+<h2>৩. Script-এর ভুল সংশোধন ও Student Login</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+প্রথমবার script-এ group-এর নাম ভুল ছিল (শিক্ষকের নিজের account-এর নাম দেওয়া)। তাই যে ৪টা user তৈরি হয়েছিল সেগুলো মুছে, নাম ঠিক করে আবার চালানো হলো। Student-রা WhatsApp-এ দেওয়া <b>Sign-in URL</b> দিয়ে ঢুকবে, নিজের username দেবে, সাময়িক password দেবে, তারপর সঙ্গে সঙ্গে password বদলাবে।</div>
+
+<div class="q"><p>প্রশ্ন ১: সবার জন্য একই সাময়িক password রাখা হলো কেন? যারা লগইন করেনি তাদের কী হবে?</p>
+<details><summary>উত্তর দেখো</summary><div>সবাই সঙ্গে সঙ্গে বদলে নেবে, তাই সাময়িকভাবে একই রাখা হয়েছে। যারা ক্লাসে লগইন করেনি, নিরাপত্তার জন্য তাদের account সাময়িকভাবে বন্ধ করা হবে; পরে শিক্ষক ব্যক্তিগতভাবে password দেবেন।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ২: লগইন পেজ ১২ সংখ্যার Account ID চাইলে কী করবে?</p>
+<details><summary>উত্তর দেখো</summary><div>দেওয়া Sign-in URL দিয়ে ঢুকলে Account ID আপনাআপনি বসে যায়। আবার URL দিয়ে browse করো, অথবা শিক্ষকের কাছ থেকে ID নাও।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৩: Username লেখার সময় ছোট-বড় হাতের অক্ষর কি গুরুত্বপূর্ণ?</p>
+<details><summary>উত্তর দেখো</summary><div>হ্যাঁ, হুবহু কপি-পেস্ট করতে হবে। একজনের "Access Denied" এসেছিল ছোট একটা ভুলের কারণে।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৪: Admin কীভাবে দেখবে কে লগইন করেছে?</p>
+<details><summary>উত্তর দেখো</summary><div>IAM → Users → creation time দিয়ে sort → <b>Last activity</b> কলাম দেখো।</div></details></div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t4 -->
+<section id="t4" class="card">
+<h2>৪. Tenancy কী? Shared Tenancy</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+<b>Tenant</b> মানে ভাড়াটিয়া। EC2 আসলে AWS-এর data center-এর hardware-এ <i>ভাড়া</i> নেওয়া জায়গা। প্রতিটা hardware-এ storage, RAM, CPU থাকে, আর তার উপর অনেক instance বসে (VMware-এর মতো)। Tenancy ঠিক করে instance কোন hardware-এ, কার সাথে বসবে। Tenancy তিন ধরনের: <b>Shared (default), Dedicated Instance, Dedicated Host</b>।</div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: Default tenancy কোনটা? এতে কী হয়?</p>
+<details><summary>উত্তর দেখো</summary><div><b>Shared।</b> AWS নিজের ইচ্ছেমতো যেকোনো hardware-এ instance বসায়। একই hardware-এ অন্য account-এর (যেমন ভারতের কারো) instance-ও থাকতে পারে। তবে তারা একে অপর থেকে isolated; কেউ কাউকে প্রভাবিত বা পরিবর্তন করতে পারে না।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ২: Shared-এ instance Stop করে আবার Start করলে কী হয়?</p>
+<details><summary>উত্তর দেখো</summary><div>Stop করলে instance ওই hardware থেকে সরে যায়। Start করলে অন্য যেকোনো hardware-এ বসতে পারে। (Terminate না, শুধু Stop-এর কথা।)</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৩: "Multiple accounts may share the same physical hardware": এটা কোন tenancy-র বৈশিষ্ট্য?</p>
+<details><summary>উত্তর দেখো</summary><div>Shared tenancy।</div></details></div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t5 -->
+<section id="t5" class="card">
+<h2>৫. Dedicated Instance</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+Instance চলে <b>single-tenant hardware</b>-এ, যেটা শুধু তোমার account-এর জন্য। অন্য account-এর কেউ সেখানে বসবে না, তবে তোমার নিজের account-এর অন্য instance থাকতে পারে। কিন্তু <b>Stop/Start করলে hardware বদলে যেতে পারে</b> (যেমন H107 থেকে H108), সেটাও অবশ্য তোমার জন্যই dedicated থাকবে।</div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: Dedicated Instance-এ hardware কি অন্য account-এর সাথে share হয়?</p>
+<details><summary>উত্তর দেখো</summary><div>না। শুধু তোমার account-এর ভেতরের workload share করতে পারে।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ২: Dedicated Instance-এর সীমাবদ্ধতা কী?</p>
+<details><summary>উত্তর দেখো</summary><div>Stop/Start করলে instance অন্য hardware-এ চলে যেতে পারে। একই hardware-এ থাকার কোনো নিশ্চয়তা নেই।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৩: Student-এর প্রশ্ন: H107-এ দুটো instance (201 আর 202)। 202 stop করলাম, 201 চালু। 202 start করলে কি hardware বদলাবে?</p>
+<details><summary>উত্তর দেখো</summary><div>বদলাতেও পারে, নাও পারে। এটা পুরোপুরি AWS-এর algorithm-এর উপর নির্ভর করে। AWS কখনো প্রতিশ্রুতি দেয় না যে একই hardware-এ থাকবে; দরকার হলে অন্য hardware-এ reschedule করে।</div></details></div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t6 -->
+<section id="t6" class="card">
+<h2>৬. Dedicated Host ও BYOL</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+পুরো একটা physical server (host) তোমার জন্য বরাদ্দ। <b>Stop/Start করলেও instance একই host-এ থাকে</b>। এর দরকার হয় যখন software-এর <b>license physical hardware-এর সাথে বাঁধা</b> থাকে (BYOL = Bring Your Own License)। Dedicated Instance-এ hardware বদলালে license অকেজো হয়ে যেত।</div>
+<div class="tw"><table><tr><th></th><th>Shared</th><th>Dedicated Instance</th><th>Dedicated Host</th></tr>
+<tr><td>অন্য account-এর সাথে hardware</td><td>Share হয়</td><td>হয় না</td><td>হয় না</td></tr>
+<tr><td>Stop/Start-এ hardware বদলায়?</td><td>হ্যাঁ</td><td>হ্যাঁ, হতে পারে</td><td>না, একই host</td></tr>
+<tr><td>Licensing (BYOL)</td><td>—</td><td>উপযুক্ত না</td><td>✅ উপযুক্ত</td></tr></table></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: জটিল licensing model আছে বা BYOL দরকার। কোন tenancy?</p>
+<details><summary>উত্তর দেখো</summary><div><b>Dedicated Host।</b> এটা খুব গুরুত্বপূর্ণ পরীক্ষার প্রশ্ন।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ২: Dedicated Instance-এ license সমস্যা কেন হয়?</p>
+<details><summary>উত্তর দেখো</summary><div>License থাকে এক hardware-এ, কিন্তু stop/start-এর পর instance চলে যেতে পারে অন্য hardware-এ। তখন license কাজে লাগে না।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ৩: তিন tenancy-র মূল পার্থক্য এক লাইনে বলো।</p>
+<details><summary>উত্তর দেখো</summary><div>Shared: অন্য account-এর সাথে share। Dedicated Instance: শুধু নিজের account, কিন্তু hardware বদলাতে পারে। Dedicated Host: নির্দিষ্ট hardware, কখনো বদলায় না।</div></details></div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t7 -->
+<section id="t7" class="card">
+<h2>৭. Purchasing Options ও On-Demand</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+EC2 কেনার উপায়: <b>On-Demand, Reserved, Savings Plans, Spot, Capacity Reservations</b> (এর সাথে Dedicated Host/Instance)। <b>On-Demand</b> হলো default: যতক্ষণ ব্যবহার, ততক্ষণের বিল। কোনো commitment নেই, যখন খুশি বন্ধ করা যায়। তবে খরচ <b>সবচেয়ে বেশি</b>। Pay-as-you-go-এর মতো।</div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: Linux/Windows On-Demand-এ বিল কীভাবে হয়?</p>
+<details><summary>উত্তর দেখো</summary><div><b>Per-second</b> হিসেবে, তবে <b>প্রথম ১ মিনিট minimum</b>। ২০ সেকেন্ড চালালে বিল হবে ১ মিনিটের; ১ মিনিট ২০ সেকেন্ড চালালে ঠিক ১ মিনিট ২০ সেকেন্ডের।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ২: অন্য OS-এর ক্ষেত্রে বিল কীভাবে হয়?</p>
+<details><summary>উত্তর দেখো</summary><div>সাধারণত <b>ঘণ্টা হিসেবে</b>। ১০ সেকেন্ড বা ১৫ মিনিট চালালেও পুরো ১ ঘণ্টার বিল। (Mac-এর ব্যাপারে নিচে লাল বক্স দেখো।)</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ৩: কোন workload-এ On-Demand নেবে?</p>
+<details><summary>উত্তর দেখো</summary><div>যেখানে কতক্ষণ চলবে নিশ্চিত না, স্বল্পমেয়াদি কাজ, বা practice ও testing।</div></details></div>
+
+<div class="fix"><b>🟥 সংশোধন:</b> ক্লাসে বলা হয়েছে "Mac instance ১০ সেকেন্ড বা ১৫ মিনিট ইউজ করলেও ১ ঘণ্টার বিল"।<br>✅ <b>সঠিক:</b> Mac instance চলে <b>Dedicated Host</b>-এ, আর Apple-এর লাইসেন্স অনুযায়ী host-এর <b>minimum allocation ২৪ ঘণ্টা</b>। তাই কমপক্ষে ২৪ ঘণ্টার বিল দিতে হয়। আর per-second billing শুধু Linux না, Windows, RHEL, Ubuntu Pro-সহ আরও কিছু OS-এ প্রযোজ্য।</div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t8 -->
+<section id="t8" class="card">
+<h2>৮. Reserved Instances (Standard)</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+আগে থেকে <b>১ বছর বা ৩ বছরের</b> জন্য বুক করে রাখো। ব্যবহার করো বা না করো, পুরো সময়ের টাকা দিতে হবে। ছাড় <b>সর্বোচ্চ ৭২%</b> (On-Demand-এ ১০০ টাকা হলে মোটামুটি ২৮ টাকা)। ৩ বছর নিলে ছাড় বেশি, ১ বছরে কম। <b>Payment:</b> All Upfront (সবচেয়ে বেশি ছাড়) &gt; Partial Upfront &gt; No Upfront (সবচেয়ে কম ছাড়)।</div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: Standard RI-তে সর্বোচ্চ কত ছাড়? মেয়াদ কী কী?</p>
+<details><summary>উত্তর দেখো</summary><div>সর্বোচ্চ <b>৭২%</b>। মেয়াদ <b>১ বছর</b> বা <b>৩ বছর</b>।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ২: Standard RI-তে কী কী বদলানো যায় না?</p>
+<details><summary>উত্তর দেখো</summary><div>Instance type বা family (যেমন m7g থেকে i4g), Region, Operating System, Tenancy।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ৩: No, Partial আর All Upfront-এর পার্থক্য কী?</p>
+<details><summary>উত্তর দেখো</summary><div>No Upfront: এখন কিছু দিতে হয় না, পরে দিতে হবে (তবে দিতেই হবে)। Partial: এখন কিছু অংশ (যেমন ১০০ থেকে ৫০), বাকিটা পরে। All Upfront: এখনই পুরোটা। যত বেশি আগে দেবে, ছাড় তত বেশি।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৪: ৩ বছরের RI নিয়ে ১ বছর পর আর দরকার নেই। কী করা যায়?</p>
+<details><summary>উত্তর দেখো</summary><div>AWS-এর <b>Reserved Instance Marketplace</b>-এ বিক্রি করা যায়, আবার অন্যের RI কেনাও যায়। তবে কেউ কিনবে কিনা তার নিশ্চয়তা নেই।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৫: ৩ বছর শেষে আরও ১০ দিন চালালে ওই ১০ দিনের বিল কেমন হবে?</p>
+<details><summary>উত্তর দেখো</summary><div>ছাড় ছাড়া <b>On-Demand</b> রেটে, যেটা সবচেয়ে দামি।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ৬: RI কোন ধরনের workload-এর জন্য?</p>
+<details><summary>উত্তর দেখো</summary><div>দীর্ঘমেয়াদি ও স্থির workload, যেখানে নিশ্চিত যে এতদিন চলবে। যেমন একটা database।</div></details></div>
+
+<div class="fix"><b>🟥 অসম্পূর্ণ তথ্যের পূরণ:</b> ক্লাসে বলা হয়েছে Standard RI-তে কিছুই বদলানো যায় না।<br>✅ <b>পূর্ণ তথ্য:</b> Family, OS, Tenancy, Region বদলানো যায় না, এটা ঠিক। কিন্তু Standard RI <b>modify</b> করে AZ বদলানো যায়, আর Linux-এ regional RI হলে <b>একই family-র ভেতরে সাইজ</b> বদলানো যায় (size flexibility)। Marketplace-এ শুধু <b>Standard</b> RI বিক্রি করা যায়, Convertible না।</div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t9 -->
+<section id="t9" class="card">
+<h2>৯. Convertible Reserved Instances</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+RI-র একটা নমনীয় রূপ। <b>Instance type/family, OS, Tenancy বদলানো যায়</b> (exchange), কিন্তু <b>Region বদলানো যায় না</b>। বিনিময়ে ছাড় কমে <b>সর্বোচ্চ ৬৬%</b>।</div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: Convertible RI-তে কী বদলানো যায় আর কী যায় না? ছাড় কত?</p>
+<details><summary>উত্তর দেখো</summary><div>বদলানো যায়: family, type, OS, tenancy। যায় না: Region। ছাড় সর্বোচ্চ <b>৬৬%</b>।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ২: Standard RI কি পরে Convertible-এ রূপান্তর করা যায়?</p>
+<details><summary>উত্তর দেখো</summary><div>না। কেনার সময়েই ঠিক করতে হবে Convertible নেবে কিনা।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৩: On-Demand কি Pay-as-you-go-এর মতো?</p>
+<details><summary>উত্তর দেখো</summary><div>হ্যাঁ।</div></details></div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t10 -->
+<section id="t10" class="card">
+<h2>১০. Savings Plans</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+RI-র মতোই ১ বা ৩ বছরের commitment, তবে commitment হয় <b>ডলারে, প্রতি ঘণ্টায়</b> (যেমন "প্রতি ঘণ্টায় $5 খরচ করবো")। ক্লাসে বলা EC2 Instance Savings Plan-এ <b>Instance Family ও Region lock</b> থাকে, কিন্তু সাইজ, OS, Tenancy বদলানো যায় (যেমন i4g-এর ভেতরে যেকোনো সাইজ, কিন্তু i4g থেকে m4g না)। ছাড় সর্বোচ্চ <b>৭২%</b>।</div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: Savings Plan-এ commitment কীভাবে দিতে হয়?</p>
+<details><summary>উত্তর দেখো</summary><div>১ বা ৩ বছরের জন্য প্রতি ঘণ্টায় নির্দিষ্ট ডলার খরচের প্রতিশ্রুতি।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ২: EC2 Instance Savings Plan-এ কী lock থাকে আর কী বদলানো যায়?</p>
+<details><summary>উত্তর দেখো</summary><div>Lock: Instance Family + Region। বদলানো যায়: সাইজ, OS, Tenancy।</div></details></div>
+
+<div class="fix"><b>🟥 সংশোধন:</b> ক্লাসে Savings Plan-কে একটাই plan হিসেবে বলা হয়েছে, আর "প্রতি ঘণ্টায় ম্যাক্সিমাম ৫ ডলার পে করব" বলা হয়েছে।<br>✅ <b>সঠিক:</b> Savings Plan মূলত দুই ধরনের:<br>• <b>EC2 Instance Savings Plans</b>: family ও region lock, ছাড় সর্বোচ্চ <b>৭২%</b> (ক্লাসে এটাই বলা হয়েছে)।<br>• <b>Compute Savings Plans</b>: family, region, OS, tenancy সব বদলানো যায়, Fargate আর Lambda-তেও খাটে; ছাড় সর্বোচ্চ <b>৬৬%</b>।<br>আর $/ঘণ্টা হলো <b>সর্বনিম্ন খরচের প্রতিশ্রুতি</b>, সর্বোচ্চ সীমা না। প্রতিশ্রুতির বেশি ব্যবহার করলে সেই বাড়তি অংশের বিল হয় On-Demand রেটে।</div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t11 -->
+<section id="t11" class="card">
+<h2>১১. Spot Instances</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+AWS-এর অব্যবহৃত capacity <b>সর্বোচ্চ ৯০% ছাড়ে</b> পাওয়া যায়। কিন্তু AWS যেকোনো সময় instance ফেরত নিতে পারে, তার আগে <b>২ মিনিটের নোটিশ</b> দেয়। তাই শুধু <b>fault-tolerant</b> (resilient to failure) কাজের জন্য উপযুক্ত: CI/CD build (Jenkins), Kubernetes node (auto-heal হয়), স্বল্প সময়ের বড় ML training, batch job। <b>Critical job বা database-এ একদম না।</b></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: Spot-এ সর্বোচ্চ কত ছাড়? Instance নিয়ে নেওয়ার আগে কত সময় দেয়?</p>
+<details><summary>উত্তর দেখো</summary><div>সর্বোচ্চ <b>৯০%</b> ছাড়, <b>২ মিনিটের</b> নোটিশ।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ২: Database বা critical কাজের জন্য কি Spot নেবে?</p>
+<details><summary>উত্তর দেখো</summary><div>না। Spot যেকোনো সময় চলে যেতে পারে, কোনো নিশ্চয়তা নেই।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৩: Student-এর প্রশ্ন: Spot-এর ব্যবহার আসলে কোথায়?</p>
+<details><summary>উত্তর দেখো</summary><div>(১) Jenkins master দরকার হলে নতুন instance বানিয়ে build চালায়, ১০–১৫ মিনিট পর বন্ধ। (২) Kubernetes cluster-এর node: একটা গেলে cluster নিজে auto-heal করে নেয়। (৩) ৫০০ GB RAM-এর মতো বিশাল instance অল্প দামে কিছুক্ষণ নিয়ে ML model train করে বন্ধ করে দেওয়া। কাজ শেষ হলে instance release (terminate) করে দাও।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৪: Student-এর প্রশ্ন: ২ মিনিটের নোটিশ খেয়াল না করলে কী হবে?</p>
+<details><summary>উত্তর দেখো</summary><div>AWS নিজেই নির্ধারিত behavior অনুযায়ী instance বন্ধ করবে। তাই আগে থেকেই এমনভাবে সাজাতে হয় যাতে কাজ হঠাৎ থামলেও ক্ষতি না হয়।</div></details></div>
+
+<div class="fix"><b>🟥 সংশোধন (গুরুত্বপূর্ণ):</b> ক্লাসে Spot-কে <b>নিলাম/bidding</b> হিসেবে বোঝানো হয়েছে: "১৫ ডলার ১০ সেন্ট দিব, কেউ ১৫.২০ বললে নিয়ে নেবে", "কন্টিনিউয়াস বিডিং চলবে"।<br>✅ <b>সঠিক (২০১৭ থেকে):</b> এখন আর bidding নেই। Spot price AWS ঠিক করে দীর্ঘমেয়াদি চাহিদা ও যোগান দেখে, দাম ধীরে বদলায়। তুমি চাইলে একটা <b>maximum price</b> দিতে পারো (default হলো On-Demand-এর দাম)। Instance নেওয়া হয় মূলত যখন <b>AWS-এর capacity ফেরত দরকার হয়</b>, কেউ বেশি দাম বললে না। Interruption-এর সময় instance terminate (default), stop বা hibernate হতে পারে, এটা তুমি আগে থেকে ঠিক করে রাখতে পারো। Stop হলে capacity ফিরলে persistent request-এ আবার চালু হতে পারে। পরীক্ষায় মনে রাখো: <b>৯০% পর্যন্ত ছাড়, ২ মিনিট নোটিশ, fault-tolerant কাজ</b>।</div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t12 -->
+<section id="t12" class="card">
+<h2>১২. Spot Fleet</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+Fleet মানে একটা দল। <b>Spot Fleet</b>-এ কয়েকটা <b>pool</b> দিতে হয়: কোন কোন instance type, OS, AZ চলবে। তারপর বাজেট অনুযায়ী Fleet নিজেই Spot instance বানায়, দরকার হলে <b>On-Demand-ও</b> মিশিয়ে।</div>
+<div class="tw"><table><tr><th>Strategy</th><th>কী করে</th></tr>
+<tr><td>lowestPrice</td><td>সবচেয়ে কম দামের pool থেকে নেয়</td></tr>
+<tr><td>diversified</td><td>সব pool-এ ছড়িয়ে চালায়</td></tr>
+<tr><td>capacityOptimized</td><td>যে pool-এ সবচেয়ে বেশি capacity আছে (interruption কম)</td></tr>
+<tr><td>priceCapacityOptimized</td><td>কম দাম + বেশি capacity দুটোই বিবেচনা করে (AWS-এর এখনকার সুপারিশ)</td></tr></table></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: অনেকগুলো Spot instance চালাতে চাই, সাথে On-Demand-ও থাকতে পারে। কী ব্যবহার করবো?</p>
+<details><summary>উত্তর দেখো</summary><div><b>Spot Fleet।</b> পরীক্ষায় মূলত এটাই আসে।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ২: Spot Fleet-এ "pool" মানে কী?</p>
+<details><summary>উত্তর দেখো</summary><div>Instance type, OS, AZ-এর একেকটা combination-এর দল, যেখান থেকে Fleet instance বেছে নেয়।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৩: Strategy-গুলো কি মুখস্থ করতে হবে?</p>
+<details><summary>উত্তর দেখো</summary><div>শিক্ষক বলেছেন এগুলো পরীক্ষায় সাধারণত আসে না। তবু চারটার নাম জেনে রাখা ভালো (উপরের টেবিল)।</div></details></div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t13 -->
+<section id="t13" class="card">
+<h2>১৩. EC2 Capacity Reservations</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+একটা AZ-এর data center-এর resource সীমিত। চাহিদা বেশি হলে জায়গা ফুরিয়ে যেতে পারে। যদি <b>নির্দিষ্ট AZ-তেই</b> instance লাগে (যেমন সেখানে আগে থেকেই app চলছে), তাহলে আগে থেকে <b>Capacity Reservation</b> করে রাখো। AWS-এর capacity শেষ হলেও তুমি জায়গা পাবে। বিল হয় <b>On-Demand রেটে</b>, instance চালাও বা না চালাও।</div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: নির্দিষ্ট AZ-তে capacity নিশ্চিত করতে কী ব্যবহার করবে? বিল কীভাবে হয়?</p>
+<details><summary>উত্তর দেখো</summary><div><b>EC2 Capacity Reservation</b>। Reservation শুরু হওয়া থেকেই On-Demand রেটে বিল চলে, instance থাকুক বা না থাকুক।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ২: Student-এর প্রশ্ন: Capacity Reservation-এ কি hardware-ও reserve থাকে?</p>
+<details><summary>উত্তর দেখো</summary><div>না। Hardware বদলাতে পারে, কিন্তু ওই AZ-তে জায়গা দেওয়ার নিশ্চয়তা থাকে। এটা On-Demand না, তবে বিলের মডেল On-Demand-এর মতো।</div></details></div>
+
+<div class="fix"><b>🟥 অসম্পূর্ণ তথ্যের পূরণ:</b> Capacity Reservation-এর <b>কোনো ১ বা ৩ বছরের commitment নেই</b>, যেকোনো সময় বাতিল করা যায়। ছাড় চাইলে এর সাথে Regional RI বা Savings Plan যোগ করা যায়।</div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t14 -->
+<section id="t14" class="card">
+<h2>১৪. Public IP ও Private IP</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+<b>Public IP:</b> internet থেকে instance-কে চেনা ও যোগাযোগের ঠিকানা। <b>Private IP:</b> AWS-এর ভেতরের (VPC) network-এর ঠিকানা; একই network-এর instance-গুলো এটা দিয়ে কথা বলে। অন্য account-এর instance তোমার private IP দিয়ে ঢুকতে পারবে না, কারণ তারা ভিন্ন VPC-তে। <b>Stop/Start করলে Public IP বদলে যায়</b> (যেমন ডেমোতে 13.201.14.235 বদলে গেল)।</div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: Instance stop করে start করলে public IP-র কী হয়?</p>
+<details><summary>উত্তর দেখো</summary><div>বদলে যায়। Stop করলেই AWS IP-টা সরিয়ে নেয়, start করলে নতুন IP দেয়। Private IP অবশ্য একই থাকে।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ২: Private IP দিয়ে কারা যোগাযোগ করতে পারে?</p>
+<details><summary>উত্তর দেখো</summary><div>একই VPC বা network-এর instance-গুলো, যদি SG-ও allow করে।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৩: ডেমোতে instance কীভাবে বানানো হয়েছিল?</p>
+<details><summary>উত্তর দেখো</summary><div>নাম "test", Ubuntu, key pair ছাড়া (Proceed without key pair)।</div></details></div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t15 -->
+<section id="t15" class="card">
+<h2>১৫. Elastic IP: ডেমো ও খরচ</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+<b>Elastic IP (EIP)</b> হলো একটা স্থায়ী public IPv4, যেটা release না করা পর্যন্ত শুধু তোমার। Stop/Start-এও বদলায় না। ধাপ: EC2 → Network &amp; Security → <b>Elastic IPs → Allocate</b> (region-specific) → Actions → <b>Associate</b> → Resource type: Instance। Attach করলে instance-এর আগের public IP-র জায়গায় EIP বসে যায়। Default সীমা <b>৫টা</b>।</div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: Stop/Start-এর পরও একই public IP চাইলে কী ব্যবহার করবে?</p>
+<details><summary>উত্তর দেখো</summary><div><b>Elastic IP।</b></div></details></div>
+
+<div class="q"><p>প্রশ্ন ২: EIP কাজে না লাগলে কী করতে হবে?</p>
+<details><summary>উত্তর দেখো</summary><div>প্রথমে <b>Disassociate</b> (instance থেকে আলাদা), তারপর Actions → <b>Release Elastic IP address</b>। শুধু disassociate করে রেখে দিলেও চার্জ হয়।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৩: Student-এর প্রশ্ন: EIP কি RI-র মতো ১–৩ বছরের জন্য reserve করা যায়?</p>
+<details><summary>উত্তর দেখো</summary><div>না। যতক্ষণ allocate করে রাখবে ততক্ষণ তোমার; release করলেই চলে যায়।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ৪: ৫টার বেশি EIP লাগলে কী করবে? EIP ব্যবহার কি best practice?</p>
+<details><summary>উত্তর দেখো</summary><div>AWS Support-এ অনুরোধ করে সীমা বাড়ানো যায়। তবে EIP ব্যবহার best practice না; ১০০–২০০ instance হলে ২০০টা EIP চলবে না। বদলে <b>Load Balancer</b>, <b>Auto Scaling Group</b> বা DNS ব্যবহার করো। EIP তখনই, যখন একটা স্থায়ী IP দিতেই হবে।</div></details></div>
+
+<div class="fix"><b>🟥 সংশোধন:</b> ক্লাসে বলা হয়েছে "একটা EIP running instance-এ attach থাকলে উইদাউট চার্জ, শুধু stopped বা unattached হলে চার্জ"।<br>✅ <b>সঠিক (১ ফেব্রুয়ারি ২০২৪ থেকে):</b> AWS <b>সব public IPv4</b>-এ চার্জ নেয়, প্রতি ঘণ্টায় প্রায় <b>$0.005</b>। এর মধ্যে running instance-এ attach থাকা EIP আর auto-assigned public IP দুটোই পড়ে। Idle বা unattached EIP-তেও একই চার্জ। পুরনো free tier-এ প্রথম ১২ মাস মাসে ৭৫০ ঘণ্টা public IPv4 ফ্রি ছিল।<br>আরেকটা বিষয়: "৫টা EIP" সীমা পুরো account-এর না, <b>প্রতি region-এ</b>।</div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t16 -->
+<section id="t16" class="card">
+<h2>১৬. Placement Group: Cluster</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+Placement Group ঠিক করে instance-গুলো hardware-এ কীভাবে সাজানো হবে। তিন ধরন: <b>Cluster, Spread, Partition</b>। <b>Cluster</b>-এ সব instance একই AZ-তে, কাছাকাছি hardware বা rack-এ থাকে। ফলে <b>খুব কম latency</b> আর <b>দ্রুত network</b> পাওয়া যায়। কিন্তু hardware বা rack নষ্ট হলে সব একসাথে বসে যায়।</div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: Big Data job বা খুব কম latency আর দ্রুত connectivity লাগে এমন app। কোন placement group?</p>
+<details><summary>উত্তর দেখো</summary><div><b>Cluster।</b></div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ২: Cluster placement group-এর ঝুঁকি কী?</p>
+<details><summary>উত্তর দেখো</summary><div>একই hardware বা AZ-এ থাকায় সেটা fail করলে পুরো workload একসাথে fail করে।</div></details></div>
+
+<div class="fix"><b>🟥 সংশোধন:</b> ক্লাসে বলা হয়েছে "আপটু ১০ গিগাবাইট পার সেকেন্ড" আর "সেম হার্ডওয়ারে"।<br>✅ <b>সঠিক:</b> ১০ <b>গিগাবিট</b> (Gbps), গিগাবাইট না; এটা একক flow-এর জন্য, মোট bandwidth আরও বেশি হতে পারে। আর instance-গুলো হুবহু একটা hardware-এ না, একই AZ-এর ভেতরে খুব কাছাকাছি (low-latency network segment-এ) রাখা হয়।</div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t17 -->
+<section id="t17" class="card">
+<h2>১৭. Placement Group: Spread</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+প্রতিটা instance <b>আলাদা hardware বা rack</b>-এ থাকে, একাধিক AZ জুড়েও রাখা যায়। একটা hardware নষ্ট হলে মাত্র একটা instance যায়। সীমা: <b>প্রতি AZ-তে প্রতি group-এ সর্বোচ্চ ৭টা instance</b>। Critical app-এর high availability-র জন্য উপযুক্ত।</div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: Spread placement group-এ প্রতি AZ-তে সর্বোচ্চ কয়টা instance?</p>
+<details><summary>উত্তর দেখো</summary><div><b>৭টা।</b></div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ২: ৪টা AZ থাকলে Spread-এ সর্বোচ্চ কয়টা instance রাখা যাবে?</p>
+<details><summary>উত্তর দেখো</summary><div>৪ × ৭ = <b>২৮টা</b>।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৩: Spread-এ একটা hardware fail করলে কী হয়?</p>
+<details><summary>উত্তর দেখো</summary><div>শুধু ওই একটা instance যায়। আশেপাশের hardware বা অন্য AZ-এ কোনো প্রভাব পড়ে না।</div></details></div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t18 -->
+<section id="t18" class="card">
+<h2>১৮. Placement Group: Partition</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+এটা Cluster আর Spread-এর মিশ্রণ। প্রতিটা <b>partition</b> আলাদা rack (hardware সেট)। Partition-এর ভেতরের instance-গুলো কাছাকাছি থাকে, কিন্তু partition-গুলো একে অপর থেকে আলাদা। সীমা: <b>প্রতি AZ-তে সর্বোচ্চ ৭টা partition</b>। ব্যবহার: <b>topology-aware</b> app, যেমন <b>HDFS, HBase, Cassandra</b> (Kafka-ও)।</div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: Cassandra, HDFS বা HBase চালাতে কোন placement group?</p>
+<details><summary>উত্তর দেখো</summary><div><b>Partition।</b></div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ২: Partition-এ প্রতি AZ-তে সর্বোচ্চ কয়টা partition রাখা যায়?</p>
+<details><summary>উত্তর দেখো</summary><div><b>৭টা।</b></div></details></div>
+
+<div class="q"><p>প্রশ্ন ৩: Student-এর প্রশ্ন: কোন instance কোন partition-এ আছে বোঝা যায় কি? (VMware-এ বোঝা যায় না)</p>
+<details><summary>উত্তর দেখো</summary><div>হ্যাঁ। Instance-এর ভেতর থেকে <b>instance metadata</b> দেখে partition number জানা যায় (<code>placement/partition-number</code>)। দুই instance-এর নম্বর একই হলে তারা একই partition-এ।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৪: মুম্বাই (ap-south-1)-এ কয়টা AZ আছে?</p>
+<details><summary>উত্তর দেখো</summary><div>৩টা।</div></details></div>
+
+<div class="fix"><b>🟥 সংশোধন:</b> ক্লাসে বলা হয়েছে "প্রতিটা পার্টিশনে ম্যাক্সিমাম ১০০টা ইনস্ট্যান্স", আর সেই হিসাবে মুম্বাইতে ৭ × ১০০ × ৩ = <b>২১০০</b>।<br>✅ <b>সঠিক:</b> AWS documentation অনুযায়ী প্রতি partition-এ instance-এর কোনো নির্দিষ্ট সীমা নেই; সীমা শুধু তোমার <b>account-এর EC2 quota</b>। অনেক কোর্সে বলা হয় "শত শত (100s) instance পর্যন্ত"। তাই নিশ্চিতভাবে মনে রাখো <b>প্রতি AZ-তে ৭টা partition</b>। "২১০০" কোনো AWS-নির্ধারিত সংখ্যা না।</div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t19 -->
+<section id="t19" class="card">
+<h2>১৯. VPC-র প্রাথমিক ধারণা</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+<b>VPC (Virtual Private Cloud)</b> হলো তোমার AWS account-এর ভেতরে একটা আলাদা, বাইরে থেকে বিচ্ছিন্ন <b>private network</b>। সব EC2 কোনো না কোনো VPC-তে চলে। দুটো আলাদা VPC-র EC2 network লেভেলে আলাদা, তাই সরাসরি কথা বলতে পারে না। (বিস্তারিত পরে VPC ক্লাসে।)</div>
+
+<div class="q"><p>প্রশ্ন ১: VPC কী?</p>
+<details><summary>উত্তর দেখো</summary><div>Account-এর ভেতরে আলাদা, isolated private network।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ২: VPC-A-এর EC2 কি VPC-B-এর EC2-এর সাথে সরাসরি যোগাযোগ করতে পারে?</p>
+<details><summary>উত্তর দেখো</summary><div>সাধারণভাবে না, কারণ তারা network লেভেলে আলাদা। (পরে দেখবে VPC Peering-এর মতো উপায় আছে।)</div></details></div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t20 -->
+<section id="t20" class="card">
+<h2>২০. Elastic Network Interface (ENI) ও এর বৈশিষ্ট্য</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+<b>ENI</b> হলো VPC-র একটা <b>logical networking component</b>, যেন একটা virtual network card। এটা instance-কে private আর public IP দেয়। প্রতিটা EC2-এর সাথে default একটা ENI থাকে। আলাদা ENI বানিয়ে attach করা যায়, খুলে অন্য EC2-তে লাগানো যায়। <b>Security Group আসলে ENI-তেই attach থাকে।</b></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: একটা ENI-তে কী কী থাকতে পারে?</p>
+<details><summary>উত্তর দেখো</summary><div>
+• একটা <b>primary private IPv4</b> + এক বা একাধিক <b>secondary private IPv4</b><br>
+• প্রতি private IPv4-এ একটা <b>Elastic IP</b><br>
+• একটা <b>public IPv4</b><br>
+• এক বা একাধিক <b>IPv6</b><br>
+• এক বা একাধিক <b>Security Group</b><br>
+• একটা <b>MAC address</b></div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ২: Security Group আসলে কার সাথে attach থাকে?</p>
+<details><summary>উত্তর দেখো</summary><div><b>ENI-এর সাথে।</b> সব traffic ENI দিয়েই আসা-যাওয়া করে।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ৩: ENI কি অন্য AZ-এর instance-এ লাগানো যায়?</p>
+<details><summary>উত্তর দেখো</summary><div>না। ENI একটা নির্দিষ্ট <b>AZ-তে বাঁধা</b> (আরও সঠিকভাবে, একটা subnet-এ)।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৪: EIP attach করলে আগের public IP চলে যাচ্ছিল কেন?</p>
+<details><summary>উত্তর দেখো</summary><div>একটা ENI-তে একটাই public IPv4 থাকতে পারে, তাই EIP সেই জায়গা নিয়ে নেয়।</div></details></div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t21 -->
+<section id="t21" class="card">
+<h2>২১. ENI হ্যান্ডস-অন ডেমো</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+ধাপ: EC2 → Network &amp; Security → <b>Network interfaces → Create</b> → নাম "test" → <b>Subnet</b> বেছে নাও (আপাতত subnet = AZ ধরে নাও; instance ছিল ap-south-1b-তে) → SG দাও → Create → Actions → <b>Attach</b>। ফলাফল: instance-এ দুটো ENI, দুটো private IPv4, কিন্তু public IPv4 একটাই। অন্য AZ (1c)-তে বানানো "test2" attach করতে গেলে দেখায় "No running or stopped instances in this Availability Zone"।</div>
+
+<div class="q"><p>প্রশ্ন ১: Instance-এ নতুন ENI attach করলে Networking ট্যাবে কী বদলায়?</p>
+<details><summary>উত্তর দেখো</summary><div>দুটো ENI আর দুটো private IPv4 দেখায়।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ২: ap-south-1c-তে বানানো ENI কেন 1b-এর instance-এ লাগানো গেল না?</p>
+<details><summary>উত্তর দেখো</summary><div>ENI AZ-bound। ওই AZ-তে কোনো instance নেই, তাই লিস্টে কিছু আসেনি।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ৩: Student-এর প্রশ্ন: Default বা primary ENI কি detach করা যায়? নতুন ENI-তে EIP লাগিয়ে তারপর পুরনোটা খুললে?</p>
+<details><summary>উত্তর দেখো</summary><div><b>না।</b> দুইবারই "Failed to detach" এসেছে। Primary ENI (eth0, device index 0) কখনো detach বা delete করা যায় না; শুধু instance terminate করলে মুছে যায়।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ৪: দুটো ENI থাকা instance terminate করলে কোনটা থাকে?</p>
+<details><summary>উত্তর দেখো</summary><div>Default বা primary ENI মুছে যায়। আলাদা করে বানানো ENI থেকে যায়, সেটা নিজে delete করতে হয়।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৫: Terminate করা instance কখন লিস্ট থেকে সরে যায়?</p>
+<details><summary>উত্তর দেখো</summary><div>কিছুক্ষণ (সাধারণত এক ঘণ্টার মতো) "terminated" অবস্থায় দেখা যায়, তারপর আপনাআপনি সরে যায়।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৬: ডেমো শেষে শিক্ষক কোন cleanup করেছিলেন?</p>
+<details><summary>উত্তর দেখো</summary><div>EIP release, instance terminate, আর বাকি ENI হাতে delete করা।</div></details></div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t22 -->
+<section id="t22" class="card">
+<h2>২২. ক্লাস শেষের কথা (Free Tier সতর্কতা, Attendance)</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+শিক্ষকের অনুরোধ: দেওয়া account-এ free tier-এর মধ্যে থাকো। কাজ শেষে resource মুছে দাও, <b>t2.micro</b> (free tier) ব্যবহার করো, free tier ছাড়া অন্য AMI নিও না। Attendance সহজ করতে Google Sheet-এ <b>nickname কলাম</b> যোগ করার প্রস্তাব এসেছিল (অনেকের নাম MD, মোহাম্মদ, মাহমুদুল হাসান দিয়ে শুরু)।</div>
+
+<div class="q"><p>প্রশ্ন ১: দেওয়া practice account-এ খরচ এড়াতে কোন তিনটা নিয়ম মানবে?</p>
+<details><summary>উত্তর দেখো</summary><div>(১) কাজ শেষে resource মুছবে, (২) free-tier instance (t2.micro, বা region অনুযায়ী t3.micro) নেবে, (৩) free tier ছাড়া অন্য AMI নেবে না।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ২: Attendance সহজ করতে কী প্রস্তাব এসেছিল?</p>
+<details><summary>উত্তর দেখো</summary><div>পুরো নামের পাশে একটা nickname কলাম রাখা। শিক্ষক পরের ক্লাসে সেটা করবেন বলেছেন।</div></details></div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t23 -->
+<section id="t23" class="card cheat">
+<h2>২৩. Quick Revision Cheat Sheet</h2>
+<h3>Tenancy</h3>
+<ul>
+<li><b>Shared</b> (default): অন্য account-এর সাথে hardware share; stop/start-এ hardware বদলায়</li>
+<li><b>Dedicated Instance</b>: শুধু নিজের account; stop/start-এ hardware বদলাতে পারে</li>
+<li><b>Dedicated Host</b>: নির্দিষ্ট physical server, কখনো বদলায় না → <b>BYOL / complex licensing</b></li>
+</ul>
+<h3>Purchasing Options</h3>
+<ul>
+<li><b>On-Demand</b>: commitment নেই, সবচেয়ে দামি; Linux/Windows per-second (১ মিনিট minimum); Mac Dedicated Host-এ ২৪ ঘণ্টা minimum</li>
+<li><b>Standard RI</b>: ১/৩ বছর, সর্বোচ্চ <b>৭২%</b>; family/OS/tenancy/region বদলায় না; Marketplace-এ বিক্রি করা যায়</li>
+<li><b>Convertible RI</b>: সর্বোচ্চ <b>৬৬%</b>; family/OS/tenancy বদলানো যায়, region না</li>
+<li>Payment: All Upfront &gt; Partial &gt; No Upfront (ছাড়ের ক্রম)</li>
+<li><b>Savings Plans</b>: $/ঘণ্টা commitment; EC2 Instance SP (৭২%, family+region lock), Compute SP (৬৬%, সব flexible)</li>
+<li><b>Spot</b>: সর্বোচ্চ <b>৯০%</b>, <b>২ মিনিট</b> নোটিশ, fault-tolerant কাজ, DB-তে না; এখন bidding নেই</li>
+<li><b>Spot Fleet</b>: অনেক Spot (+On-Demand) একসাথে; strategy: lowestPrice / diversified / capacityOptimized / priceCapacityOptimized</li>
+<li><b>Capacity Reservation</b>: নির্দিষ্ট AZ-তে জায়গা নিশ্চিত, On-Demand রেটে বিল (ব্যবহার না করলেও), যেকোনো সময় বাতিল</li>
+</ul>
+<h3>IP</h3>
+<ul>
+<li>Public IP stop/start-এ বদলায়; Private IP একই থাকে</li>
+<li><b>Elastic IP</b>: স্থায়ী, <b>প্রতি region-এ ৫টা</b> (বাড়ানো যায়), ২০২৪ থেকে সব public IPv4-এ প্রায় $0.005/ঘণ্টা</li>
+<li>ব্যবহার শেষে Disassociate → <b>Release</b>; EIP-এর বদলে Load Balancer / ASG ভালো</li>
+</ul>
+<h3>Placement Groups</h3>
+<ul>
+<li><b>Cluster</b>: এক AZ, low latency, 10 Gbps (গিগাবিট), ঝুঁকি বেশি → Big Data, HPC</li>
+<li><b>Spread</b>: আলাদা rack, <b>প্রতি AZ-তে ৭টা instance</b> → ৪ AZ = ২৮</li>
+<li><b>Partition</b>: <b>প্রতি AZ-তে ৭টা partition</b>; HDFS, HBase, Cassandra, Kafka</li>
+</ul>
+<h3>VPC ও ENI</h3>
+<ul>
+<li>VPC = account-এর ভেতরের isolated private network</li>
+<li>ENI = virtual network card; primary + secondary private IPv4, প্রতি private IP-তে ১টা EIP, ১টা public IPv4, IPv6, SG, MAC</li>
+<li><b>SG ENI-তে attach থাকে</b>; ENI <b>AZ (subnet)-bound</b></li>
+<li>Primary ENI detach বা delete হয় না; terminate করলে primary মুছে যায়, আলাদা বানানো ENI থেকে যায়</li>
+</ul>
+<h3>অন্যান্য</h3>
+<ul>
+<li>Region → AZ → Data Center; AZ down হলে ওই AZ-এর instance-ও down</li>
+<li>Console login: <code>create-login-profile</code>, <code>--password-reset-required</code>; Access Advisor, CloudTrail, Last activity</li>
+</ul>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+</div>
+</body>
+</html>

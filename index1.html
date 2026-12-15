@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Class 1 — AWS পরিচিতি, Global Infrastructure ও IAM</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--text:#1f2937;--muted:#6b7280;--blue:#e8f1ff;--blueb:#3b82f6;--yel:#fff8db;--yelb:#f59e0b;--red:#ffecec;--redb:#ef4444;--accent:#4f46e5}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Hind Siliguri","Noto Sans Bengali","Kalpurush","SolaimanLipi",system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.8;font-size:17px}
+.wrap{max-width:920px;margin:auto;padding:16px}
+header{background:linear-gradient(135deg,#4f46e5,#0ea5e9);color:#fff;padding:28px 22px;border-radius:16px;margin-bottom:16px}
+header h1{margin:0;font-size:1.6rem;line-height:1.4}
+header p{margin:.4rem 0 0;opacity:.92}
+.card{background:var(--card);border-radius:14px;padding:18px 22px;margin:18px 0;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.instr{border-left:6px solid var(--accent);font-weight:600}
+.legend p{margin:.3rem 0}
+.note{background:#eef2ff;border-left:6px solid var(--accent);padding:10px 16px;border-radius:10px}
+.note ul{margin:.3rem 0;padding-left:1.2rem}
+h2{margin-top:0;color:#1e3a8a;font-size:1.3rem;line-height:1.5}
+.concept{background:var(--blue);border-left:6px solid var(--blueb);padding:12px 18px;border-radius:10px;margin:10px 0 18px}
+.concept h3{margin:0 0 6px;font-size:1.05rem;color:#1d4ed8}
+.concept ul{margin:.2rem 0;padding-left:1.2rem}
+.q{border:1px solid #e5e7eb;border-radius:10px;padding:12px 16px;margin:12px 0;background:#fff}
+.q.hot{background:var(--yel);border:1.5px solid var(--yelb)}
+.fix{background:var(--red);border:1.5px solid var(--redb);border-radius:10px;padding:12px 16px;margin:12px 0}
+.fix .wrong{color:#991b1b}
+.fix .right{color:#065f46}
+details summary{cursor:pointer;color:var(--accent);font-weight:700;margin-top:6px;user-select:none}
+details[open] summary{margin-bottom:6px}
+details>div{background:#f8fafc;border-radius:8px;padding:8px 12px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.95rem;margin:8px 0}
+th,td{border:1px solid #cbd5e1;padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#dbeafe}
+code{background:#eef2f7;padding:1px 6px;border-radius:4px;font-family:Consolas,"Courier New",monospace;font-size:.88em}
+pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5}
+.top{display:inline-block;margin-top:12px;font-size:.92rem;color:var(--accent);text-decoration:none;font-weight:600}
+.toc ol{padding-left:1.5rem;margin:.3rem 0}
+.toc a{color:var(--accent);text-decoration:none}
+.toc a:hover{text-decoration:underline}
+.cheat ul{padding-left:1.2rem}
+.cheat li{margin:.25rem 0}
+@media(max-width:600px){body{font-size:16px}.card{padding:14px}header h1{font-size:1.25rem}h2{font-size:1.15rem}}
+</style>
+</head>
+<body>
+<div class="wrap" id="top">
+
+<header>
+  <h1>Class 1: AWS পরিচিতি, Cloud, Global Infrastructure ও IAM-এর শুরু</h1>
+  <p>AWS Certified Solutions Architect – Associate (SAA-C03) প্রস্তুতি </p>
+</header>
+
+<div class="card instr">প্রতিটা topic-এ আগে ছোট করে মূল ধারণা, তারপর প্রশ্ন। প্রথমে নিজে উত্তর ভাবো, তারপর "উত্তর দেখো" তে ক্লিক করো।</div>
+
+<div class="card legend">
+  <p>🟨 হলুদ বক্স = পরীক্ষায় আসার সম্ভাবনা বেশি (শিক্ষক নিজে বলেছেন)।</p>
+  <p>🟥 লাল বক্স = ক্লাসে মুখে বলতে গিয়ে যেটা একটু উল্টাপাল্টা হয়েছিল, তার সঠিক রূপ।</p>
+</div>
+
+<div class="card note">
+  <b>📝 পরীক্ষা নিয়ে শিক্ষকের নির্দেশনা</b>
+  <ul>
+    <li>পরীক্ষায় ৬৫টা Multiple Choice প্রশ্ন থাকবে। কোনোটায় একটা উত্তর ঠিক, কোনোটায় একাধিক।</li>
+    <li>প্রশ্ন হবে <b>পরিস্থিতিভিত্তিক (situational)</b>। কয়েকটা উত্তরই কাজ করতে পারে, কিন্তু সবচেয়ে efficient আর cost-optimized উত্তরটা বাছতে হবে।</li>
+    <li>শিক্ষক practice test দেবেন। কোর্সের শেষে পরীক্ষার নিয়মকানুন বিস্তারিত বলবেন।</li>
+    <li>Pricing মুখস্থ করতে হবে না। শুধু জানতে হবে যে Region ভেদে দাম আলাদা হয়।</li>
+  </ul>
+</div>
+
+<nav class="card toc">
+  <h2>📚 সূচিপত্র</h2>
+  <ol>
+    <li><a href="#t1">কোর্স পরিচিতি ও শিক্ষক</a></li>
+    <li><a href="#t2">পরীক্ষার কাঠামো (SAA-C03)</a></li>
+    <li><a href="#t3">Cloud কী এবং কেন এল</a></li>
+    <li><a href="#t4">AWS Account তৈরি: Root User বনাম IAM User</a></li>
+    <li><a href="#t5">AWS Management Console ওভারভিউ</a></li>
+    <li><a href="#t6">AWS Region ও Region বাছাইয়ের নিয়ম</a></li>
+    <li><a href="#t7">Availability Zone (AZ) ও Data Center</a></li>
+    <li><a href="#t8">Edge Location / Points of Presence (PoP)</a></li>
+    <li><a href="#t9">Global Service বনাম Regional Service</a></li>
+    <li><a href="#t10">IAM-এর মূল ধারণা: User, Group, Policy</a></li>
+    <li><a href="#t11">IAM Hands-on Demo</a></li>
+    <li><a href="#t12">ক্লাসের অন্যান্য প্রশ্নোত্তর</a></li>
+    <li><a href="#t13">Quick Revision Cheat Sheet</a></li>
+  </ol>
+</nav>
+
+<!-- ========== T1 ========== -->
+<section id="t1" class="card">
+  <h2>১. কোর্স পরিচিতি ও শিক্ষক</h2>
+  <div class="concept">
+    <h3>মূল ধারণা</h3>
+    <ul>
+      <li>কোর্সটা <b>AWS Certified Solutions Architect – Associate</b> সার্টিফিকেশনের প্রস্তুতি। পরীক্ষাটা AWS নিজে নেয়।</li>
+      <li>Exam code <b>SAA-C03</b>: SAA = Solutions Architect Associate, আর C03 = exam version। Version C01 থেকে শুরু, এখন C03 চলছে।</li>
+      <li>Version অনেকদিন পর বদলায়, কিন্তু প্রশ্নের pattern মাঝে মাঝেই বদলায়। সেই pattern দেখে <b>২৮টার বেশি AWS service</b> পড়ানো হবে।</li>
+      <li>Developer আর SysOps Associate পরীক্ষার কিছু module-ও overlap হিসেবে পড়ানো হবে।</li>
+      <li>শিক্ষক মোহাম্মদ আকিফ ঢাকা বিশ্ববিদ্যালয় থেকে পড়েছেন, এখন DevOps Engineer। তিনবার AWS certified, Kubernetes-এর প্রস্তুতিও নিচ্ছেন। Slide, GitHub repo আর WhatsApp group-এ সব শেয়ার করবেন।</li>
+      <li>শিক্ষক ২০–২৫টা ক্লাসে কোর্স শেষ করার চেষ্টা করবেন। পড়ার চাপ বেশি, তাই hands-on practice জরুরি।</li>
+    </ul>
+  </div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ১:</b> "SAA-C03" কোডে "C03" অংশটা কী বোঝায়?
+    <details><summary>উত্তর দেখো</summary><div>এটা <b>exam version</b>। C01 থেকে শুরু হয়ে এখন C03 চলছে। নতুন version এলে প্রশ্নের ধরন আর নম্বর বণ্টনে পরিবর্তন আসে।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ২:</b> এই কোর্সে কয়টা AWS service কভার করা হবে, আর সংখ্যাটা কেন নির্দিষ্ট না?
+    <details><summary>উত্তর দেখো</summary><div>২৮টার বেশি, শিক্ষকের অনুমান প্রায় ৩০টার কাছাকাছি। পরীক্ষার version বদলাতে অনেক সময় লাগে, কিন্তু প্রশ্নের pattern কিছুদিন পর পর বদলায়। তাই যতটুকু দরকার ততটুকু কভার করা হবে।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৩:</b> Solutions Architect কোর্সে Developer আর SysOps-এর অংশ কেন পড়ানো হবে?
+    <details><summary>উত্তর দেখো</summary><div>এই পরীক্ষাগুলোর বিষয়বস্তু অনেকটা overlap করে। কেউ ওগুলো আগে পড়ে থাকলে অনেক কিছু পরিচিত লাগবে।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৪:</b> পুরো কোর্স কয়টা ক্লাসে শেষ করার লক্ষ্য?
+    <details><summary>উত্তর দেখো</summary><div>২০–২৫টা ক্লাস। কনটেন্ট অনেক বেশি, তাই ধীরে ধীরে গতি বাড়াতে হবে।</div></details></div>
+
+  <div class="fix"><b>🟥 সংশোধন:</b><br>
+    <span class="wrong">❌ ক্লাসে বলা হয়েছে:</span> "AWS-এর Associate লেভেলের পরীক্ষা তিনটা। Developer আর SysOps মিলে একটা পরীক্ষা।" (কথাটা কিছুটা গুলিয়ে গিয়েছিল)<br>
+    <span class="right">✅ সঠিক:</span> Developer Associate (DVA-C02) আর SysOps Associate দুটো <b>আলাদা পরীক্ষা</b>। আগে Associate লেভেলে এই তিনটাই ছিল: SAA, DVA, SysOps। এখন আরও যোগ হয়েছে: Data Engineer Associate আর Machine Learning Engineer Associate। SysOps Administrator পরীক্ষাটার নাম বদলে এখন <b>CloudOps Engineer – Associate</b>।
+  </div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ========== T2 ========== -->
+<section id="t2" class="card">
+  <h2>২. পরীক্ষার কাঠামো (SAA-C03)</h2>
+  <div class="concept">
+    <h3>মূল ধারণা</h3>
+    <div class="tw"><table>
+      <tr><th>বিষয়</th><th>তথ্য</th></tr>
+      <tr><td>প্রশ্ন সংখ্যা</td><td>৬৫টা (৫০টা scored + ১৫টা unscored, কোনগুলো unscored তা বলা হয় না)</td></tr>
+      <tr><td>প্রশ্নের ধরন</td><td>Multiple choice (১টা সঠিক) ও Multiple response (২+ সঠিক), পরিস্থিতিভিত্তিক</td></tr>
+      <tr><td>সময়</td><td>১৩০ মিনিট। ইংরেজি মাতৃভাষা না হলে আবেদন করে <b>+৩০ মিনিট</b></td></tr>
+      <tr><td>ফি</td><td>$150। আগে AWS পরীক্ষা পাস করলে পরেরটায় 50% ছাড় ($75)</td></tr>
+      <tr><td>স্কোর</td><td>১০০–১০০০ scaled score, পাস = <b>৭২০</b></td></tr>
+      <tr><td>কোথায়</td><td>Test Center অথবা বাসা থেকে Online Proctored</td></tr>
+    </table></div>
+  </div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ১:</b> SAA-C03 পরীক্ষায় কয়টা প্রশ্ন আর কত মিনিট সময়?
+    <details><summary>উত্তর দেখো</summary><div><b>৬৫টা প্রশ্ন, ১৩০ মিনিট।</b></div></details></div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ২:</b> পাস করতে কত স্কোর লাগে, আর মার্কিং কত-এর মধ্যে হয়?
+    <details><summary>উত্তর দেখো</summary><div>১০০০-এর মধ্যে <b>৭২০ বা তার বেশি</b> পেলে পাস। সব প্রশ্নের মান সমান না, আর স্কোরটা scaled।</div></details></div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ৩:</b> পরীক্ষার ফি কত? কেউ আগে একটা AWS পরীক্ষা পাস করে থাকলে কী সুবিধা পায়?
+    <details><summary>উত্তর দেখো</summary><div>ফি <b>$150</b>। পাস করলে certificate-এর সাথে একটা voucher পাওয়া যায়, যাতে পরের পরীক্ষায় <b>50% ছাড়</b> থাকে। তখন খরচ $75।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৪:</b> পরীক্ষার প্রশ্ন কেমন হয়? "সব উত্তরই valid" হলে কোনটা বাছবে?
+    <details><summary>উত্তর দেখো</summary><div>প্রশ্নে একটা requirement দেওয়া থাকবে। জিজ্ঞেস করবে কোন AWS service দিয়ে, কীভাবে সাজিয়ে সমাধান করবে। একাধিক option কাজ করতে পারে, কিন্তু যেটা <b>সবচেয়ে efficient, cost-optimized বা best practice</b> মেনে চলে সেটাই বাছতে হবে।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৫:</b> বাসা থেকে Online পরীক্ষা দিলে কী কী নিয়ম মানতে হয় (শিক্ষকের অভিজ্ঞতা)?
+    <details><summary>উত্তর দেখো</summary><div>
+      <ul>
+        <li>Webcam চালু রাখতে হয়। Online proctor ল্যাপটপ তুলে টেবিল আর পুরো রুম দেখতে চাইবে।</li>
+        <li>কাউকে টেবিলের নিচে, এমনকি বিছানার নিচেও দেখাতে বলা হয়েছে।</li>
+        <li>রুম বন্ধ রাখতে হবে। কাগজ-কলম রাখা যাবে না, টেবিল একদম খালি।</li>
+        <li>পানির বোতল রাখলে তার brand label খুলে ফেলতে হয়।</li>
+        <li>পরীক্ষার মাঝখানেও আবার রুম দেখাতে বলতে পারে।</li>
+        <li>এসব ঝামেলা না চাইলে Test Center-এ গিয়ে পরীক্ষা দেওয়াই ভালো।</li>
+      </ul></div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৬:</b> ইংরেজি মাতৃভাষা নয় এমন পরীক্ষার্থীর জন্য অতিরিক্ত কী সুবিধা আছে?
+    <details><summary>উত্তর দেখো</summary><div>Exam schedule করার আগে "ESL +30 minutes" accommodation-এর আবেদন করা যায়। মঞ্জুর হলে <b>৩০ মিনিট বাড়তি</b> সময় পাওয়া যায়।</div></details></div>
+
+  <div class="fix"><b>🟥 সংশোধন:</b><br>
+    <span class="wrong">❌ ক্লাসে বলা হয়েছে:</span> "পাসিং মার্ক 72%।" আর বাড়তি সময় "...অথবা মিনিট add হয়, আমি sure নাই।"<br>
+    <span class="right">✅ সঠিক:</span> AWS আনুষ্ঠানিকভাবে শতাংশ বলে না। স্কোর <b>১০০–১০০০ scaled</b> আর পাস <b>৭২০</b>। Scaled হওয়ায় এটা ঠিক ঠিক "৭২% প্রশ্ন সঠিক" না, যদিও আনুমানিক হিসাবে লোকে ৭২% বলে। বাড়তি সময় হলো <b>৩০ মিনিট</b>। এছাড়া ৬৫টার মধ্যে ১৫টা প্রশ্ন unscored, ওগুলো নম্বরে গোনা হয় না।
+  </div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ========== T3 ========== -->
+<section id="t3" class="card">
+  <h2>৩. Cloud কী এবং কেন এল</h2>
+  <div class="concept">
+    <h3>মূল ধারণা</h3>
+    <ul>
+      <li><b>AWS = Amazon Web Services</b>, একটা Cloud Provider। অন্যরা হলো Google Cloud (GCP), Microsoft Azure, Alibaba Cloud, Oracle Cloud। বাংলাদেশেও কিছু আছে, যেমন Meghna Cloud আর Brilliant Cloud।</li>
+      <li>Cloud মানে server আর আনুষঙ্গিক service <b>on-demand</b> ব্যবহার করা, যা সহজে <b>scale</b> করা যায়।</li>
+      <li>নিজের server কিনলে সমস্যা হলো: কত RAM, CPU বা storage লাগবে আগে থেকে আন্দাজ করতে হয়। resource অলস পড়ে থাকে, বিদ্যুৎ বিল আসে, ট্রাফিক বাড়লে দৌড়ে নতুন server কিনতে হয়। maintenance আর health check-এর জন্য লোকও লাগে।</li>
+      <li>Cloud-এ এক click-এ server চালু হয়। <b>Auto Scaling Group</b> দিয়ে চাহিদা অনুযায়ী server নিজে থেকেই বাড়ে বা কমে।</li>
+      <li>শুধু server না, Database, ML model, Chatbot, DNS, CloudFront (caching) ইত্যাদিও managed service হিসেবে পাওয়া যায়।</li>
+    </ul>
+  </div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ১:</b> সহজ কথায় Cloud কী, আর এটা কোন সমস্যার সমাধান করে?
+    <details><summary>উত্তর দেখো</summary><div>Cloud provider-রা server আর অন্যান্য service নিজেদের কাছে রাখে। আমরা internet দিয়ে প্রয়োজনমতো (on-demand) ব্যবহার করি আর সহজে scale করি। এতে server কেনা, আন্দাজে capacity ঠিক করা, অলস resource, বিদ্যুৎ খরচ আর maintenance-এর ঝামেলা চলে যায়। এক কথায় "plug and play"।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ২:</b> শিক্ষকের গল্পে 64 GB RAM, 24 vCPU আর 5 TB storage-এর server কেনার পর কী কী সমস্যা হয়েছিল?
+    <details><summary>উত্তর দেখো</summary><div>প্রথমে visitor ছিল না, তাই resource বেকার পড়ে ছিল আর বিদ্যুৎ বিলে টাকা যাচ্ছিল। পরে ট্রাফিক এত বাড়ল যে আরও ৫টা server কিনতে হলো। তারপর আবার সেগুলো under-utilized থাকল। সফটওয়্যার বন্ধ হলে ১০টা server শুধু পড়েই থাকবে। সাথে server management-এর জন্য professional আর health check-ও লাগে।</div></details></div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ৩:</b> হঠাৎ ট্রাফিক বাড়লে বা কমলে server-এর সংখ্যা স্বয়ংক্রিয়ভাবে ঠিক করতে কোন AWS ফিচার ব্যবহার হয়?
+    <details><summary>উত্তর দেখো</summary><div><b>Auto Scaling Group (ASG)।</b> আজ ১০টা server লাগলে নিজে থেকেই বাড়বে, কাল ১টা লাগলে কমে যাবে। Server বসে থাকে না।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৪:</b> AWS ছাড়া আর কোন কোন cloud provider-এর নাম ক্লাসে এসেছে?
+    <details><summary>উত্তর দেখো</summary><div>Google Cloud (GCP), Microsoft Azure, Alibaba Cloud, Oracle Cloud। বাংলাদেশের Meghna Cloud আর Brilliant Cloud।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৫:</b> বড় প্রতিষ্ঠান কি শুধু একটা cloud ব্যবহার করে? উদাহরণ দাও।
+    <details><summary>উত্তর দেখো</summary><div>না। Netflix আর NASA AWS ব্যবহার করে। Facebook-এর মতো প্রতিষ্ঠান কিছু কাজে AWS, কিছু কাজে GCP, আর অনেক কাজে নিজেদের server ব্যবহার করে। Sensitive data নিজেদের data center-এ রাখে। এভাবে cloud আর নিজস্ব data center মিলিয়ে চলে।</div></details></div>
+
+  <div class="fix"><b>🟥 সংশোধন:</b><br>
+    <span class="wrong">❌ ক্লাসে বলা হয়েছে:</span> "রিকোয়ারমেন্ট কমলে server অটোমেটিক কমে গেল, <b>স্কেল আউট</b> হয়ে গেল।"<br>
+    <span class="right">✅ সঠিক:</span> Server <b>বাড়ানো = Scale Out</b>, server <b>কমানো = Scale In</b>। একটা server-কেই বড় বা ছোট করা হলো Scale Up বা Down (vertical scaling)।
+  </div>
+  <div class="fix"><b>🟥 সংশোধন:</b><br>
+    <span class="wrong">❌ ক্লাসে বলা হয়েছে:</span> "এখন <b>হাইব্রিড ক্লাউড</b> ইউজ হচ্ছে, মাল্টিপল ক্লাউড থাকছে, প্লাস নিজেদের সার্ভার।" (দুটো ধারণা মিশে গেছে)<br>
+    <span class="right">✅ সঠিক:</span> <b>Hybrid Cloud</b> = নিজের on-premises data center + public cloud একসাথে। <b>Multi-Cloud</b> = একাধিক cloud provider (যেমন AWS + GCP) একসাথে। একটা প্রতিষ্ঠান দুটোই করতে পারে।
+  </div>
+  <div class="fix"><b>🟥 সংশোধন (নাম):</b><br>
+    <span class="wrong">❌ ক্লাসে বলা হয়েছে:</span> "জিসিপি বা Google Cloud Provider", আর ট্রান্সক্রিপ্টে "ক্লাটফ্রন্ট"।<br>
+    <span class="right">✅ সঠিক:</span> GCP = <b>Google Cloud Platform</b>। Caching service-এর নাম <b>Amazon CloudFront</b>, এটা AWS-এর CDN (Content Delivery Network)।
+  </div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ========== T4 ========== -->
+<section id="t4" class="card">
+  <h2>৪. AWS Account তৈরি: Root User বনাম IAM User</h2>
+  <div class="concept">
+    <h3>মূল ধারণা</h3>
+    <ul>
+      <li>নিজে AWS account খুলতে <b>Credit Card (বা international-enabled card) বাধ্যতামূলক</b>। বাংলাদেশে সাধারণত passport দিয়ে ব্যাংকে Dual Currency কার্ডে ডলার endorse করাতে হয়।</li>
+      <li>ধাপগুলো: "Create a new AWS account" → Email + Account name → Email-এ আসা code দিয়ে verify → Root password → Captcha → নাম, ফোন, ঠিকানা (সঠিক দিতে হবে) → Card → ফোনে code দিয়ে verify → Support plan (ফ্রি Basic)।</li>
+    </ul>
+    <div class="tw"><table>
+      <tr><th>Root User</th><th>IAM User</th></tr>
+      <tr><td>যে email দিয়ে account খোলা হয়, সেটাই Root। সব ক্ষমতা আছে।</td><td>Root বা admin অন্যদের (যেমন ১০ জন engineer) জন্য আলাদা করে তৈরি করে।</td></tr>
+      <tr><td>Linux-এর root-এর মতো, কাউকে দেওয়া হয় না।</td><td>Linux-এর সাধারণ user-এর মতো। যতটুকু permission দেওয়া হয়, ততটুকুই।</td></tr>
+    </table></div>
+  </div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ১:</b> Root User আর IAM User-এর পার্থক্য কী? কোম্পানির ১০ জন engineer-কে কোনটা দেবে?
+    <details><summary>উত্তর দেখো</summary><div>যে email দিয়ে account খোলা হয় সেটা <b>Root User</b>, এর সব ক্ষমতা আছে। Engineer-দের কখনো Root দেওয়া হয় না। প্রত্যেকের জন্য আলাদা <b>IAM User</b> তৈরি করে প্রয়োজনমতো permission দেওয়া হয়, ঠিক Linux-এ যেমন সবার জন্য আলাদা user বানাই।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ২:</b> Account খোলার ধাপগুলো ক্রম অনুযায়ী বলো।
+    <details><summary>উত্তর দেখো</summary><div>"Create a new AWS account" → email ও account name → email-এ আসা code দিয়ে verify → root password → captcha → পূর্ণ নাম, ফোন নম্বর, দেশ, ঠিকানা, শহর, পোস্টাল কোড → credit card → ফোনে code দিয়ে verify → Support plan থেকে ফ্রি plan → শেষ। এরপর "Root user sign in" দিয়ে লগইন।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৩:</b> Account খোলার সময় ঠিকানা আর ফোন নম্বর সঠিক দেওয়া কেন জরুরি?
+    <details><summary>উত্তর দেখো</summary><div>AWS verification-এর সময় email বা document চাইতে পারে। তথ্য ভুল হলে সমস্যা করে। ফোন নম্বরে verification code আসে, তাই সেটা অবশ্যই চালু থাকতে হবে।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৪:</b> Support plan-এ ফ্রি না নিয়ে paid নিলে কী পাওয়া যায়?
+    <details><summary>উত্তর দেখো</summary><div>Paid plan-এ AWS কিছু বাড়তি সুবিধা দেয়, যেমন on-demand call support। শেখার জন্য ফ্রি Basic plan-ই যথেষ্ট।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৫:</b> ডেমোতে শিক্ষক email হিসেবে কী ব্যবহার করেছিলেন, আর কেন?
+    <details><summary>উত্তর দেখো</summary><div>একটা <b>temporary email</b> সার্ভিস থেকে নেওয়া অস্থায়ী email, কারণ তিনি পুরো account বানাচ্ছিলেন না, শুধু ধাপগুলো দেখাচ্ছিলেন। ওই email-এ verification code এসেছিল।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৬:</b> কোর্সের (দীপ্তি থেকে) account কেমন হতে পারে বলে শিক্ষক জানালেন?
+    <details><summary>উত্তর দেখো</summary><div>Root account দেওয়া হবে না, দেওয়া হবে <b>IAM account</b>। শিক্ষকের সামনে দুটো পথ: সব feature-এর access দেওয়া (তাহলে কেউ server চালিয়ে bitcoin mine করলে বড় বিল আসবে), অথবা কোর্সের জন্য যতটুকু দরকার ততটুকু <b>least privilege</b> দেওয়া। কেমনে কী হবে তা দীপ্তির সাথে কথা বলে জানাবেন।</div></details></div>
+
+  <div class="fix"><b>🟥 আপডেট তথ্য (ক্লাসে বলা হয়নি):</b><br>
+    <span class="right">✅</span> ১৫ জুলাই ২০২৫ থেকে নতুন AWS account-এ sign-up-এর সময় <b>Free plan</b> আর <b>Paid plan</b>-এর মধ্যে একটা বাছতে হয়। নতুন গ্রাহক কিছু credit পায় (সর্বোচ্চ $200 পর্যন্ত)। Free plan কয়েক মাসের জন্য, আর credit শেষ হলে বা সময় পেরোলে upgrade না করলে account বন্ধ হয়ে যায়। Support plan-এর ধাপে ফ্রি <b>Basic Support</b> নিলেই চলে। পুরো প্রক্রিয়ায় AWS root user-এর জন্য MFA চালু করতে জোর দেয়।
+  </div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ========== T5 ========== -->
+<section id="t5" class="card">
+  <h2>৫. AWS Management Console ওভারভিউ</h2>
+  <div class="concept">
+    <h3>মূল ধারণা</h3>
+    <ul>
+      <li>Login: email + password, আর MFA চালু থাকলে ফোনের app থেকে <b>MFA code (TOTP)</b>।</li>
+      <li>Home page-এ Recently visited, Welcome, Cost &amp; Usage ইত্যাদি <b>widget</b> থাকে। "Add widgets" দিয়ে যোগ করা যায় (যেমন AWS Health), drag-and-drop করে সাজানো যায়।</li>
+      <li>কোনো service-এর পাশের <b>⭐ Star</b> চাপলে সেটা favorites bar-এ যায়, browser bookmark-এর মতো।</li>
+      <li>উপরের বারে আছে Services menu (category ও A–Z), Search bar, <b>CloudShell</b> আইকন, Notifications, Support, Settings (Light/Dark theme), <b>Region selector</b>, আর Account menu (Account, Organization, Service Quotas, Billing, Security credentials)।</li>
+      <li><b>EC2</b> হলো AWS-এর সবচেয়ে বেসিক service: দূরে রাখা একটা কম্পিউটার বা ল্যাপটপ, যা internet দিয়ে যেকোনো সময় ব্যবহার করা যায়।</li>
+    </ul>
+  </div>
+
+  <div class="q"><b>প্রশ্ন ১:</b> শিক্ষক login-এর সময় তৃতীয় যে code দিলেন সেটা কী? ছাত্র জিজ্ঞেস করেছিল এটা কি TOTP?
+    <details><summary>উত্তর দেখো</summary><div>এটা <b>MFA code</b>, মানে two-step verification। ফোনের authenticator app একটা <b>Time-based OTP (TOTP)</b> দেয়, যা কিছুক্ষণ পর পর বদলায়। হ্যাঁ, এটা TOTP।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ২:</b> প্রতিদিন ব্যবহার করা service (যেমন S3) Home page-এর উপরের বারে রাখতে কী করবে?
+    <details><summary>উত্তর দেখো</summary><div>Search করে service-টার পাশের <b>Star (⭐)</b> বাটনে click করবে। আবার click করলে সরে যাবে।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৩:</b> Home page-এ AWS Health-এর মতো নতুন widget কীভাবে যোগ করা যায়?
+    <details><summary>উত্তর দেখো</summary><div>উপরে ডানদিকের কমলা <b>"Add widgets"</b> বাটন থেকে widget টেনে এনে বসাতে হয়।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৪:</b> Services menu-তে কী কী ধরনের category দেখা যায়? S3 কোন category-তে পড়ে?
+    <details><summary>উত্তর দেখো</summary><div>Robotics, Satellite, Storage, IoT, Machine Learning, Game Development, Blockchain ইত্যাদি। "All services"-এ A থেকে Z ক্রমে সব আছে। S3 পড়ে <b>Storage</b> category-তে।</div></details></div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ৫:</b> Console-এ Region selector কেন খুব গুরুত্বপূর্ণ?
+    <details><summary>উত্তর দেখো</summary><div>AWS-এ দুই ধরনের service আছে: Global আর Regional। Regional service যে Region সিলেক্ট করা আছে শুধু সেখানেই কাজ করে আর দেখা যায়। Region ভুল থাকলে নিজের তৈরি resource খুঁজে পাওয়া যাবে না। এটা কোর্সের গুরুত্বপূর্ণ অংশ।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৬:</b> ডানদিকে নিজের নামের উপর click করলে কী কী option পাওয়া যায়?
+    <details><summary>উত্তর দেখো</summary><div>Account, Organization, Service Quotas, Billing and Cost Management, Security credentials ইত্যাদি। Billing and Cost Management-এ খরচের বিস্তারিত দেখা যায়।</div></details></div>
+
+  <div class="fix"><b>🟥 সংশোধন:</b><br>
+    <span class="wrong">❌ ক্লাসে বলা হয়েছে:</span> "MFA code ৫ সেকেন্ড বা ১০ সেকেন্ড পর পর বদলায়।"<br>
+    <span class="right">✅ সঠিক:</span> Authenticator app-এর TOTP code সাধারণত প্রতি <b>৩০ সেকেন্ডে</b> বদলায়।
+  </div>
+  <div class="fix"><b>🟥 সংশোধন (ট্রান্সক্রিপশন):</b><br>
+    <span class="wrong">❌ ক্লাসে শোনা গেছে:</span> "ইসিটি হইলো ইলাস্টিক <b>কমপ্লিট</b> ক্লাউড।"<br>
+    <span class="right">✅ সঠিক:</span> EC2 = <b>Elastic Compute Cloud</b>। দুটো C থাকায় নাম EC2।
+  </div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ========== T6 ========== -->
+<section id="t6" class="card">
+  <h2>৬. AWS Region ও Region বাছাইয়ের নিয়ম</h2>
+  <div class="concept">
+    <h3>মূল ধারণা</h3>
+    <ul>
+      <li><b>Region</b> = পৃথিবীর একটা ভৌগোলিক এলাকা, যেখানে AWS-এর data center-এর গুচ্ছ আছে। প্রতিটা Region-এর ভেতরে একাধিক Availability Zone (AZ) থাকে।</li>
+      <li>উদাহরণ: N. Virginia (us-east-1), Ohio (us-east-2), Mumbai (ap-south-1), Hyderabad (ap-south-2), Singapore, Osaka, Seoul, Sydney, Tokyo, Canada, Europe।</li>
+      <li>বাংলাদেশ থেকে সাধারণত Singapore বা Mumbai ব্যবহার করা হয়।</li>
+    </ul>
+    <div class="tw"><table>
+      <tr><th>Region বাছাইয়ের ৪টা বিষয়</th><th>সহজ ব্যাখ্যা</th></tr>
+      <tr><td>১. Pricing</td><td>একই সাইজের EC2-এর দাম Region ভেদে আলাদা হতে পারে</td></tr>
+      <tr><td>২. Latency (দূরত্ব)</td><td>User-এর কাছের Region হলে request-response দ্রুত হয়</td></tr>
+      <tr><td>৩. Service availability</td><td>সব Region-এ সব service থাকে না</td></tr>
+      <tr><td>৪. Compliance / সরকারি নিয়ম</td><td>Data দেশের বাইরে রাখা নিষেধ হতে পারে</td></tr>
+    </table></div>
+  </div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ১:</b> Region বাছাই করার সময় কোন ৪টা বিষয় বিবেচনা করতে হয়?
+    <details><summary>উত্তর দেখো</summary><div><b>Compliance (সরকারি নিয়ম), Latency (user-এর থেকে দূরত্ব), Service availability, আর Pricing।</b></div></details></div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ২:</b> তোমার সব user বাংলাদেশে (যেমন Daraz)। application North America-র কোনো Region-এ রাখলে কী সমস্যা হবে?
+    <details><summary>উত্তর দেখো</summary><div>দূরত্ব বেশি হওয়ায় প্রতিটা request যেতে আর আসতে বেশি সময় লাগবে, মানে <b>latency বেশি</b>। কাছের Region (Mumbai, Singapore, Hyderabad) ব্যবহার করা উচিত।</div></details></div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ৩:</b> NID verification-এর মতো sensitive সরকারি data-র জন্য Region বাছাইয়ে কোন বিষয়টা সবার আগে আসে?
+    <details><summary>উত্তর দেখো</summary><div><b>Compliance (সরকারি নিয়ম)।</b> নিয়ম যদি বলে বাংলাদেশের data বাংলাদেশেই রাখতে হবে, আর দেশে কোনো AWS Region না থাকে, তাহলে AWS ব্যবহার করা যাবে না। নিজস্ব data center বানিয়ে সেখানে রাখতে হবে।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৪:</b> Hyderabad সবচেয়ে কাছে বলে বাছলে, কিন্তু যে service লাগবে সেটা সেখানে নেই। কী করবে, কোথায় দেখবে?
+    <details><summary>উত্তর দেখো</summary><div>বেশিরভাগ Region-এ প্রায় সব service থাকে, কিন্তু কিছু কম প্রচলিত service সব জায়গায় নেই। AWS-এর <b>"List of AWS Services Available by Region"</b> পেজে Region বাছাই করে দেখা যায়। Service না থাকলে অন্য কাছের Region নিতে হবে।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৫:</b> AWS-এর দাম কি সব Region-এ এক? এগুলো কি মুখস্থ করতে হবে?
+    <details><summary>উত্তর দেখো</summary><div>না, একই service Region ভেদে আলাদা দামে আসতে পারে। দাম মুখস্থ করতে হবে না, সবসময় AWS documentation-এ পাওয়া যায়। শুধু মনে রাখতে হবে দাম Region-নির্ভর।</div></details></div>
+
+  <div class="fix"><b>🟥 সংশোধন (ম্যাপের তথ্য):</b><br>
+    <span class="wrong">❌ ক্লাসে বলা হয়েছে:</span> "নর্থ ক্যারোলাইনা, লঞ্চ ২০০৯।" "কামিং সুন কানাডা ওয়েস্ট।" "থাইল্যান্ডে আসছে, এখনো নাই।"<br>
+    <span class="right">✅ সঠিক:</span> North Carolina নামে কোনো Region নেই। ২০০৯-এ চালু হয়েছিল <b>US West (Northern California), us-west-1</b>। <b>Canada West (Calgary)</b> ২০২৩-এ চালু হয়ে গেছে। <b>Asia Pacific (Thailand / Bangkok)</b> Region জানুয়ারি ২০২৫-এ চালু হয়েছে, আর Malaysia ২০২৪-এ। নতুন Region নিয়মিত যোগ হয়, তাই সর্বশেষ তথ্য AWS Global Infrastructure পেজে দেখে নিও।
+  </div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ========== T7 ========== -->
+<section id="t7" class="card">
+  <h2>৭. Availability Zone (AZ) ও Data Center</h2>
+  <div class="concept">
+    <h3>মূল ধারণা</h3>
+    <ul>
+      <li>স্তরক্রম: <b>Region ⊃ Availability Zone ⊃ Data Center ⊃ Server</b>।</li>
+      <li>প্রতিটা AZ-এ <b>এক বা একাধিক Data Center</b> থাকে, যেগুলো high-speed, low-latency network দিয়ে যুক্ত।</li>
+      <li>Mumbai Region-এ ৩টা AZ: <code>ap-south-1a</code>, <code>ap-south-1b</code>, <code>ap-south-1c</code>। সাথে ২টা Local Zone (পরে পড়ানো হবে)।</li>
+      <li>প্রতিটা Region-এ <b>কমপক্ষে ৩টা AZ</b>। কিছু Region-এ বেশি, যেমন us-east-1-এ ৬টা।</li>
+      <li>সহজ উপমা: ঢাকা আর চট্টগ্রাম হলো Region। ঢাকার মধ্যে বনানী, ধানমন্ডি, গুলিস্তান হলো AZ। ধানমন্ডিতে ১টা আর বনানীতে ২টা data center।</li>
+    </ul>
+  </div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ১:</b> Region, Availability Zone আর Data Center-এর সম্পর্ক কী?
+    <details><summary>উত্তর দেখো</summary><div>একটা Region-এর ভেতরে কয়েকটা AZ থাকে। প্রতিটা AZ-এর ভেতরে এক বা একাধিক Data Center থাকে, যেগুলো high-speed, low-latency network দিয়ে যুক্ত। Data Center হলো অনেকগুলো server-এর সমষ্টি।</div></details></div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ২:</b> একটা AWS Region-এ সাধারণত কমপক্ষে কয়টা AZ থাকে?
+    <details><summary>উত্তর দেখো</summary><div><b>কমপক্ষে ৩টা।</b> শিক্ষক সর্বোচ্চ ৬টা বললেন, যেমন N. Virginia-তে ৬টা। আগে কিছু Region-এ কম ছিল, এখন ন্যূনতম ৩টা মানদণ্ড।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৩:</b> Mumbai Region-এর কোড কী, আর এর AZ-গুলোর নাম কী?
+    <details><summary>উত্তর দেখো</summary><div>Region কোড <code>ap-south-1</code>। AZ: <code>ap-south-1a</code>, <code>ap-south-1b</code>, <code>ap-south-1c</code> (৩টা)। সাথে ২টা Local Zone আছে।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৪:</b> শিক্ষকের ঢাকা-চট্টগ্রাম উপমা দিয়ে Region, AZ আর Data Center বুঝিয়ে বলো।
+    <details><summary>উত্তর দেখো</summary><div>ঢাকা একটা Region, চট্টগ্রাম আরেকটা Region। ঢাকার মধ্যে বনানী, ধানমন্ডি, গুলিস্তান হলো আলাদা AZ। ধানমন্ডি AZ-এ ১টা data center, বনানীতে ২টা থাকতে পারে।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৫:</b> বাংলাদেশে কি AWS-এর কোনো Region বা Data Center আছে? Meghna Cloud, Brilliant Cloud বা গাজীপুরের সরকারি data center কি AWS-এর অংশ?
+    <details><summary>উত্তর দেখো</summary><div>অফিসিয়ালি বাংলাদেশে AWS-এর কোনো data center বা Region নেই। দেশি cloud-গুলো দেশের server ব্যবহার করলে তারা নিজেরাই সেটা manage করে, AWS বা অন্য বিদেশি cloud-এর অংশ না। ভেতরে ভেতরে Mumbai-র কোনো AWS data center ব্যবহার করলে সেটা আসলে AWS। গাজীপুরের সরকারি data center-ও সরকার নিজে চালায়, কোনো বিদেশি cloud-এর Region না।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৬:</b> "Region, AZ" শব্দগুলো কি সব cloud provider-এ একই?
+    <details><summary>উত্তর দেখো</summary><div>না। এগুলো AWS-এর নিজস্ব terminology। Google Cloud-এর মতো অন্য provider একই ধারণার জন্য অন্য নাম ব্যবহার করতে পারে।</div></details></div>
+
+  <div class="fix"><b>🟥 সংশোধন:</b><br>
+    <span class="wrong">❌ ক্লাসে বলা হয়েছে:</span> "Mumbai যদি আরেকটা জায়গায় data center করে যা ১a, ১c থেকে অনেক দূরে, তাহলে নতুন একটা <b>রিজিয়ন</b> হবে ap-south-1d, যেটা Mumbai Region-এ গণ্য হবে।" (একই বাক্যে Region আর AZ মিশে গেছে)<br>
+    <span class="right">✅ সঠিক:</span> <code>ap-south-1d</code> নাম হলে সেটা Mumbai Region-এর ভেতরে একটা নতুন <b>AZ</b>, Region না। একটা Region-এর AZ-গুলো একে অপরের থেকে আলাদা (যাতে এক দুর্ঘটনায় সব না যায়), কিন্তু বেশি দূরে না (প্রায় ১০০ কিমি-র মধ্যে), যাতে latency কম থাকে। খুব দূরের জায়গা হলে AWS সেখানে আলাদা Region বানায়, নাম হয় নতুন (যেমন Hyderabad = ap-south-2)।
+  </div>
+  <div class="fix"><b>🟥 সংশোধন (সংখ্যা):</b><br>
+    <span class="wrong">❌ ক্লাসে বলা হয়েছে:</span> "৩২টা launched Region, তার মধ্যে ১০২টা AZ।"<br>
+    <span class="right">✅ সঠিক (AWS সাইটে সর্বশেষ):</span> প্রায় <b>৩৯টা Region, ১২৩টা AZ</b>। আরও নতুন Region ঘোষিত আছে। সংখ্যা সবসময় বাড়ে, তাই পরীক্ষায় সংখ্যা না, ধারণাটাই আসল।
+  </div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ========== T8 ========== -->
+<section id="t8" class="card">
+  <h2>৮. Edge Location / Points of Presence (PoP)</h2>
+  <div class="concept">
+    <h3>মূল ধারণা</h3>
+    <ul>
+      <li>Edge Location বা PoP হলো user-এর কাছাকাছি রাখা ছোট server, যেখানে <b>static content (ছবি, ভিডিও, CSS/JS)</b> cache করা থাকে।</li>
+      <li>উদাহরণ: ওয়েবসাইট Mumbai-তে, user ঢাকায়। প্রথমবার ছবি Mumbai থেকে আসে। ধানমন্ডির (কাল্পনিক) Edge Location-এ ছবিটা cache হয়ে গেলে পরের বার সেখান থেকেই আসে, অনেক দ্রুত।</li>
+      <li>এই কাজটা করে <b>Amazon CloudFront</b>, প্রায়ই <b>S3</b>-এর সাথে।</li>
+      <li>এখন প্রায় <b>৭৫০+ PoP</b> আর <b>১৫টা Regional Edge Cache</b>।</li>
+    </ul>
+  </div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ১:</b> Edge Location বা PoP মূলত কী কাজে ব্যবহার হয়?
+    <details><summary>উত্তর দেখো</summary><div><b>Caching।</b> User-এর কাছে content cache রেখে latency (request-response সময়) কমানো। দূরের Region পর্যন্ত যেতে হয় না।</div></details></div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ২:</b> কোন AWS service Edge Location ব্যবহার করে content cache করে?
+    <details><summary>উত্তর দেখো</summary><div><b>Amazon CloudFront</b> (AWS-এর CDN)। সাধারণত S3-এর সাথে ব্যবহার হয়। শিক্ষক পরে দেখাবেন।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৩:</b> ধানমন্ডি-Mumbai উদাহরণে প্রথম request আর পরের request-এর পার্থক্য কী?
+    <details><summary>উত্তর দেখো</summary><div>নতুন user ছবি রাখলে সেটা Mumbai server-এ save হয়। প্রথমবার দেখতে চাইলে Mumbai থেকে আসে, আর ধানমন্ডির Edge-এ cache হয়ে যায়। পরের বার থেকে request আর Mumbai যায় না, ধানমন্ডি থেকেই উত্তর আসে, তাই retrieval time অনেক কমে।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৪:</b> PoP আর Regional Edge Cache কি আলাদা? (ছাত্রের প্রশ্ন)
+    <details><summary>উত্তর দেখো</summary><div>দুটোই caching-এর জন্য। Regional Edge Cache সংখ্যায় কম কিন্তু বড়, অনেকগুলো PoP আর origin (Region)-এর মাঝখানে বসে। একটা Regional Edge Cache-এর অধীনে অনেক PoP থাকতে পারে। PoP-এ না পেলে আগে Regional Edge Cache-এ খোঁজে, সেখানেও না পেলে origin-এ যায়।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৫:</b> Client ছবি চাইলে request কি আগে Edge-এ যায়, নাকি Region-এ? cache কখন হয়? (ছাত্রের প্রশ্ন)
+    <details><summary>উত্তর দেখো</summary><div>শিক্ষক বলেছেন এটা AWS-এর caching algorithm-এর উপর নির্ভর করে, CloudFront আর S3 দিয়ে পরে দেখাবেন। আসল নিয়ম হলো: request প্রথমে কাছের Edge-এ যায়। সেখানে না থাকলে (cache miss) origin থেকে এনে user-কে দেয় আর একই সাথে cache করে রাখে। পরের request cache থেকে পূরণ হয় (cache hit)। CloudFront-এ default TTL (কতক্ষণ cache থাকবে) ২৪ ঘণ্টা।</div></details></div>
+
+  <div class="fix"><b>🟥 সংশোধন (সংখ্যা):</b><br>
+    <span class="wrong">❌ ক্লাসে বলা হয়েছে:</span> "৬০০+ Points of Presence আর (অস্পষ্ট সংখ্যক) Regional Edge Location।"<br>
+    <span class="right">✅ সঠিক (AWS সাইটে সর্বশেষ):</span> <b>৭৫০+ CloudFront PoP আর ১৫টা Regional Edge Cache</b>। সংখ্যা বাড়তে থাকে।
+  </div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ========== T9 ========== -->
+<section id="t9" class="card">
+  <h2>৯. Global Service বনাম Regional Service</h2>
+  <div class="concept">
+    <h3>মূল ধারণা</h3>
+    <ul>
+      <li><b>Global service</b> পুরো account জুড়ে সব Region-এ কাজ করে। উপমা: প্রধানমন্ত্রী পুরো বাংলাদেশে প্রযোজ্য।</li>
+      <li><b>Regional service</b> শুধু নির্দিষ্ট Region-এ কাজ করে। উপমা: এক এলাকার পৌরসভা চেয়ারম্যান শুধু সেই এলাকায়। A, B, C এলাকার চেয়ারম্যান আলাদা।</li>
+    </ul>
+    <div class="tw"><table>
+      <tr><th>Global</th><th>Regional</th></tr>
+      <tr><td>IAM (user, group, policy), Route 53 (DNS ও domain), CloudFront, WAF (CloudFront-এর সাথে)</td><td>EC2, Lambda (serverless), Rekognition ইত্যাদি বেশিরভাগ service</td></tr>
+    </table></div>
+  </div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ১:</b> IAM কেন Global service? প্রধানমন্ত্রী আর চেয়ারম্যানের উপমা দিয়ে বোঝাও।
+    <details><summary>উত্তর দেখো</summary><div>যে user তৈরি করা হয় তাকে Mumbai, Osaka, Seoul, Singapore সব Region-এ কাজ করতে পারতে হবে। Region অনুযায়ী আলাদা user বানানো বাস্তবসম্মত না। তাই IAM user পুরো account জুড়ে স্বীকৃত, প্রধানমন্ত্রীর মতো যিনি পুরো দেশে প্রযোজ্য। Regional service পৌরসভা চেয়ারম্যানের মতো, শুধু নিজের এলাকায়।</div></details></div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ২:</b> Route 53 কী, আর এটা Global কেন?
+    <details><summary>উত্তর দেখো</summary><div>Route 53 হলো AWS-এর <b>DNS management ও domain service</b>। Mumbai Region থেকে domain কিনলে Osaka-তে তা ব্যবহার করা যাবে না, এমন হলে চলবে না। domain সব Region-এ পাওয়া উচিত, এমনকি অন্য provider-এ transfer-ও করা যায়। তাই Global।</div></details></div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ৩:</b> শিক্ষক Mumbai-তে একটা EC2 server (test1, Ubuntu) চালু করে Osaka Region-এ গেলেন। কী দেখা গেল, আর তা থেকে কী বোঝা যায়?
+    <details><summary>উত্তর দেখো</summary><div>Osaka-তে <b>"No instances"</b>, একটাও server নেই। মানে EC2 একটা <b>Regional service</b>। এক Region-এ যা করা হয় তা অন্য Region-এ কোনো প্রভাব ফেলে না। খরচ এড়াতে ডেমো শেষে তিনি server-টা বন্ধ করে দেন।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৪:</b> WAF কী, আর ক্লাসে এটাকে Global বলা হলো কেন?
+    <details><summary>উত্তর দেখো</summary><div>WAF = <b>Web Application Firewall</b>, deployment-এ security প্রয়োগ করে। শিক্ষক বললেন security শুধু এক Region-এ হলে চলবে না, সব Region-এ দরকার। (নিচের লাল বক্সে বিস্তারিত দেখো)</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৫:</b> Mumbai-তে deploy করা website কি USA থেকে দেখা যাবে? (ছাত্রের প্রশ্ন)
+    <details><summary>উত্তর দেখো</summary><div>অবশ্যই। দুই ধরনের মানুষ এটা access করে। <b>Admin/Software engineer</b> AWS console-এ login করে, তারপর Region selector থেকে সঠিক Region (যেমন Osaka) বেছে নিলে resource দেখতে পায়। <b>Viewer/website traffic</b> internet-এ থাকা যেকোনো ওয়েবসাইট যেকোনো দেশ থেকে দেখতে পারে, যেমন USA থেকে Daraz। পার্থক্য শুধু response time-এ, user-এর কাছের Region হলে দ্রুত।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৬:</b> একটা server instance deploy করার পর কি তার Region বদলানো যায়? (ছাত্রের প্রশ্ন)
+    <details><summary>উত্তর দেখো</summary><div>না, সরাসরি বদলানো যায় না। <b>Migrate</b> করতে হয়, মানে নতুন Region-এ আবার deploy করতে হয়। বাস্তবে instance-এর AMI বানিয়ে অন্য Region-এ copy করে সেখান থেকে নতুন instance চালু করা হয়।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৭:</b> কোন Region-এ কোন service আছে, তা কোথায় দেখবে?
+    <details><summary>উত্তর দেখো</summary><div>AWS-এর <b>"List of AWS Services Available by Region"</b> পেজে। যেমন Mumbai বাছলে সেখানে কী কী আছে দেখা যায়।</div></details></div>
+
+  <div class="fix"><b>🟥 সংশোধন:</b><br>
+    <span class="wrong">❌ ছাত্র বলেছেন, শিক্ষক "রাইট" বলেছেন:</span> "গ্লোবাল সার্ভিস মানে এডমিন লেভেলের সার্ভিস।"<br>
+    <span class="right">✅ সঠিক:</span> Global আর Regional হলো service-এর <b>কার্যক্ষেত্র (scope)</b>-এর প্রশ্ন, admin লেভেলের না। CloudFront Global, কিন্তু এটা সাধারণ user-দের content serve করে। আবার EC2 Regional, কিন্তু admin-ই এটা manage করে। Console ব্যবহার করে admin-রা, আর website visitor-রা দুই ধরনের service-এর তৈরি জিনিসই ব্যবহার করে।
+  </div>
+  <div class="fix"><b>🟥 সংশোধন:</b><br>
+    <span class="wrong">❌ ক্লাসে বলা হয়েছে:</span> "WAF গ্লোবাল সার্ভিস।"<br>
+    <span class="right">✅ সঠিক:</span> AWS WAF দুইভাবে চলে। <b>CloudFront</b>-এর সাথে ব্যবহার করলে Global। কিন্তু Application Load Balancer, API Gateway ইত্যাদির সাথে ব্যবহার করলে <b>Regional</b>, মানে সেই Region-এই তৈরি করতে হয়।
+  </div>
+  <div class="fix"><b>🟥 সংশোধন:</b><br>
+    <span class="wrong">❌ ক্লাসে বলা হয়েছে:</span> "এটা বন্ধ করে দেই... shutting down।"<br>
+    <span class="right">✅ সঠিক:</span> EC2-তে <b>Stop</b> করলে instance বন্ধ থাকে (পরে আবার চালু করা যায়), compute চার্জ থামে কিন্তু EBS storage-এর চার্জ চলে। <b>Terminate</b> করলে instance পুরোপুরি মুছে যায়, তখন state দেখায় "shutting-down" তারপর "terminated"। খরচ পুরোপুরি থামাতে চাইলে terminate।
+  </div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ========== T10 ========== -->
+<section id="t10" class="card">
+  <h2>১০. IAM-এর মূল ধারণা: User, Group, Policy</h2>
+  <div class="concept">
+    <h3>মূল ধারণা</h3>
+    <ul>
+      <li><b>IAM = Identity and Access Management।</b> AWS console যারা ব্যবহার করবে (admin, developer), তাদের account আর permission নিয়ন্ত্রণ করে। Website visitor-দের এর সাথে সম্পর্ক নেই।</li>
+      <li>IAM একটা <b>Global service</b>। তবে কোনো user-কে শুধু নির্দিষ্ট Region-এ কাজ করার অনুমতিও দেওয়া যায়।</li>
+      <li><b>Root account</b> নিজে থেকেই তৈরি হয়, Linux install করলে যেমন root হয়। তারপর বানানো হয় সাধারণ <b>User</b>।</li>
+      <li><b>Group</b>: অনেক user-কে একসাথে একই permission দিতে। যেমন Intern group, Developer group।</li>
+      <li><b>Policy</b>: permission-এর document (JSON), যেখানে লেখা থাকে কী করা যাবে আর কী যাবে না। User বা Group-এ attach করা হয়।</li>
+      <li><b>Least Privilege Principle</b>: যতটুকু দরকার, শুধু ততটুকু permission।</li>
+    </ul>
+  </div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ১:</b> IAM কী, আর কেন দরকার?
+    <details><summary>উত্তর দেখো</summary><div>Identity and Access Management: কে account-এ ঢুকতে পারবে আর কী কী করতে পারবে তা নিয়ন্ত্রণ করে। এটা না থাকলে কেউ ভুলে বা ইচ্ছে করে (যেমন bitcoin mine করে) একদিনে ৫,০০০–১০,০০০ USD বিল তুলে দিতে পারে, অথবা যার দরকার নেই সে-ও কোনো service-এর access পেয়ে যেতে পারে।</div></details></div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ২:</b> ১০ জন user-এর ৫ জন Intern, ৫ জন Developer। সবচেয়ে কম পরিশ্রমে কীভাবে permission দেবে?
+    <details><summary>উত্তর দেখো</summary><div>দুটো <b>Group</b> বানাবে: Intern আর Developer। প্রতিটা Group-এ উপযুক্ত Policy attach করবে। তারপর user-দের শুধু সঠিক Group-এ যোগ করবে, তারা নিজে থেকেই permission পেয়ে যাবে। ১০০ জন intern এলেও শুধু Group-এ যোগ করলেই হবে।</div></details></div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ৩:</b> Akif আর Abdullah Developer group-এ, Rafi আর Ibrahim DevOps group-এ, Yusuf কোনো group-এ নেই। Yusuf promotion পেয়ে Developer আর DevOps দুটোর কাজই করবে। কী করবে?
+    <details><summary>উত্তর দেখো</summary><div>Yusuf-কে <b>দুটো Group-এই</b> যোগ করবে। তাহলে সে দুই Group-এর permission পাবে (inherit করবে)। বিকল্প হলো Yusuf-কে সব policy সরাসরি দেওয়া, কিন্তু তখন Group-এর সুবিধা থাকে না।</div></details></div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ৪:</b> Least Privilege Principle কী, আর না মানলে কী বিপদ?
+    <details><summary>উত্তর দেখো</summary><div>User-কে শুধু যতটুকু permission দরকার ততটুকুই দেওয়া। বাড়তি permission দিলে account hack হলে hacker সেই বাড়তি permission দিয়ে বাড়তি ক্ষতি করতে পারবে।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৫:</b> একটা মাত্র Team Lead থাকলে কি Group বানাতে হবে?
+    <details><summary>উত্তর দেখো</summary><div>দরকার নেই। User বানিয়ে সরাসরি (individually) permission দিলেই হবে, যেমন Admin access। কিন্তু ১৫ জন intern হলে Group বানানোই ভালো।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৬:</b> Policy কি শুধু code (JSON) লিখে বানাতে হয়? (ছাত্রের প্রশ্ন)
+    <details><summary>উত্তর দেখো</summary><div>না, দুইভাবেই হয়। সরাসরি JSON লিখে, অথবা Console-এর visual editor-এ click করে permission বেছে নিয়ে। তখন JSON নিজে থেকেই তৈরি হয়ে যায়।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৭:</b> IAM Global হলেও কি কোনো user-কে শুধু Mumbai Region-এ সীমাবদ্ধ করা যায়?
+    <details><summary>উত্তর দেখো</summary><div>হ্যাঁ। User তৈরির পর policy-তে বলে দেওয়া যায়, যেমন developer Akif শুধু Mumbai-তে কাজ করবে। এটা করা হয় policy-র Condition দিয়ে, যেমন <code>aws:RequestedRegion</code>।</div></details></div>
+
+  <div class="fix"><b>🟥 অসম্পূর্ণ তথ্যের পূর্ণ রূপ (পরীক্ষায় কাজে লাগে):</b><br>
+    <span class="right">✅</span> Group-এর ভেতরে শুধু <b>User</b> থাকতে পারে, অন্য Group থাকে না (nested group নেই)। একজন user একাধিক Group-এ থাকতে পারে (সর্বোচ্চ ১০টা)। Root user প্রতিদিনের কাজে ব্যবহার না করা, Root-এ MFA চালু রাখা আর Root-এর Access Key না বানানো হলো AWS-এর best practice।
+  </div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ========== T11 ========== -->
+<section id="t11" class="card">
+  <h2>১১. IAM Hands-on Demo</h2>
+  <div class="concept">
+    <h3>মূল ধারণা: ডেমোর ধাপ</h3>
+    <ul>
+      <li>Root দিয়ে login → search-এ <b>IAM</b> → Dashboard-এ সতর্কবার্তা (Root-এ MFA নেই)।</li>
+      <li><b>Users → Create user</b> → নাম "user1" → ✅ "Provide user access to the AWS Management Console" → "I want to create an IAM user" → Password (Custom বা Autogenerated) → "Must create new password at next sign-in" (ডেমোতে বন্ধ) → কোনো permission না দিয়ে Create।</li>
+      <li><b>Download .csv</b> → এতে থাকে username, password, console sign-in URL (Account ID সহ)।</li>
+      <li>Incognito window-এ login → permission নেই, তাই EC2-তে <b>API error</b>।</li>
+      <li>Add permissions → Attach policies directly → <b>AmazonEC2FullAccess</b> → এখন EC2 চলে, কিন্তু S3-তে "You don't have permissions to list buckets"।</li>
+      <li>EC2 policy সরিয়ে user-কে <b>Admin group</b> (AdministratorAccess)-এ যোগ → সব দেখা যায়।</li>
+      <li>নতুন Group "test" তৈরি → user যোগ → Permissions tab → Attach policy বা Create inline policy।</li>
+    </ul>
+  </div>
+
+  <div class="q"><b>প্রশ্ন ১:</b> "Provide user access to the AWS Management Console" মানে কী? Console ছাড়া আর কীভাবে access দেওয়া যায়?
+    <details><summary>উত্তর দেখো</summary><div>Management Console হলো ওয়েবসাইটের গ্রাফিক্যাল UI। এই access দিলে user browser দিয়ে login করতে পারে। এর বাইরে <b>Command Line (CLI)</b> আর software বা <b>API/SDK</b>-এর মাধ্যমেও access দেওয়া যায়।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ২:</b> IAM user তৈরির সময় password-এর কী কী option আছে?
+    <details><summary>উত্তর দেখো</summary><div>দুটো: <b>Custom password</b> (নিজে দেওয়া) অথবা <b>Autogenerated password</b>। সাথে একটা option থাকে "Users must create a new password at next sign-in", নিরাপত্তার জন্য। ডেমোতে শিক্ষক এটা বন্ধ রেখেছিলেন।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৩:</b> User তৈরির পর যে .csv ফাইল ডাউনলোড হয়, তাতে কী থাকে?
+    <details><summary>উত্তর দেখো</summary><div>Username, password আর <b>Console sign-in URL</b>। URL-এ গেলে login পেজে <b>Account ID</b> আগে থেকেই বসানো থাকে, তারপর username আর password দিতে হয়।</div></details></div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ৪:</b> Console access আছে কিন্তু কোনো policy নেই, এমন user login করে EC2-তে গেলে কী দেখবে?
+    <details><summary>উত্তর দেখো</summary><div>Login করতে পারবে আর UI দেখবে, কিন্তু কোনো তথ্য পড়তে বা কাজ করতে পারবে না। <b>API error / permission error</b> দেখাবে, instance type পর্যন্ত বাছতে দেবে না। Permission মানেই policy, policy ছাড়া user প্রায় কিছুই পারে না।</div></details></div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ৫:</b> User-কে শুধু <code>AmazonEC2FullAccess</code> দেওয়া হলো। EC2 আর S3-তে কী ঘটবে?
+    <details><summary>উত্তর দেখো</summary><div>EC2-র error চলে যাবে। instance type, key pair বাছা যাবে, instance launch করা যাবে। কিন্তু S3-তে গেলে "You don't have permissions to list buckets", কারণ শুধু EC2-র permission দেওয়া হয়েছে।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৬:</b> User-কে Admin হিসেবে আচরণ করাতে শিক্ষক কী করলেন?
+    <details><summary>উত্তর দেখো</summary><div>আগে থেকে বানানো একটা Group-এ <b>AdministratorAccess</b> policy attach করা ছিল। user-কে সেই Group-এ যোগ করে page refresh করতেই সে EC2, S3 সব দেখতে পেল। AdministratorAccess প্রায় super user-এর মতো।</div></details></div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ৭:</b> Policy যোগ করার দুই ধরন, "Attach policy" আর "Create inline policy"-র পার্থক্য কী?
+    <details><summary>উত্তর দেখো</summary><div><b>Attach policy</b>: আগে থেকে তৈরি করা policy (AWS managed বা নিজের বানানো) attach করা, যা অনেক user বা group-এ ব্যবহার করা যায়। <b>Inline policy</b>: ঠিক সেই user বা group-এর ভেতরেই সরাসরি বানানো policy, শুধু ওটার সাথেই থাকে আর ওটা মুছলে policy-ও মুছে যায়।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৮:</b> Policy list-এ "AWS managed" আর "Customer managed"-এর পার্থক্য কী?
+    <details><summary>উত্তর দেখো</summary><div><b>AWS managed</b>: AWS আগে থেকে বানিয়ে রেখেছে, যেমন AdministratorAccess, AmazonEC2FullAccess। দরকারি permission-গুলো ডিফল্ট হিসেবেই আছে। <b>Customer managed</b>: আমরা নিজেরা বানিয়েছি, কাস্টমাইজ করা যায়।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৯:</b> Inline policy বানানোর সময় "Resources" অংশে কী বোঝায়? উদাহরণ দাও।
+    <details><summary>উত্তর দেখো</summary><div>Service (যেমন EC2)-এর ভেতরের নির্দিষ্ট জিনিস, যেমন প্রতিটা server একটা resource। "All" দিলে সব EC2 server-এ permission যাবে। চাইলে নির্দিষ্ট ১০টা Ubuntu server-এ permission দিয়ে Windows server-গুলো বাদ রাখা যায়। Actions-এ "All EC2 actions" দিলে EC2-র সব কাজ এলাউড হয়।</div></details></div>
+
+  <div class="fix"><b>🟥 সংশোধন:</b><br>
+    <span class="wrong">❌ ক্লাসে বলা হয়েছে:</span> "উপরে Identity Center রিকমেন্ডেড দিয়েছে, কিন্তু সেটা অন্য concept, আমাদের এক্সাম পারসপেক্টিভে দরকার নেই।"<br>
+    <span class="right">✅ সঠিক:</span> মানুষকে access দেওয়ার জন্য AWS এখন <b>IAM Identity Center</b> (আগের নাম AWS SSO) recommend করে, বিশেষ করে অনেক account থাকলে। SAA-C03-এ multi-account বা SSO পরিস্থিতিতে এটা প্রশ্নে আসতে পারে। ক্লাসের ডেমোর জন্য সাধারণ IAM user বানানোটা ঠিক আছে, কিন্তু নামটা মনে রেখো।
+  </div>
+  <div class="fix"><b>🟥 সংশোধন:</b><br>
+    <span class="wrong">❌ ক্লাসে বলা হয়েছে:</span> "S3 একটা <b>গ্লোবাল সার্ভিস</b>। বাকেট মানে একটা জাস্ট <b>ব্লক স্টোরেজ</b>।"<br>
+    <span class="right">✅ সঠিক:</span> S3 আসলে <b>Regional service</b>: প্রতিটা bucket একটা নির্দিষ্ট Region-এ তৈরি হয়। তবে bucket-এর নাম সারা বিশ্বে unique হতে হয়, আর S3 console সব Region-এর bucket একসাথে দেখায়, তাই "Global" মনে হয়। S3 হলো <b>Object storage</b>, Block storage না। Block storage হলো <b>EBS</b>।
+  </div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ========== T12 ========== -->
+<section id="t12" class="card">
+  <h2>১২. ক্লাসের অন্যান্য প্রশ্নোত্তর</h2>
+  <div class="concept">
+    <h3>মূল ধারণা</h3>
+    <ul>
+      <li>EC2 = নিজের ল্যাপটপে VMware বা VirtualBox দিয়ে বানানো VM-এরই বড় ক্লাউড সংস্করণ। Server AWS-এর AZ-এর data center-এ থাকে, আমরা credential দিয়ে দূর থেকে connect করি।</li>
+      <li>On-premises server-এর data প্রায় সাথে সাথে cloud-এ copy রাখা আর বিপদে cloud থেকে চালানো (Disaster Recovery) সম্ভব।</li>
+      <li>IAM user-কেও user বানানো বা মোছার ক্ষমতা দেওয়া যায়, যদি তাকে সেই permission দেওয়া হয়।</li>
+    </ul>
+  </div>
+
+  <div class="q"><b>প্রশ্ন ১:</b> EC2-কে সহজভাবে VM-এর সাথে তুলনা করো। (ছাত্রের উপমা)
+    <details><summary>উত্তর দেখো</summary><div>ল্যাপটপে VMware দিয়ে Ubuntu বা Windows VM বানিয়ে ভেতরে connect করি। অফিসে অন্য রুমের server-এ VM বানিয়ে অফিস রুম থেকে connect করি। Cloud-এ AWS নিজের Region/AZ/Data Center-এ machine রাখে, আমাদের শুধু connect করতে হয়। একই জিনিস, শুধু cloud সংস্করণ আর অনেক বেশি option।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ২:</b> On-premises physical server-এর প্রতি মুহূর্তের copy cloud-এ রেখে, server নষ্ট হলে cloud থেকে চালিয়ে, পরে আবার physical server-এ ফেরা কি সম্ভব? (ছাত্রের প্রশ্ন)
+    <details><summary>উত্তর দেখো</summary><div>হ্যাঁ, সম্ভব। এটা Disaster Recovery-র ধারণা। AWS-এ এর জন্য service আছে, যেমন <b>AWS Elastic Disaster Recovery</b>, যা on-prem server-কে অবিরত AWS-এ replicate করে আর failover বা failback করতে দেয়।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৩:</b> কাউকে একটা Group-এ রাখা হলে সে কি নিজে নতুন user বা group বানাতে পারবে? (ছাত্রের প্রশ্ন)
+    <details><summary>উত্তর দেখো</summary><div>সেটা নির্ভর করে কোন policy দেওয়া আছে তার উপর। শুধু EC2 Full Access থাকলে শুধু server-এর কাজ পারবে। কিন্তু "User Management" নামের Group-এ IAM permission দেওয়া থাকলে IAM user হয়েও user বানাতে, মুছতে আর update করতে পারবে।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৪:</b> Policy-গুলোর কোনটা কী কাজ করে, তা বিস্তারিত কবে শেখানো হবে? (ছাত্রের অনুরোধ)
+    <details><summary>উত্তর দেখো</summary><div>Policy নিয়ে আলাদা section আছে। শিক্ষক পরের ক্লাসে policy কীভাবে তৈরি হয়, প্রতিটার মানে কী আর কীভাবে কাস্টমাইজ করা যায় দেখাবেন। আপাতত মনে রাখো: অনেক policy আগে থেকেই তৈরি আছে, যেমন AdministratorAccess বা কোনো service-এর Full Access। তথ্য শিক্ষকের GitHub repo-তে পাওয়া যাবে।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৫:</b> এই ক্লাস কোথায় শেষ হলো, পরের ক্লাসে কী আসবে?
+    <details><summary>উত্তর দেখো</summary><div>User, Group আর Policy-র ধারণা পর্যন্ত। পরের ক্লাসে Policy বিস্তারিত, Password Policy আর MFA। Slide, GitHub link আর WhatsApp group-এ সব শেয়ার হবে।</div></details></div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ========== T13 CHEAT ========== -->
+<section id="t13" class="card cheat">
+  <h2>১৩. Quick Revision Cheat Sheet</h2>
+  <h3>📝 পরীক্ষা (SAA-C03)</h3>
+  <ul>
+    <li>৬৫টা প্রশ্ন (১৫টা unscored) · ১৩০ মিনিট (+৩০ মিনিট ESL) · $150 · ৭২০/১০০০ পাস (scaled)।</li>
+    <li>পাস করলে পরের পরীক্ষায় 50% ছাড় ($75)। Test Center বা Online Proctored।</li>
+    <li>প্রশ্ন পরিস্থিতিভিত্তিক। সবচেয়ে efficient বা cost-optimized উত্তর বাছতে হবে।</li>
+  </ul>
+  <h3>☁️ Cloud</h3>
+  <ul>
+    <li>Cloud = on-demand + সহজে scale + pay-as-you-go। AWS = Amazon Web Services।</li>
+    <li>Auto Scaling Group: server নিজে নিজে বাড়ায় বা কমায়। Scale Out = বাড়ানো, Scale In = কমানো।</li>
+    <li>Hybrid = on-prem + cloud। Multi-cloud = একাধিক provider।</li>
+  </ul>
+  <h3>👤 Account</h3>
+  <ul>
+    <li>নিজের account খুলতে card বাধ্যতামূলক। Root = sign-up email, সর্বক্ষমতাধর, কাউকে দেওয়া হয় না।</li>
+    <li>অন্যদের জন্য IAM User। Support plan: ফ্রি Basic।</li>
+  </ul>
+  <h3>🌍 Global Infrastructure</h3>
+  <ul>
+    <li>Region ⊃ AZ ⊃ Data Center। প্রতিটা Region-এ কমপক্ষে ৩টা AZ।</li>
+    <li>এখন প্রায় ৩৯টা Region, ১২৩টা AZ, ৭৫০+ PoP, ১৫টা Regional Edge Cache।</li>
+    <li>Mumbai = <code>ap-south-1</code> (AZ: 1a, 1b, 1c), Hyderabad = <code>ap-south-2</code>। বাংলাদেশে AWS Region নেই।</li>
+    <li>Region বাছাই: Compliance · Latency · Service availability · Pricing।</li>
+    <li>Edge Location/PoP = caching (CloudFront)। static content কাছে রেখে latency কমায়।</li>
+  </ul>
+  <h3>🔁 Global বনাম Regional</h3>
+  <ul>
+    <li>Global: IAM, Route 53, CloudFront, (WAF শুধু CloudFront-এর সাথে)।</li>
+    <li>Regional: EC2, Lambda, Rekognition, S3 (bucket Regional, নাম globally unique)।</li>
+    <li>এক Region-এর EC2 অন্য Region-এ দেখা যায় না। Region বদলাতে migrate করতে হয়।</li>
+  </ul>
+  <h3>🔐 IAM</h3>
+  <ul>
+    <li>IAM = Identity and Access Management, Global service।</li>
+    <li>User → Group (শুধু user থাকে, nested না) → Policy (JSON permission document)।</li>
+    <li>এক user একাধিক group-এ থাকলে সবগুলোর permission পায়।</li>
+    <li>Least Privilege: যতটুকু দরকার ততটুকু।</li>
+    <li>AWS managed বনাম Customer managed বনাম Inline policy।</li>
+    <li>Policy ছাড়া user = শুধু UI দেখে, কাজ করলে API error।</li>
+    <li>AmazonEC2FullAccess = শুধু EC2। AdministratorAccess = প্রায় সব।</li>
+    <li>User তৈরির পর .csv-তে থাকে username, password, sign-in URL।</li>
+    <li>MFA code (TOTP) প্রতি ৩০ সেকেন্ডে বদলায়।</li>
+  </ul>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS ক্লাস ১ — EC2 Instance Types, Security Group, SSH ও IAM Role</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Hind Siliguri','Noto Sans Bengali','Segoe UI',sans-serif;background:#f4f6fb;color:#1f2937;line-height:1.75;font-size:17px}
+.wrap{max-width:920px;margin:auto;padding:16px}
+header{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;padding:26px 20px;border-radius:14px;margin-bottom:16px}
+header h1{margin:0 0 6px;font-size:1.55em;line-height:1.35}
+header p{margin:0;opacity:.92}
+.card{background:#fff;border-radius:14px;padding:18px 20px;margin:16px 0;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.guide{border-left:5px solid #2563eb}
+.legend span{display:block;margin:4px 0}
+.note{background:#ecfdf5;border-left:5px solid #10b981;padding:10px 14px;border-radius:8px;margin-top:10px}
+.toc ol{padding-left:24px;margin:6px 0}.toc li{margin:3px 0}.toc a{color:#1d4ed8;text-decoration:none}.toc a:hover{text-decoration:underline}
+section h2{margin-top:0;color:#1e3a8a;font-size:1.28em;line-height:1.4}
+.core{background:#eff6ff;border:1px solid #bfdbfe;border-left:5px solid #3b82f6;padding:12px 16px;border-radius:10px;margin-bottom:14px}
+.core b.t{display:block;color:#1d4ed8;margin-bottom:4px}
+.q{border:1px solid #e5e7eb;border-radius:10px;padding:12px 14px;margin:10px 0;background:#fafafa}
+.q.imp{background:#fefce8;border-color:#fde047;border-left:5px solid #eab308}
+.q>p{margin:0 0 6px;font-weight:600}
+.fix{background:#fef2f2;border:1px solid #fecaca;border-left:5px solid #dc2626;padding:12px 14px;border-radius:10px;margin:10px 0}
+details summary{cursor:pointer;color:#2563eb;font-weight:600;outline:none}
+details[open] summary{margin-bottom:6px}
+details>div{background:#fff;border-radius:8px;padding:8px 12px;border:1px dashed #cbd5e1}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:.92em}
+th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#dbeafe}
+code{background:#eef2ff;padding:1px 5px;border-radius:4px;font-size:.9em;word-break:break-word}
+pre{background:#0f172a;color:#e2e8f0;padding:10px 12px;border-radius:8px;overflow-x:auto;font-size:.85em;line-height:1.5}
+.top{display:inline-block;margin-top:10px;font-size:.9em;color:#64748b;text-decoration:none}
+.cheat ul{padding-left:20px}.cheat li{margin:3px 0}.cheat h3{color:#1e3a8a;margin:14px 0 4px;font-size:1.05em}
+@media(max-width:600px){body{font-size:16px}.card{padding:14px}header h1{font-size:1.25em}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header id="top">
+<h1>AWS ক্লাস ১ — EC2 Instance Types, Security Group, Ports, SSH, Instance Connect ও EC2 IAM Role</h1>
+<p>Novice-দের জন্য প্রশ্নোত্তর ভিত্তিক রিভিশন পেজ</p>
+</header>
+
+<div class="card guide">
+<p><b>📘 নির্দেশনা:</b> প্রতিটা topic-এ আগে ছোট করে মূল ধারণা, তারপর প্রশ্ন। প্রথমে নিজে উত্তর ভাবো, তারপর "উত্তর দেখো" তে ক্লিক করো।</p>
+<div class="legend">
+<span>🟨 হলুদ বক্স = পরীক্ষায় আসার সম্ভাবনা বেশি (শিক্ষক নিজে বলেছেন)।</span>
+<span>🟥 লাল বক্স = ক্লাসে মুখে বলতে গিয়ে যেটা একটু উল্টাপাল্টা হয়েছিল, তার সঠিক রূপ।</span>
+</div>
+<div class="note">📝 <b>পরীক্ষা নিয়ে শিক্ষকের নির্দেশনা:</b> একই family-র ভেতরের পার্থক্য (যেমন C7 আর C7gn) পরীক্ষায় আসবে না। পরীক্ষায় একটা situation বা use case দিয়ে জিজ্ঞেস করা হবে কোন <b>category</b>-র instance নেবে। তাই keyword চিনে রাখো: balanced → General Purpose, in-memory → Memory Optimized, HPC → HPC Optimized ইত্যাদি। "Security Group শুধু Allow করে", "Outbound by default allowed", "physically attached volume = Instance Store" এগুলো গুরুত্বপূর্ণ এক্সাম প্রশ্ন। AWS Documentation পড়লেই পরীক্ষা পাস করা যায়; প্রতিটা instance class-এর tagline বা মূল শিরোনাম পড়ে নিও।</div>
+</div>
+
+<div class="card toc">
+<h2>📑 সূচিপত্র</h2>
+<ol>
+<li><a href="#t1">শুরুর কথা ও আগের ক্লাসের রিভিউ (Instance Types)</a></li>
+<li><a href="#t2">General Purpose Instance</a></li>
+<li><a href="#t3">Compute Optimized Instance</a></li>
+<li><a href="#t4">Memory Optimized Instance</a></li>
+<li><a href="#t5">HPC, Accelerated Computing ও Storage Optimized</a></li>
+<li><a href="#t6">Security Group — মূল ধারণা</a></li>
+<li><a href="#t7">Security Group Rule: কাকে Allow করবো, Inbound বনাম Outbound</a></li>
+<li><a href="#t8">Port কী? (জানালা/দরজার উপমা)</a></li>
+<li><a href="#t9">Security Group কেন জরুরি — বাস্তব উদাহরণ</a></li>
+<li><a href="#t10">Console-এ Security Group ডেমো</a></li>
+<li><a href="#t11">Free Tier, খরচ আর AWS Support-এর গল্প</a></li>
+<li><a href="#t12">পরীক্ষার জন্য জরুরি Port নম্বর</a></li>
+<li><a href="#t13">SG–EC2 সম্পর্ক, VPC/Region Lock ও Ping-এর প্রশ্ন</a></li>
+<li><a href="#t14">SSH ডেমো: Key Pair, .pem, chmod 400</a></li>
+<li><a href="#t15">Apache Web Server ডেমো ও Port খোলার শিক্ষা</a></li>
+<li><a href="#t16">EC2 Instance Connect ও ফাইল ট্রান্সফার (SCP/SFTP)</a></li>
+<li><a href="#t17">EC2 IAM Role দিয়ে S3 Access</a></li>
+<li><a href="#t18">ক্লাস শেষের আলোচনা (Practice ও Account)</a></li>
+<li><a href="#t19">Quick Revision Cheat Sheet</a></li>
+</ol>
+</div>
+
+<!-- t1 -->
+<section id="t1" class="card">
+<h2>১. শুরুর কথা ও আগের ক্লাসের রিভিউ (Instance Types)</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+শিক্ষক জানান practice account প্রায় তৈরি; permission দিয়ে শিগগিরই দেওয়া হবে। আগের ক্লাসে আমরা দেখেছি AWS-এ কী কী টাইপ আর সাইজের server (EC2 instance) পাওয়া যায়। প্রতিটা instance-এর vCPU, Memory, Network bandwidth আর <b>EBS bandwidth</b>-এর আলাদা লিমিট থাকে। Workload দেখে ঠিক category বেছে নিতে হয়।</div>
+
+<div class="q"><p>প্রশ্ন ১: কোন কোন টাইপের instance আছে, সেটা কোথায় দেখা যায়?</p>
+<details><summary>উত্তর দেখো</summary><div>AWS-এর <b>EC2 Instance Types</b> পেজে। সেখানে category অনুযায়ী (General Purpose, Compute Optimized, Memory Optimized, Accelerated Computing, Storage Optimized, HPC Optimized) সব family আর সাইজ দেওয়া আছে।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ২: General Purpose-এ সাইজের রেঞ্জ কেমন হতে পারে? ক্লাসে কোন উদাহরণ দেখানো হয়েছিল?</p>
+<details><summary>উত্তর দেখো</summary><div>ছোট থেকে বিশাল পর্যন্ত। যেমন <b>2 vCPU + 8 GB memory</b> থেকে শুরু করে <b>192 vCPU + 768 GB memory</b> পর্যন্ত।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৩: "EBS bandwidth" মানে কী?</p>
+<details><summary>উত্তর দেখো</summary><div>Instance আর তার <b>EBS storage</b>-এর মধ্যে ডেটা আদান-প্রদানের সর্বোচ্চ গতি। EBS network-এর মাধ্যমে যুক্ত থাকে, তাই এর একটা আলাদা bandwidth limit আছে। অন্যদিকে Network bandwidth হলো বাইরের নেটওয়ার্কের সাথে গতি।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ৪: Requirement হলো "EC2-এর সাথে <u>physically attached</u> volume লাগবে"। কোনটা নেবে?</p>
+<details><summary>উত্তর দেখো</summary><div><b>EC2 Instance Store।</b> এটা hardware-এ সরাসরি লাগানো থাকে। অন্যদিকে <b>EBS</b> আর <b>EFS</b> হলো network-attached storage। শিক্ষক বলেছেন hardware-attached বনাম network-attached প্রশ্নটা খুব গুরুত্বপূর্ণ।</div></details></div>
+
+<div class="fix"><b>🟥 সংশোধন:</b> ট্রান্সক্রিপ্টে কয়েক জায়গায় "ইপিএস" লেখা আছে, যেমন "ইপিএস এন্ড ইএফএস"।<br>✅ <b>সঠিক:</b> শব্দটা <b>EBS</b> (Elastic Block Store)। Network-attached দুটো হলো <b>EBS ও EFS</b>। Physically attached হলো <b>Instance Store</b>।</div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t2 -->
+<section id="t2" class="card">
+<h2>২. General Purpose Instance</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+যে workload-এ <b>CPU, Memory, Networking</b> সব সমান তালে (balanced) লাগে, কোনোটাই বেশি না, সেখানে General Purpose নিতে হয়। কোন specialized instance লাগবে নিশ্চিত না হলেও এটাই নিরাপদ পছন্দ। উদাহরণ: web server, code repository, ছোট-মাঝারি app।</div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: প্রশ্নে "balanced" বা "diverse workload" লেখা থাকলে কোন category বেছে নেবে?</p>
+<details><summary>উত্তর দেখো</summary><div><b>General Purpose।</b> এই keyword দুটো মনে রাখো।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ২: General Purpose কখন নেওয়া উচিত নয়? শিক্ষকের উদাহরণ কী ছিল?</p>
+<details><summary>উত্তর দেখো</summary><div>যখন workload কোনো একটা resource বেশি ব্যবহার করে। যেমন শুধু memory বেশি লাগে কিন্তু compute কম, বা গেম খেলা ও Machine Learning model চালানোর সময় GPU খুব বেশি লাগে। এসব ক্ষেত্রে specialized category ভালো।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৩: General Purpose-এর family নাম কোন অক্ষর দিয়ে শুরু হয়?</p>
+<details><summary>উত্তর দেখো</summary><div>মূলত <b>M</b> (যেমন m7i) আর <b>T</b> (যেমন t2, t3; এগুলো burstable, free tier-এ যে t2.micro/t3.micro)। এছাড়া Mac instance-ও এই category-তে আছে।</div></details></div>
+
+<div class="fix"><b>🟥 সংশোধন:</b> ট্রান্সক্রিপ্টে আছে "এম থেকে শুরু হবে বাটি থেকে শুরু হবে"।<br>✅ <b>সঠিক:</b> General Purpose family মূলত <b>M</b> ও <b>T</b> দিয়ে শুরু হয়। "বাটি" আসলে "T" শব্দের ভুল ট্রান্সক্রিপশন।</div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t3 -->
+<section id="t3" class="card">
+<h2>৩. Compute Optimized Instance</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+যেখানে <b>processor (CPU)</b>-এর কাজ খুব বেশি, অর্থাৎ high CPU performance দরকার। Family: <b>C</b> (যেমন C7g, C7gn)। ব্যবহার: dedicated gaming server, batch processing, media transcoding, scientific বা biological data modeling, CPU-তে চলা Machine Learning।</div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: Gaming server, media transcoding বা batch processing চালাতে কোন category?</p>
+<details><summary>উত্তর দেখো</summary><div><b>Compute Optimized।</b></div></details></div>
+
+<div class="q"><p>প্রশ্ন ২: শিক্ষক তাঁর কোম্পানির কোন উদাহরণ দিয়েছিলেন?</p>
+<details><summary>উত্তর দেখো</summary><div>কিছু ML model-এর জন্য GPU বাধ্যতামূলক ছিল না। Server-এ GPU না থাকলে model CPU দিয়ে চলে, শুধু CPU বেশি হলেই চলে। এমন ক্ষেত্রে Compute Optimized ভালো।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ৩: পরীক্ষায় কি C7g আর C7gn-এর পার্থক্য জিজ্ঞেস করবে?</p>
+<details><summary>উত্তর দেখো</summary><div><b>না।</b> শুধু জানতে হবে কোন situation-এ Compute Optimized নেবে। বাস্তবে production-এ family-র পার্থক্য দেখে সাইজ ঠিক করবে।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৪: "Biological data modeling" কোন category-তে পড়ে?</p>
+<details><summary>উত্তর দেখো</summary><div>Compute Optimized। এখানে প্রচুর হিসাব-নিকাশ বা computation লাগে।</div></details></div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t4 -->
+<section id="t4" class="card">
+<h2>৪. Memory Optimized Instance</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+যেখানে <b>RAM</b> খুব বেশি লাগে। RAM হলো temporary storage: ডেটা অস্থায়ীভাবে ধরে রেখে প্রসেস করে। ব্যবহার: বড় dataset memory-তে রাখা, real-time processing, <b>in-memory database/cache</b>, high-performance relational ও non-relational database। Family: <b>R, X, z, High Memory (u)</b>।</div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: "In-memory database লাগবে" বা "real-time processing app চালাবো"। কোন instance?</p>
+<details><summary>উত্তর দেখো</summary><div><b>Memory Optimized।</b> "in-memory" শব্দ দেখলেই এটা ধরবে।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ২: Real-time processing-এ কেন বেশি RAM লাগে?</p>
+<details><summary>উত্তর দেখো</summary><div>প্রসেস চলার সময় ডেটাগুলো RAM-এ ধরে রাখতে হয়, যাতে দ্রুত পড়া-লেখা যায়।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ৩: High-performance relational বা NoSQL database কোন category-তে পড়ে?</p>
+<details><summary>উত্তর দেখো</summary><div>Memory Optimized।</div></details></div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t5 -->
+<section id="t5" class="card">
+<h2>৫. HPC, Accelerated Computing ও Storage Optimized</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+<div class="tw"><table>
+<tr><th>Category</th><th>কখন</th><th>Keyword</th><th>Family</th></tr>
+<tr><td>HPC Optimized</td><td>Compute Optimized-এর চেয়েও বেশি, বড় মাপের High Performance Computing (simulation ইত্যাদি)</td><td>HPC, high performance computing</td><td>Hpc</td></tr>
+<tr><td>Accelerated Computing</td><td>Hardware accelerator বা co-processor (GPU ইত্যাদি) দিয়ে কাজ</td><td>floating point calculation, graphics processing, data pattern matching</td><td>P, G, Inf, Trn, F</td></tr>
+<tr><td>Storage Optimized</td><td>Local storage-এ খুব বেশি I/O দরকার</td><td>high IOPS, storage performance</td><td>I, D, H</td></tr>
+</table></div></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: প্রশ্নে "HPC" বা "High Performance Computing" দেখলে কী উত্তর দেবে?</p>
+<details><summary>উত্তর দেখো</summary><div><b>HPC Optimized।</b></div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ২: Floating-point calculation, graphics processing বা data pattern matching-এর জন্য কোন category?</p>
+<details><summary>উত্তর দেখো</summary><div><b>Accelerated Computing।</b> এখানে hardware accelerator বা co-processor ব্যবহার হয়।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ৩: IOPS মানে কী? খুব বেশি IOPS ও storage performance লাগলে কোন instance?</p>
+<details><summary>উত্তর দেখো</summary><div>IOPS = Input/Output Operations Per Second, অর্থাৎ storage-এ প্রতি সেকেন্ডে কতবার পড়া/লেখা হয়। বেশি IOPS লাগলে <b>Storage Optimized</b>।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৪: HPC আরো ভালোভাবে বুঝতে শিক্ষক কী করতে বলেছেন?</p>
+<details><summary>উত্তর দেখো</summary><div>AWS-এর Instance Types পেজে HPC Optimized অংশের introduction পড়তে, আর প্রতিটা class-এর tagline দেখে keyword মিলিয়ে নিতে।</div></details></div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t6 -->
+<section id="t6" class="card">
+<h2>৬. Security Group — মূল ধারণা</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+Security Group (SG) হলো EC2-এর <b>virtual firewall</b>। এটা ঠিক করে কোন traffic ভেতরে ঢুকবে (inbound) আর কোনটা বাইরে যাবে (outbound)। Linux-এর <b>UFW</b> থাকে server-এর <i>ভেতরে</i>, কিন্তু SG বসে থাকে instance-এর <i>বাইরে</i>। <b>উপমা:</b> আপেল (EC2) একটা পলিথিনে (SG) মোড়ানো। পলিথিনে যেখানে যেখানে ফুটো (rule) করবে, শুধু সেখান দিয়েই traffic ঢুকবে। SG-তে <b>শুধু Allow rule</b> লেখা যায়, Deny লেখা যায় না।</div>
+
+<div class="q"><p>প্রশ্ন ১: পলিথিন-আপেলের উপমায় কোনটা কী?</p>
+<details><summary>উত্তর দেখো</summary><div>আপেল = EC2 instance (server), পলিথিন = Security Group, পলিথিনের ফুটো = একেকটা rule, যেখান দিয়ে নির্দিষ্ট traffic ঢুকতে পারে।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ২: Security Group-এ কি "Deny" rule লেখা যায়?</p>
+<details><summary>উত্তর দেখো</summary><div><b>না।</b> SG শুধু <b>Allow</b> rule নিয়ে কাজ করে। যাদের allow করা হয়নি, তারা সবাই by default denied। (তুলনা: IAM Policy-তে Allow ও Deny দুটোই আছে।)</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ৩: নতুন SG-তে কোনো inbound rule না থাকলে কী হবে?</p>
+<details><summary>উত্তর দেখো</summary><div>কোনো inbound traffic ঢুকবে না। Instance-এর public IP-তে hit করলেও কিছু পাবে না।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৪: SG আর UFW-এর মধ্যে মূল পার্থক্য কী?</p>
+<details><summary>উত্তর দেখো</summary><div>UFW (Uncomplicated Firewall) server-এর ভেতরে OS লেভেলে চলে। SG হলো AWS network লেভেলের আলাদা একটা layer, server-এর বাইরে। Server-এর ভেতরে যাই configure করো, SG-এর বাধা পার হয়েই traffic ঢুকতে হবে।</div></details></div>
+
+<div class="fix"><b>🟥 সংশোধন:</b> ট্রান্সক্রিপ্টে আছে "স্টেশ একটি ফায়ারওয়াল", যার মানে পরিষ্কার না।<br>✅ <b>সঠিক:</b> SG হলো <b>Stateful</b> firewall। কোনো inbound request allow হলে তার <b>response</b> আপনাআপনি বাইরে যেতে পারে, আলাদা outbound rule লাগে না। উল্টো দিকেও একই নিয়ম।</div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t7 -->
+<section id="t7" class="card">
+<h2>৭. Security Group Rule: কাকে Allow করবো, Inbound বনাম Outbound</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+Rule-এ বলে দিতে হয় কোন <b>source</b> থেকে, কোন <b>port</b>-এ traffic আসতে পারবে। Source দুইভাবে দেওয়া যায়: (১) <b>IP address বা IP range (CIDR)</b>, IPv4 বা IPv6; (২) <b>আরেকটা Security Group</b>। <code>0.0.0.0/0</code> মানে পৃথিবীর যেকোনো IPv4। <b>Inbound</b> = বাইরে থেকে ভেতরে, <b>Outbound</b> = ভেতর থেকে বাইরে।</div>
+
+<div class="q"><p>প্রশ্ন ১: "DIPTI-র student-দের allow করো" উদাহরণে SG তাদের চিনবে কীভাবে? "DIPTI-র বাইরের কেউ আসবে না" এমন rule কি লেখা যায়?</p>
+<details><summary>উত্তর দেখো</summary><div>চিনবে তাদের <b>IP address</b> দিয়ে। "বাইরের কেউ আসবে না" এমন deny rule লেখা যায় না। শুধু DIPTI-র IP allow করলেই বাকি সবাই আপনাআপনি block হয়ে যায়। পরে DIU-র IP-ও allow করলে দুটো rule হবে, বাকি সবাই তখনও deny।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ২: দুটো instance, দুটো আলাদা SG-তে। প্রথম instance-কে দ্বিতীয়টায় ঢুকতে দিতে হলে কী করবে?</p>
+<details><summary>উত্তর দেখো</summary><div>দ্বিতীয় instance-এর SG-তে rule লিখবে: <b>Allow source = SG-1</b>। তখন SG-1-এর ভেতরের সব instance ঢুকতে পারবে। কিন্তু উল্টো দিকে (২ থেকে ১-এ) যেতে হলে SG-1-এও আলাদা rule লাগবে।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ৩: By default outbound traffic-এর কী অবস্থা?</p>
+<details><summary>উত্তর দেখো</summary><div><b>সব outbound traffic allowed</b>: All traffic, সব port, destination <code>0.0.0.0/0</code>। আর <b>সব inbound blocked</b>; inbound rule নিজে থেকে লিখতে হয়।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৪: Outbound সব কেন খোলা রাখা হয়?</p>
+<details><summary>উত্তর দেখো</summary><div>Server-কে internet থেকে package ডাউনলোড, update ইত্যাদি করতে হয়। তার জন্য বাইরে যাওয়ার access লাগে।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৫: Source <code>0.0.0.0/0</code> আর port 22 দিলে কী বোঝায়?</p>
+<details><summary>উত্তর দেখো</summary><div>যেকোনো IP থেকে, শুধু port 22 (SSH)-এ ঢোকা যাবে।</div></details></div>
+
+<div class="fix"><b>🟥 সংশোধন:</b> ক্লাসে "আইপিভিফ রেঞ্জ ... আইপিভিফ রেঞ্জও দিতে পারব" এভাবে দুবার একই শব্দ শোনা গেছে।<br>✅ <b>সঠিক:</b> SG-তে <b>IPv4</b> (যেমন <code>0.0.0.0/0</code>) আর <b>IPv6</b> (যেমন <code>::/0</code>) দুই ধরনের range-ই দেওয়া যায়।</div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t8 -->
+<section id="t8" class="card">
+<h2>৮. Port কী? (জানালা/দরজার উপমা)</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+প্রতিটা অ্যাপ server-এর একটা নির্দিষ্ট <b>port</b>-এ চলে। Port হলো server-এর একটা <b>জানালা বা দরজা</b>, যার পরিচয় একটা নম্বর। বাইরের user সেই দরজা দিয়েই অ্যাপে পৌঁছায়। দরজা বন্ধ থাকলে কেউ ঢুকতে পারবে না। ব্যবহারকারী domain লিখলে DNS সেটাকে IP-তে রূপান্তর করে, তারপর IP:port-এ request যায়।</div>
+
+<div class="q"><p>প্রশ্ন ১: MySQL চলছে 3306-এ, কিন্তু খোলা আছে port 80। বাইরের user কি MySQL পাবে?</p>
+<details><summary>উত্তর দেখো</summary><div>না। অ্যাপ যে port-এ চলছে, ঠিক সেই port খোলা থাকতে হবে। MySQL-এর জন্য 3306।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ২: Google.com-এ যাওয়ার সময় port লিখতে হয় না কেন?</p>
+<details><summary>উত্তর দেখো</summary><div>Browser নিজেই default port ব্যবহার করে: HTTP-তে <b>80</b>, HTTPS-এ <b>443</b>। এগুলো লেখা আর না লেখা একই কথা।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৩: Browser-এ তালার (lock) চিহ্ন থাকলে কী বোঝায়?</p>
+<details><summary>উত্তর দেখো</summary><div>HTTPS, অর্থাৎ SSL/TLS certificate আছে। এর default port 443।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৪: Nginx by default কোন port-এ চলে?</p>
+<details><summary>উত্তর দেখো</summary><div>Port 80।</div></details></div>
+
+<div class="fix"><b>🟥 সংশোধন:</b> ক্লাসে বলা হয়েছে "Apache রান করে 8080 তে"। ট্রান্সক্রিপ্টে "4ফথ"-ও আছে।<br>✅ <b>সঠিক:</b> Apache (httpd/apache2)-এর default port <b>80</b>। 8080 সাধারণত Tomcat, Jenkins বা অনেক backend app ব্যবহার করে। "4ফথ" আসলে <b>443</b> (HTTPS)।</div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t9 -->
+<section id="t9" class="card">
+<h2>৯. Security Group কেন জরুরি — বাস্তব উদাহরণ</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+একই server-এ Frontend (80), Backend (8080), MySQL (3306) চললে শুধু <b>80</b> খোলা রাখতে হবে। User frontend দিয়ে ঢুকবে, authentication শেষে app ব্যবহার করবে। ভেতরের database বাইরে খোলা থাকলে কেউ username/password পেয়ে ঢুকে ডেটা নষ্ট করতে পারে।</div>
+
+<div class="q"><p>প্রশ্ন ১: সব port খোলা থাকলে কী ঝুঁকি?</p>
+<details><summary>উত্তর দেখো</summary><div>বাইরে থেকে যে কেউ সরাসরি database-এ ঢুকে ডেটা পরিবর্তন করে দিতে পারে, ফলে database compromised হবে।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ২: অফিসের attendance system (fingerprint/face verification) শুধু অফিসের ভেতর থেকে ব্যবহার করাতে চাইলে SG-তে কী দেবে?</p>
+<details><summary>উত্তর দেখো</summary><div>অফিসের <b>IP range (CIDR block)</b> allow করবে। তখন শিক্ষকের ল্যাপটপের মতো বাইরের IP থেকে access পাওয়া যাবে না, কারণ allow করা ছাড়া বাকি সব deny।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৩: Frontend 80-তে ঢুকে কেউ কি অন্য port-এর অ্যাপে (যেমন 3306) যেতে পারবে?</p>
+<details><summary>উত্তর দেখো</summary><div>না, SG শুধু 80 দরজা খোলা রেখেছে। বাইরের traffic শুধু frontend-এ পৌঁছাবে।</div></details></div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t10 -->
+<section id="t10" class="card">
+<h2>১০. Console-এ Security Group ডেমো</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+ধাপগুলো: Launch instance → নাম "SG test" → Ubuntu (free tier) → <b>t2.micro</b> → Key pair (না নিলেও চলে: "Proceed without key pair") → <b>Network settings → Firewall</b>। এখানে নতুন SG বানানো যায় অথবা existing SG বেছে নেওয়া যায় (একাধিকও)। Default-এ টিক দেওয়া থাকে "Allow SSH traffic from Anywhere"। এছাড়া HTTP/HTTPS চেকবক্স আর "My IP" বা "Custom" অপশন আছে।</div>
+
+<div class="q"><p>প্রশ্ন ১: Key pair ছাড়া কি instance launch করা যায়?</p>
+<details><summary>উত্তর দেখো</summary><div>হ্যাঁ, "Proceed without a key pair" দিয়ে। তবে তখন key দিয়ে SSH করা যাবে না। Key pair হলো একটা ফাইল (.pem), যেটা দিয়ে SSH-এ প্রমাণ হয় যে তুমিই সঠিক ব্যক্তি।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ২: SSH "from Anywhere" খোলা রাখা কি ভালো? বিকল্প কী?</p>
+<details><summary>উত্তর দেখো</summary><div>না। ভালো উপায় হলো <b>My IP</b> (শুধু নিজের ল্যাপটপের public IP) বা Custom দিয়ে admin-এর নির্দিষ্ট IP দেওয়া। দরকার না থাকলে SSH বন্ধ রেখে প্রয়োজনের সময় খোলা যায়। সাধারণ user SSH ব্যবহার করে না; তারা HTTP (80) বা HTTPS (443) দিয়ে আসে।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৩: "My IP"-তে যে IP আসে, সেটা কার?</p>
+<details><summary>উত্তর দেখো</summary><div>যে কম্পিউটার থেকে তুমি কাজ করছ, তার public IP। Instance-এর IP না।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৪: Instance বানানোর পরে কি SG বদলানো যায়?</p>
+<details><summary>উত্তর দেখো</summary><div>হ্যাঁ। Rule edit করা, নতুন SG attach করা, পুরনোটা detach বা delete করা সবই যায়। Instance-এর <b>Security</b> ট্যাবে SG দেখা যায়, <b>Networking</b> ট্যাবে IP।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৫: Launch wizard যে SG বানায়, তাতে কোন rule থাকে?</p>
+<details><summary>উত্তর দেখো</summary><div>Inbound: SSH, port 22, source 0.0.0.0/0 (Anywhere)। Outbound: All traffic, সব port, 0.0.0.0/0।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৬: একটা IP range দিতে চাইলে কীভাবে দিতে হয়?</p>
+<details><summary>উত্তর দেখো</summary><div>CIDR block আকারে, যেমন <code>x.x.x.0/24</code>। এখানে /24 মানে 256টা IP।</div></details></div>
+
+<div class="fix"><b>🟥 সংশোধন:</b> ক্লাসে বলা হয়েছে "24 25টা দিলে কতগুলো আইপি পাওয়া যাবে" এবং "১ থেকে ১৮৫ এর মধ্যে রেঞ্জ এভাবে না"।<br>✅ <b>সঠিক:</b> /24 = <b>256</b>টা, /25 = <b>128</b>টা, /32 = মাত্র <b>১টা</b> IP। SG-তে "1–185" এভাবে যেকোনো range দেওয়া যায় না, শুধু CIDR block দেওয়া যায়। দরকার হলে একাধিক rule দিয়ে মিলিয়ে নিতে হয়।</div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t11 -->
+<section id="t11" class="card">
+<h2>১১. Free Tier, খরচ আর AWS Support-এর গল্প</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+কাজ শেষে instance <b>stop বা terminate</b> করতে ভুলো না। শিক্ষক একবার ভুলে ২–৩টা instance চালু রেখে পরীক্ষার ব্যস্ততায় ২–৩ মাস account-এ ঢোকেননি, ফলে <b>$98</b> বিল এসেছিল। পরে <b>Support → Account and billing → Create case → Live chat</b>-এ জানান যে তিনি student, শেখার জন্য চালু রেখে ভুলে গিয়েছিলেন। AWS তখন credit দিয়ে বিলটা মাফ করে দেয়।</div>
+
+<div class="q"><p>প্রশ্ন ১: Free tier-এ t2.micro কতক্ষণ ফ্রি? এটা মাসিক নাকি বাৎসরিক?</p>
+<details><summary>উত্তর দেখো</summary><div><b>প্রতি মাসে ৭৫০ ঘণ্টা</b> (পুরনো free tier, নতুন account-এর প্রথম ১২ মাস)। নিচে লাল বক্সে এখনকার নিয়ম দেখো।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ২: Support case-এ যোগাযোগের কী কী উপায় আছে? কোনটা দ্রুত?</p>
+<details><summary>উত্তর দেখো</summary><div><b>Email</b>: উত্তর কয়েক ঘণ্টা পর আসে, আবার তোমার উত্তর দিতেও দেরি হতে পারে। <b>Live chat</b>: তাৎক্ষণিক সমাধান। Account-এর Basic (free) support plan থেকেই billing case খোলা যায়।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৩: Sign-up করার সময় কোন support plan নিতে হয়?</p>
+<details><summary>উত্তর দেখো</summary><div><b>Basic</b> (ফ্রি)। শিক্ষকের মতে AWS-এর support quality খুব ভালো।</div></details></div>
+
+<div class="fix"><b>🟥 সংশোধন:</b> ক্লাসে হিসাবটা এভাবে শোনা গেছে: "10টা ইন্সট্যান্স রান করলাম... 10টার টোটাল 450"।<br>✅ <b>সঠিক:</b> ৭৫০ ঘণ্টা ≈ <b>একটা</b> instance পুরো মাস (২৪×৩১ = ৭৪৪ ঘণ্টা) চালানোর সমান। ১০টা instance পুরো মাস চালালে লাগবে ≈ ৭৪৪০ ঘণ্টা, অর্থাৎ ফ্রি সীমার প্রায় ১০ গুণ। তাই এক সপ্তাহের মধ্যেই ফ্রি ঘণ্টা শেষ হয়ে যাবে।</div>
+<div class="fix"><b>🟥 বর্তমান বাস্তবতা:</b> AWS <b>১৫ জুলাই ২০২৫</b> থেকে নতুন account-এর free tier বদলেছে। এখন নতুন account credit-ভিত্তিক Free plan পায় (শুরুতে কিছু credit, কিছু কাজ করে আরও credit; সর্বোচ্চ ৬ মাস)। "১২ মাস, প্রতি মাসে ৭৫০ ঘণ্টা" নিয়মটা পুরনো account-এর জন্য। এখন অনেক region-এ free-tier eligible type হলো <b>t3.micro</b>; শুধু যেখানে t3 নেই, সেখানে t2.micro। আর ভুল বিল মাফ করা AWS-এর ইচ্ছাধীন, নিশ্চয়তা নেই। তাই <b>Billing → Budgets</b>-এ একটা alert সেট করে রাখো।</div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t12 -->
+<section id="t12" class="card">
+<h2>১২. পরীক্ষার জন্য জরুরি Port নম্বর</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+Traffic ঢুকতে দুটো শর্ত লাগে: <b>সঠিক IP authorized</b> থাকা <u>এবং</u> <b>সঠিক port খোলা</b> থাকা। শুধু IP authorized হলেই যথেষ্ট না।
+<div class="tw"><table><tr><th>Port</th><th>Protocol</th><th>কাজ</th></tr>
+<tr><td>22</td><td>SSH</td><td>Linux server-এ remote login</td></tr>
+<tr><td>21</td><td>FTP</td><td>ফাইল ট্রান্সফার</td></tr>
+<tr><td>22</td><td>SFTP</td><td>নিরাপদ ফাইল ট্রান্সফার (SSH-এর উপর চলে)</td></tr>
+<tr><td>80</td><td>HTTP</td><td>সাধারণ website</td></tr>
+<tr><td>443</td><td>HTTPS</td><td>নিরাপদ website</td></tr>
+<tr><td>3389</td><td>RDP</td><td>Windows Remote Desktop</td></tr>
+<tr><td>3306</td><td>MySQL</td><td>Database (ক্লাসের উদাহরণ)</td></tr></table></div></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: SSH আর SFTP কোন port ব্যবহার করে?</p>
+<details><summary>উত্তর দেখো</summary><div>দুটোই <b>22</b>।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ২: FTP, HTTP, HTTPS, RDP-এর port কত?</p>
+<details><summary>উত্তর দেখো</summary><div>FTP 21, HTTP 80, HTTPS 443, RDP 3389।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ৩: একটা IP authorized, কিন্তু সে port 22-এ চেষ্টা করছে আর SG-তে শুধু 443 খোলা। সে কি ঢুকতে পারবে?</p>
+<details><summary>উত্তর দেখো</summary><div><b>না।</b> সঠিক IP আর সঠিক port দুটোই মিলতে হবে। আর unauthorized IP হলে তো কোনোভাবেই ঢুকতে পারবে না।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৪: Windows server-এ remote desktop করতে কোন port খুলবে?</p>
+<details><summary>উত্তর দেখো</summary><div>3389 (RDP)।</div></details></div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t13 -->
+<section id="t13" class="card">
+<h2>১৩. SG–EC2 সম্পর্ক, VPC/Region Lock ও Ping-এর প্রশ্ন</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+SG আর EC2-এর সম্পর্ক <b>many-to-many</b>: এক instance-এ অনেক SG থাকতে পারে, আবার এক SG অনেক instance-এ লাগানো যায়। প্রতিটা SG একটা <b>region + VPC combination</b>-এ আটকে থাকে। <b>VPC</b> (Virtual Private Cloud) হলো account-এর ভেতরে আলাদা private network। কিছু না বললে সব <b>default VPC</b>-তে তৈরি হয়।</div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: Many-to-many সম্পর্কের একটা উদাহরণ দাও।</p>
+<details><summary>উত্তর দেখো</summary><div>SG-A: শুধু admin-এর IP থেকে SSH। SG-B: পাবলিক user-এর জন্য port 80। দুটোই এক instance-এ লাগানো যায়। আবার SG-A account-এর ১০০টা instance-এ লাগালে সব জায়গায় একসাথে rule কার্যকর হবে।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ২: মুম্বাই region-এর একটা SG কি Osaka বা Singapore region-এ ব্যবহার করা যায়? অন্য VPC-তে?</p>
+<details><summary>উত্তর দেখো</summary><div><b>না।</b> SG region-specific ও VPC-specific। অন্য region-এ গেলে সেটা খুঁজেই পাবে না, সেখানে নতুন SG বানাতে হবে। অন্য VPC-তেও ট্রান্সফার করা যায় না।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৩: Account-এ কোন VPC আছে, কীভাবে দেখবে?</p>
+<details><summary>উত্তর দেখো</summary><div>Console-এ VPC সার্ভিসে গিয়ে। নতুন account-এ শুধু একটা <b>default VPC</b> থাকে। এতদিন যত instance আর SG বানানো হয়েছে, সব ওটাতেই।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৪: Student-এর প্রশ্ন: একই VPC-তে public subnet-এ একটা আর private subnet-এ একটা instance। একটা থেকে আরেকটায় ping করবো কীভাবে?</p>
+<details><summary>উত্তর দেখো</summary><div>Target instance-এর SG-তে source instance-এর SG (বা IP) থেকে আসা traffic allow করতে হবে। Ping-এর জন্য <b>ICMP</b> protocol allow করা লাগবে। VPC-র বিস্তারিত পরে VPC ক্লাসে হবে।</div></details></div>
+
+<div class="fix"><b>🟥 সংশোধন:</b> ক্লাসে বলা হয়েছে "যদি সেম সিকিউরিটি গ্রুপ থাকে তাহলে নিজেদের মধ্যে কমিউনিকেশন পসিবল"।<br>✅ <b>সঠিক:</b> একই SG-তে থাকলেই আপনাআপনি যোগাযোগ হয় না। SG-তে "source = এই SG নিজেই" (self-reference) rule থাকতে হবে। VPC-র <b>default</b> নামের SG-তে এই rule আগে থেকেই থাকে, তাই সেখানে কাজ করে। কিন্তু তুমি নিজে যে নতুন SG বানাও, তাতে এই rule নিজে যোগ করতে হবে। আর ping করতে হলে <b>ICMP</b> allow করতে হবে।</div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t14 -->
+<section id="t14" class="card">
+<h2>১৪. SSH ডেমো: Key Pair, .pem, chmod 400</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+SSH দিয়ে নিজের কম্পিউটার থেকে EC2-তে ঢুকে কাজ করা যায় (app install, deploy ইত্যাদি)। এর জন্য লাগে: (১) SG-তে <b>port 22</b> খোলা, (২) একটা <b>Key pair</b> (.pem ফাইল)। ডেমোতে instance ছিল <b>t2.medium</b> (2 vCPU, 4 GB), যার খরচ মুম্বাইতে প্রায় <b>$0.0496/ঘণ্টা</b>; এটা free tier-এ পড়ে না। t2.micro-তে থাকে 1 vCPU, 1 GB।</div>
+
+<div class="q"><p>প্রশ্ন ১: Key pair-এর কাজ কী? .pem আর .ppk-এর পার্থক্য কী?</p>
+<details><summary>উত্তর দেখো</summary><div>Key pair প্রমাণ করে যে লগইন করছে সেই সঠিক ব্যক্তি। <b>.ppk</b> লাগে PuTTY (পুরনো Windows tool)-এর জন্য। <b>.pem</b> দিয়ে Windows 10/11, Mac, Linux সবার terminal থেকে সরাসরি SSH করা যায়। ক্লাসে <b>RSA + .pem</b> বেছে নেওয়া হয়েছিল।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ২: Mac বা Linux-এ SSH করার আগে কোন command দিতে হয়, আর কেন?</p>
+<details><summary>উত্তর দেখো</summary><div><code>chmod 400 test.pem</code>। এতে key ফাইলের permission শুধু মালিকের জন্য read-only হয়। না দিলে "UNPROTECTED PRIVATE KEY" warning আসে আর SSH ব্যর্থ হয়।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৩: SSH-এর পুরো ধাপগুলো কী কী?</p>
+<details><summary>উত্তর দেখো</summary><div>Instance → <b>Connect</b> → <b>SSH client</b> ট্যাব → যে folder-এ .pem আছে (যেমন Downloads), terminal-এ সেখানে <code>cd</code> করো → (Mac/Linux হলে chmod 400) → example command কপি করে paste করো → "continue connecting?" প্রশ্নে <b>yes</b>।
+<pre>ssh -i "test.pem" ubuntu@ec2-13-xx-xx-xx.ap-south-1.compute.amazonaws.com
+# অথবা public IP দিয়ে:
+ssh -i "test.pem" ubuntu@13.xx.xx.xx</pre></div></details></div>
+
+<div class="q"><p>প্রশ্ন ৪: SSH-এর পর prompt-এ যে IP দেখা যায় (যেমন 172.31.x.x), সেটা কোন IP? ঢোকার সময় কোন IP ব্যবহার হয়েছিল?</p>
+<details><summary>উত্তর দেখো</summary><div>Prompt-এ দেখায় <b>Private IP</b>, যেটা AWS-এর ভেতরের network-এর। ঢোকা হয় <b>Public IP</b> বা <b>Public DNS</b> দিয়ে। দুই উপায়েই ঢোকা যায়।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ৫: SSH করতে SG-তে কোন port খোলা থাকতেই হবে?</p>
+<details><summary>উত্তর দেখো</summary><div><b>Port 22।</b></div></details></div>
+
+<div class="q"><p>প্রশ্ন ৬: Linux ক্লাসে শেখানো হয়েছিল port 22 বদলে দেওয়া ভালো। AWS-এ কি সেটা করা যায়?</p>
+<details><summary>উত্তর দেখো</summary><div>হ্যাঁ। প্রথমবার 22 দিয়ে ঢুকে <code>sshd_config</code>-এ port বদলানো যায়, যাতে অন্য কেউ সহজে SSH port চিনতে না পারে। তবে মনে রেখো, <b>SG-তেও নতুন port খুলতে হবে</b>, না হলে লক আউট হয়ে যাবে।</div></details></div>
+
+<div class="fix"><b>🟥 সংশোধন:</b> ক্লাসে শোনা গেছে "ইন্স্যান্সের যে এ আরএন দিয়ে ঢুকতে পারব" এবং "আমার 42 ওকে রাখতে হবে"।<br>✅ <b>সঠিক:</b> SSH-এ ঢোকা যায় <b>Public DNS</b> বা <b>Public IP</b> দিয়ে, ARN দিয়ে না। ARN (Amazon Resource Name) হলো AWS resource-এর পরিচয়, SSH-এর ঠিকানা না। আর "42" আসলে <b>port 22</b>।</div>
+<div class="fix"><b>🟥 সংশোধন:</b> ক্লাসে বলা হয়েছে "Windows-এ পারমিশন চেঞ্জ করার কোন দরকারই নেই"।<br>✅ <b>সঠিক:</b> বেশিরভাগ সময় দরকার হয় না। তবে Windows-এর OpenSSH-ও কখনো কখনো "permissions too open" error দেয়। তখন ফাইলের Properties → Security থেকে বা <code>icacls</code> দিয়ে শুধু নিজের user-কে access দিতে হয়।</div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t15 -->
+<section id="t15" class="card">
+<h2>১৫. Apache Web Server ডেমো ও Port খোলার শিক্ষা</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+SSH করে Ubuntu-তে Apache install করে <code>index.html</code>-এ "Hello" লেখা হলো। কিন্তু public IP-তে পেজ আসেনি, কারণ <b>port 80 খোলা ছিল না</b>। তখন "All TCP (0–65535), Anywhere" খুলে দিলে পেজ এলো। এরপর SSH rule মুছে দিলেও SSH কাজ করছিল, কারণ 0–65535 range-এর ভেতরে 22-ও পড়ে। শেষে শুধু port 80 রাখলে website চললো, কিন্তু SSH আটকে (hang) গেলো।</div>
+<pre>sudo apt update -y
+sudo apt install apache2 -y
+sudo systemctl start apache2
+sudo systemctl enable apache2      # reboot-এর পরও যেন চালু হয়
+sudo vi /var/www/html/index.html
+# vi-তে: ggdG (সব মুছে ফেলো) → i (insert mode) → লেখো → Esc → :wq (save করে বের হও)</pre>
+
+<div class="q"><p>প্রশ্ন ১: Apache install হলো, তবুও public IP-তে পেজ আসছে না কেন?</p>
+<details><summary>উত্তর দেখো</summary><div>SG-তে <b>port 80 (HTTP)</b> allow করা ছিল না, শুধু SSH খোলা ছিল।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ২: SSH rule মুছে দেওয়ার পরও SSH কাজ করছিল কেন?</p>
+<details><summary>উত্তর দেখো</summary><div>"All TCP 0–65535 from Anywhere" rule-টা তখনও ছিল, আর তার ভেতরে port 22-ও পড়ে। পরে শুধু port 80-এর rule রাখলে SSH আর চলেনি।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৩: <code>-y</code> আর <code>systemctl enable</code>-এর কাজ কী?</p>
+<details><summary>উত্তর দেখো</summary><div><code>-y</code>: install-এর মাঝে yes/no না জিজ্ঞেস করে আগেই "yes" দিয়ে দেয়। <code>enable</code>: server reboot হলেও service যেন আপনাআপনি চালু হয়।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৪: আগের ক্লাসে User Data-তে <code>sudo</code> লাগেনি, এখানে লাগছে কেন?</p>
+<details><summary>উত্তর দেখো</summary><div>User Data script <b>root</b> হিসেবে চলে। SSH-এ তুমি সাধারণ user (<code>ubuntu</code>), তাই admin কাজের জন্য <code>sudo</code> লাগে।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৫: ডিফল্ট <code>index.html</code> ফাইলটা কোথা থেকে এলো?</p>
+<details><summary>উত্তর দেখো</summary><div>Apache install করার সময় এই path-এ একটা default HTML পেজ তৈরি করে দেয়।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৬: Student-এর প্রশ্ন: SG কি command line থেকে বদলানো যায়? আর SG firewall লেভেলে কাজ করে নাকি server লেভেলে?</p>
+<details><summary>উত্তর দেখো</summary><div>হ্যাঁ, AWS CLI দিয়ে বদলানো যায়। যেমন: <code>aws ec2 authorize-security-group-ingress --group-id sg-xxx --protocol tcp --port 80 --cidr 0.0.0.0/0</code>। SG হলো server-এর <b>বাইরের</b> network firewall layer। Server-এর ভেতরের UFW-এর সাথে এর কোনো সম্পর্ক নেই। এক SG-তে একটা বা একাধিক EC2 থাকতে পারে।</div></details></div>
+
+<div class="fix"><b>🟥 সংশোধন:</b> ক্লাসে সমাধান হিসেবে "All TCP 0–65535, Anywhere" খোলা হয়েছিল।<br>✅ <b>সঠিক অভ্যাস:</b> এটা শুধু ডেমোর জন্য ঠিক আছে। বাস্তবে শুধু দরকারি port খুলবে: website-এর জন্য 80/443 Anywhere থেকে, আর SSH (22) শুধু নিজের IP থেকে।</div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t16 -->
+<section id="t16" class="card">
+<h2>১৬. EC2 Instance Connect ও ফাইল ট্রান্সফার (SCP/SFTP)</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+<b>EC2 Instance Connect</b> দিয়ে key, chmod বা terminal ছাড়াই browser-এ সরাসরি একটা terminal খুলে যায় (Instance → Connect → EC2 Instance Connect → Connect)। তবে এর জন্যও <b>SSH port 22</b> খোলা থাকতে হয়। ক্লাসে প্রথমবার error এসেছিল, SSH rule যোগ করার পর কাজ করেছে। নিজের PC থেকে ফাইল পাঠাতে <b>SCP</b>, বড় ফাইলের জন্য <b>SFTP/FTP client</b> সুবিধাজনক।</div>
+
+<div class="q"><p>প্রশ্ন ১: Instance Connect প্রথমবার কেন কাজ করেনি?</p>
+<details><summary>উত্তর দেখো</summary><div>SG-তে port 22 (SSH) খোলা ছিল না। "SSH from Anywhere" rule যোগ করার পর কাজ করেছে। এটাই দেখায় SG rule ঠিকমতো লেখা কত জরুরি।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ২: Instance Connect আর নিজের terminal থেকে SSH-এর মূল পার্থক্য কী?</p>
+<details><summary>উত্তর দেখো</summary><div>একটা চলে browser-এ (AWS-এর দেওয়া UI), অন্যটা নিজের কম্পিউটারের command line-এ। দুটোতেই একই Ubuntu server-এ ঢোকা হয়।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৩: নিজের PC থেকে EC2-তে ফাইল পাঠাতে কোন command ব্যবহার করবে?</p>
+<details><summary>উত্তর দেখো</summary><div><b>SCP</b> (SSH-এর উপর চলে):
+<pre>scp -i "test.pem" myfile.txt ubuntu@&lt;Public-IP&gt;:/home/ubuntu/</pre>
+অনেক বা বড় ফাইলের জন্য SFTP/FTP client (যেমন FileZilla) সহজ।</div></details></div>
+
+<div class="fix"><b>🟥 অসম্পূর্ণ তথ্যের পূরণ:</b> Instance Connect-এর জন্য port 22 খুলতে হয় <b>AWS-এর EC2 Instance Connect service-এর IP range</b> থেকে (region অনুযায়ী আলাদা), অথবা Anywhere থেকে। "My IP" দিলে browser থেকে Instance Connect কাজ করবে না, কারণ connection আসে AWS-এর IP থেকে। এটা Amazon Linux ও Ubuntu-তে আগে থেকেই সেট করা থাকে।</div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t17 -->
+<section id="t17" class="card">
+<h2>১৭. EC2 IAM Role দিয়ে S3 Access</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+ধরো একটা app-এ user ছবি upload করে। Server-এ রাখলে server নষ্ট হলে ফাইলও যাবে, তাই রাখতে হবে <b>S3</b>-এ। এর জন্য EC2-কে S3 ব্যবহারের permission দিতে হয়। <code>aws configure</code> দিয়ে Access Key রাখা <b>bad practice</b>, কারণ server hack হলে key চুরি যাবে। সঠিক উপায় হলো <b>EC2-কে IAM Role দেওয়া</b>। মনে রাখো: <b>User-কে IAM Policy</b>, <b>AWS Service-কে Role</b>।</div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: EC2-কে অন্য AWS service (যেমন S3) ব্যবহারের permission দেওয়ার best practice কী?</p>
+<details><summary>উত্তর দেখো</summary><div><b>IAM Role</b> তৈরি করে instance-এ attach করা। Access key রাখা যাবে না।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ২: Role ছাড়া <code>aws s3 ls</code> চালালে কী error আসে?</p>
+<details><summary>উত্তর দেখো</summary><div>"Unable to locate credentials. You can configure credentials by running aws configure"।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৩: Role তৈরি করে attach করার ধাপগুলো কী?</p>
+<details><summary>উত্তর দেখো</summary><div>Instance select → <b>Actions → Security → Modify IAM role</b> → Create new IAM role → <b>Create role</b> → Trusted entity: AWS service → <b>EC2</b> → Permission: <code>AmazonS3FullAccess</code> → নাম দাও → Create → আগের পেজে refresh → role select → <b>Update IAM role</b>। এরপর <code>aws s3 ls</code> চালালে সব bucket-এর লিস্ট আসে।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ৪: Role-এ AdministratorAccess দিলে সমস্যা কী? কোন নীতি মানা উচিত?</p>
+<details><summary>উত্তর দেখো</summary><div>Server সব service-এ পূর্ণ ক্ষমতা পেয়ে যাবে, এটা security risk। মানতে হবে <b>Least Privilege</b>: যতটুকু দরকার, ঠিক ততটুকুই permission।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৫: Amazon Linux আর Ubuntu-র মধ্যে AWS CLI নিয়ে কী পার্থক্য দেখা গেল?</p>
+<details><summary>উত্তর দেখো</summary><div><b>Amazon Linux</b> (AWS-এর নিজের AMI, free tier আছে)-এ AWS CLI আগে থেকেই install করা থাকে। Ubuntu-তে নিজে install করতে হয়।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৬: <code>mkdir</code> দিয়ে কি S3 bucket বানানো যায়?</p>
+<details><summary>উত্তর দেখো</summary><div>না। <code>mkdir</code> শুধু server-এর ভেতরে folder বানায়। Bucket বানাতে লাগে AWS CLI বা S3 console-এর <b>Create bucket</b> বোতাম (এক ক্লিকেই হয়)।</div></details></div>
+
+<div class="fix"><b>🟥 সংশোধন:</b> ক্লাসে বলা হয়েছে "আইডি গুলো .env ফাইলে স্টোর থাকে"।<br>✅ <b>সঠিক:</b> <code>aws configure</code> দিলে key সেভ হয় <code>~/.aws/credentials</code> (আর settings <code>~/.aws/config</code>) ফাইলে। IAM Role ব্যবহার করলে কোনো স্থায়ী key থাকে না। AWS instance metadata থেকে <b>temporary credential</b> দেয়, যেগুলো আপনাআপনি বদলায়।</div>
+<div class="fix"><b>🟥 সংশোধন:</b> ক্লাসে বলা হয়েছে শুধু read permission দিতে হলে "আলাদাভাবে বানাতে হবে"।<br>✅ <b>সঠিক:</b> AWS-এর তৈরি <code>AmazonS3ReadOnlyAccess</code> managed policy আগে থেকেই আছে। আরও নির্দিষ্ট (যেমন একটা bucket-এর জন্য) চাইলে তখন custom policy বানাতে হবে।</div>
+<div class="fix"><b>🟥 সংশোধন:</b> ChatGPT-এর দেওয়া <code>aws s3api create-bucket</code> command "LocationConstraint" error দিয়েছিল।<br>✅ <b>সঠিক:</b> us-east-1 বাদে অন্য region-এ s3api দিয়ে bucket বানাতে location দিতে হয়। সহজ উপায় হলো <code>s3 mb</code>:
+<pre>aws s3 mb s3://my-unique-bucket-name --region ap-south-1
+# অথবা
+aws s3api create-bucket --bucket my-unique-bucket-name --region ap-south-1 \
+  --create-bucket-configuration LocationConstraint=ap-south-1
+aws s3 ls s3://my-unique-bucket-name     # bucket-এর ভেতরের ফাইল দেখতে</pre></div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t18 -->
+<section id="t18" class="card">
+<h2>১৮. ক্লাস শেষের আলোচনা (Practice ও Account)</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+Practice account আসবে DIPTI-র দেওয়া আলাদা AWS account থেকে, শিক্ষক সেখানে user ও permission তৈরি করে দেবেন। ক্লাসের সংখ্যা সীমিত, তাই মাঝখানে লম্বা practice session সম্ভব না। সিদ্ধান্ত হলো: সমস্যা হলে group-এ পোস্ট করবে, একে অপরকে সাহায্য করবে, আর না মিটলে পরের ক্লাসের শুরুতে ১০–১৫ মিনিট সমাধানে দেওয়া হবে।</div>
+
+<div class="q"><p>প্রশ্ন ১: Practice করতে গিয়ে সমস্যা হলে কী করবে?</p>
+<details><summary>উত্তর দেখো</summary><div>প্রথমে group-এ পোস্ট করবে; অন্য কেউ সমাধান জানলে সাহায্য করবে। না মিটলে পরের ক্লাসের শুরুতে জানাবে, ১০–১৫ মিনিট এটার জন্য রাখা হবে।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ২: ক্লাসের মাঝে লম্বা practice session কেন রাখা হলো না?</p>
+<details><summary>উত্তর দেখো</summary><div>নির্ধারিত ক্লাসের মধ্যে syllabus শেষ করতে হবে। প্রতিদিন ৪০ মিনিট practice দিলে ২০–২৫টার জায়গায় ৩০–৪০টা ক্লাস লাগবে। পরামর্শ হলো ক্লাসের পর নিজে practice করে সমস্যাগুলো নোট করে রাখা।</div></details></div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t19 -->
+<section id="t19" class="card cheat">
+<h2>১৯. Quick Revision Cheat Sheet</h2>
+<h3>Instance Category (keyword → উত্তর)</h3>
+<ul>
+<li>balanced / diverse / নিশ্চিত না → <b>General Purpose</b> (M, T, Mac)</li>
+<li>high CPU, gaming server, batch, media transcoding, scientific modeling → <b>Compute Optimized</b> (C)</li>
+<li>in-memory DB, real-time processing, বড় dataset RAM-এ → <b>Memory Optimized</b> (R, X, z, u)</li>
+<li>HPC keyword → <b>HPC Optimized</b></li>
+<li>GPU, co-processor, floating point, graphics, pattern matching → <b>Accelerated Computing</b> (P, G, Inf, Trn, F)</li>
+<li>high IOPS, local storage performance → <b>Storage Optimized</b> (I, D, H)</li>
+<li>Physically attached = <b>Instance Store</b>; Network attached = <b>EBS, EFS</b></li>
+</ul>
+<h3>Security Group</h3>
+<ul>
+<li>Virtual firewall, instance-এর বাইরে (আসলে ENI-তে attach থাকে), <b>Stateful</b></li>
+<li><b>শুধু Allow rule</b>, Deny নেই; rule না থাকলে সব inbound blocked</li>
+<li>Default: <b>Inbound সব block</b>, <b>Outbound সব allow</b> (0.0.0.0/0)</li>
+<li>Source: IP/CIDR (IPv4/IPv6) অথবা আরেকটা SG; <code>0.0.0.0/0</code> = যেকোনো জায়গা</li>
+<li>Traffic ঢুকতে সঠিক IP <b>এবং</b> সঠিক port দুটোই মিলতে হবে</li>
+<li>SG ↔ EC2 = <b>many-to-many</b>; SG <b>region + VPC</b>-তে আটকে থাকে</li>
+<li>একই SG হলেই যোগাযোগ হয় না, self-reference rule লাগে; ping-এর জন্য ICMP</li>
+<li>/24 = 256 IP, /32 = 1 IP</li>
+</ul>
+<h3>Ports</h3>
+<ul><li>SSH 22 · SFTP 22 · FTP 21 · HTTP 80 · HTTPS 443 · RDP 3389 · MySQL 3306 · Nginx/Apache 80</li></ul>
+<h3>SSH / Deploy</h3>
+<ul>
+<li>Key pair .pem (Win10+/Mac/Linux), .ppk (PuTTY); Mac/Linux-এ <code>chmod 400</code></li>
+<li><code>ssh -i key.pem ubuntu@PublicIP/PublicDNS</code>; Amazon Linux-এ user <code>ec2-user</code></li>
+<li>ভেতরে prompt-এ Private IP দেখায়; Stop/Start করলে Public IP বদলায়</li>
+<li>User Data চলে root হিসেবে, প্রথম boot-এ একবার</li>
+<li>Instance Connect = browser terminal, port 22 লাগে</li>
+<li>ফাইল পাঠাতে SCP / SFTP</li>
+</ul>
+<h3>IAM Role</h3>
+<ul>
+<li>EC2 → S3 access = <b>IAM Role</b> (access key নয়); User-কে Policy, Service-কে Role</li>
+<li>Least Privilege; S3ReadOnly managed policy আছে</li>
+<li>Amazon Linux-এ AWS CLI আগে থেকেই থাকে; <code>aws s3 ls</code>, <code>aws s3 mb s3://name</code></li>
+</ul>
+<h3>খরচ</h3>
+<ul>
+<li>কাজ শেষে stop বা terminate; Budget alert সেট করো</li>
+<li>পুরনো free tier: ৭৫০ ঘণ্টা/মাস ≈ ১টা instance পুরো মাস; ১৫ জুলাই ২০২৫-এর পরের account-এ credit-ভিত্তিক Free plan</li>
+<li>ভুল বিল হলে Support → Billing case → Live chat (মাফ হবে কিনা নিশ্চিত না)</li>
+</ul>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+</div>
+</body>
+</html>

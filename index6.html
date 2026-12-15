@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS ক্লাস নোট: EFS, ELB ও Auto Scaling — প্রশ্ন ও উত্তর</title>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --text:#1f2937; --muted:#6b7280;
+    --accent:#2563eb; --concept:#eef4ff; --conceptBorder:#2563eb;
+    --yellow:#fff8db; --yellowBorder:#e0b400;
+    --red:#ffecec; --redBorder:#d93025;
+    --ans:#f3faf5; --ansBorder:#1e8e3e;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Hind Siliguri","Noto Sans Bengali","SolaimanLipi",system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.75;font-size:17px}
+  .wrap{max-width:920px;margin:0 auto;padding:24px 16px 80px}
+  header{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;border-radius:14px;padding:24px 22px;margin-bottom:20px}
+  header h1{margin:0 0 6px;font-size:1.6rem}
+  header p{margin:4px 0;opacity:.95}
+  .howto{background:var(--card);border-radius:12px;padding:16px 18px;margin-bottom:18px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .legend span{display:inline-block;padding:4px 10px;border-radius:8px;margin:4px 6px 4px 0;font-size:.95rem}
+  .legend .y{background:var(--yellow);border:1.5px solid var(--yellowBorder)}
+  .legend .r{background:var(--red);border:1.5px solid var(--redBorder)}
+  nav.toc{background:var(--card);border-radius:12px;padding:16px 22px;margin-bottom:26px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  nav.toc h2{margin-top:0;font-size:1.2rem}
+  nav.toc ol{margin:0;padding-left:22px}
+  nav.toc a{color:var(--accent);text-decoration:none}
+  nav.toc a:hover{text-decoration:underline}
+  section.topic{background:var(--card);border-radius:14px;padding:20px 20px 10px;margin-bottom:26px;box-shadow:0 1px 3px rgba(0,0,0,.06);scroll-margin-top:12px}
+  section.topic h2{margin-top:0;color:#1e3a8a;font-size:1.3rem;border-bottom:2px solid #e5e7eb;padding-bottom:8px}
+  .concept{background:var(--concept);border-left:5px solid var(--conceptBorder);padding:12px 14px;border-radius:8px;margin-bottom:16px}
+  .concept b.label{display:block;color:var(--conceptBorder);margin-bottom:4px}
+  .q{border:1.5px solid #e5e7eb;border-radius:10px;padding:12px 14px;margin-bottom:14px}
+  .q.exam{background:var(--yellow);border-color:var(--yellowBorder)}
+  .q .qt{font-weight:600;margin:0 0 8px}
+  .q.exam .qt::before{content:"🟨 পরীক্ষায় আসতে পারে — ";color:#8a6d00;font-weight:700}
+  details summary{cursor:pointer;color:var(--accent);font-weight:600;user-select:none;display:inline-block;padding:4px 12px;border:1.5px solid var(--accent);border-radius:20px;font-size:.92rem}
+  details[open] summary{background:var(--accent);color:#fff}
+  .ans{background:var(--ans);border-left:4px solid var(--ansBorder);padding:10px 12px;border-radius:6px;margin-top:10px}
+  .fix{background:var(--red);border:1.5px solid var(--redBorder);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+  .fix b.label{color:var(--redBorder);display:block;margin-bottom:4px}
+  table{border-collapse:collapse;width:100%;margin:8px 0;font-size:.95rem}
+  th,td{border:1px solid #d1d5db;padding:7px 9px;text-align:left;vertical-align:top}
+  th{background:#eef2ff}
+  code{background:#eef2f7;padding:1px 6px;border-radius:4px;font-size:.92em}
+  .back{display:block;text-align:right;font-size:.9rem;margin:4px 0 10px}
+  .back a{color:var(--muted);text-decoration:none}
+  ul{margin:6px 0;padding-left:22px}
+  .cheat li{margin-bottom:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>AWS ক্লাস: EFS, Elastic Load Balancer ও Auto Scaling Group</h1>
+  <p>শুরুতে আগের ক্লাসের EBS রিভিউ, তারপর আজকের সব টপিক। সাথে প্রশ্ন ও উত্তর।</p>
+</header>
+
+<div class="howto">
+  <p>📌 প্রতিটা টপিকে আগে ছোট করে <b>মূল ধারণা</b>, তারপর <b>প্রশ্ন</b>। প্রথমে নিজে উত্তর ভাবো, তারপর <b>"উত্তর দেখো"</b>-তে ক্লিক করো।</p>
+  <div class="legend">
+    <span class="y">🟨 হলুদ বক্স = পরীক্ষায় আসার সম্ভাবনা বেশি (শিক্ষক নিজে বলেছেন)</span>
+    <span class="r">🟥 লাল বক্স = ক্লাসে মুখে বলতে গিয়ে যেটা একটু উল্টাপাল্টা হয়েছিল, তার সঠিক রূপ</span>
+  </div>
+  <p style="margin-bottom:0">ℹ️ শিক্ষক বলেছেন: পরীক্ষা হবে শুধু <b>Multiple Choice</b>। ডেমো/হ্যান্ডস-অন পরীক্ষায় লাগবে না, শুধু বোঝার জন্য। স্লাইডে যতটুকু আছে ততটুকু পড়লেই যথেষ্ট। শিক্ষক AWS পরীক্ষার প্যাটার্নে একটা মক টেস্ট রেডি করবেন (২–৩ ক্লাসের মধ্যে)।</p>
+</div>
+
+<nav class="toc">
+  <h2>সূচিপত্র</h2>
+  <ol>
+    <li><a href="#t1">আগের ক্লাসের রিভিউ: EBS Volume</a></li>
+    <li><a href="#t2">EFS (Elastic File System) কী? EBS থেকে পার্থক্য</a></li>
+    <li><a href="#t3">EFS-এর বৈশিষ্ট্য: NFS, Linux, Encryption, POSIX, Scaling</a></li>
+    <li><a href="#t4">EFS Storage Tier, Lifecycle ও Regional বনাম One Zone</a></li>
+    <li><a href="#t5">EFS ডেমো (VPC, Subnet, Mount)</a></li>
+    <li><a href="#t6">Scalability: Vertical বনাম Horizontal</a></li>
+    <li><a href="#t7">High Availability ও Load Balancer কেন দরকার</a></li>
+    <li><a href="#t8">ELB (Elastic Load Balancer) ও Health Check</a></li>
+    <li><a href="#t9">AWS-এর ৪ ধরনের Load Balancer</a></li>
+    <li><a href="#t10">Load Balancer-এর Security Group ও ট্রাফিক ফ্লো</a></li>
+    <li><a href="#t11">Application Load Balancer (ALB) ও Routing</a></li>
+    <li><a href="#t12">ALB-এর Target Group ও X-Forwarded Header</a></li>
+    <li><a href="#t13">ALB ডেমো (Nginx + Apache)</a></li>
+    <li><a href="#t14">Network Load Balancer (NLB)</a></li>
+    <li><a href="#t15">Gateway Load Balancer (GWLB)</a></li>
+    <li><a href="#t16">Sticky Session / Session Affinity</a></li>
+    <li><a href="#t17">Cross-Zone Load Balancing</a></li>
+    <li><a href="#t18">SSL/TLS Certificate ও SNI</a></li>
+    <li><a href="#t19">Connection Draining / Deregistration Delay</a></li>
+    <li><a href="#t20">Auto Scaling Group (ASG) কী</a></li>
+    <li><a href="#t21">Launch Template ও IAM Role</a></li>
+    <li><a href="#t22">CloudWatch ও Scaling Policy</a></li>
+    <li><a href="#t23">Scaling Metric ও Cooldown Period</a></li>
+    <li><a href="#t24">ASG ডেমো</a></li>
+    <li><a href="#t25">Quick Revision Cheat Sheet</a></li>
+  </ol>
+</nav>
+
+<!-- ============ 1 ============ -->
+<section class="topic" id="t1">
+  <h2>1. আগের ক্লাসের রিভিউ: EBS Volume</h2>
+  <div class="concept"><b class="label">মূল ধারণা</b>
+    EBS = <b>Elastic Block Store</b>, EC2-এর জন্য একটা হার্ডডিস্কের মতো। সাধারণত <b>একটা EBS একটা EC2-এর সাথে</b> থাকে (one-to-one)। তবে একটা EC2-তে একাধিক EBS লাগানো যায়। EBS একটা নির্দিষ্ট <b>Availability Zone (AZ)</b>-এ আটকে থাকে। টাইপ চারটা সিরিজে: gp (SSD), io (দ্রুত SSD), st ও sc (HDD)।
+  </div>
+
+  <div class="q exam"><p class="qt">EBS-এর ফুল ফর্ম কী? EC2-এর সাথে এর সম্পর্ক কেমন?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Elastic Block Store। সাধারণত one-to-one: একটা EBS volume একটা EC2-এর সাথে। তবে একটা EC2 একসাথে <b>একাধিক EBS volume</b> রাখতে পারে।</div></details></div>
+
+  <div class="q exam"><p class="qt">EBS Multi-Attach কী? সর্বোচ্চ কয়টা instance-এ লাগানো যায়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Multi-Attach ফিচার দিয়ে <b>একটা EBS volume একাধিক EC2-এর সাথে</b> লাগানো যায়। সর্বোচ্চ <b>১৬টা instance</b>।</div></details></div>
+
+  <div class="q exam"><p class="qt">এক AZ-এর EBS volume অন্য AZ-এ নিতে চাইলে কী করতে হবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">EBS এক AZ-এ আটকে থাকে, সরাসরি অন্য AZ-এ নেওয়া যায় না। প্রথমে <b>Snapshot</b> নিতে হবে। তারপর সেই snapshot থেকে অন্য AZ-এ নতুন volume বানাতে হবে।</div></details></div>
+
+  <div class="q"><p class="qt">EBS volume-এর টাইপগুলো কী কী? কোনগুলো Boot volume হিসেবে চলে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">
+      <ul>
+        <li><b>gp সিরিজ</b> (gp2/gp3): General Purpose SSD। সাধারণত boot volume হিসেবে ব্যবহার হয়।</li>
+        <li><b>io সিরিজ</b> (io1/io2): gp-এর মতো SSD, কিন্তু আরও দ্রুত। এটাও boot volume হতে পারে।</li>
+        <li><b>st</b> ও <b>sc</b>: HDD (হার্ডডিস্ক)।</li>
+      </ul></div></details></div>
+
+  <div class="q exam"><p class="qt">একটা unencrypted EBS volume-কে encrypted বানাবো কীভাবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">সরাসরি encrypt করা যায় না, ঘুরিয়ে করতে হয়:
+      <ol><li>Volume-এর snapshot নাও।</li><li>Snapshot কপি করার সময় <b>AWS KMS</b> দিয়ে encrypt করো।</li><li>Encrypted snapshot থেকে নতুন volume বানাও। সেটা encrypted হবে।</li></ol></div></details></div>
+
+  <div class="fix"><b class="label">🟥 সঠিক রূপ</b>
+    <ul>
+      <li>ক্লাসে বলা হয়েছিল "snapshot কপি করে অন্য AZ-এ দিতে হবে"। আসলে snapshot পুরো <b>Region</b>-এ থাকে। তাই একই region-এর অন্য AZ-এ শুধু snapshot থেকে নতুন volume বানালেই হয়। <b>Snapshot কপি</b> লাগে অন্য <b>Region</b>-এ নিতে।</li>
+      <li>Boot volume হতে পারে শুধু <b>gp ও io</b> (SSD)। <b>st1 ও sc1 (HDD) boot volume হতে পারে না।</b></li>
+      <li>Multi-Attach শুধু <b>io1/io2</b> টাইপে চলে, আর সব instance <b>একই AZ</b>-এ থাকতে হয়।</li>
+    </ul></div>
+  <div class="back"><a href="#top" onclick="window.scrollTo(0,0);return false;">↑ উপরে যাও</a></div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="topic" id="t2">
+  <h2>2. EFS (Elastic File System) কী? EBS থেকে পার্থক্য</h2>
+  <div class="concept"><b class="label">মূল ধারণা</b>
+    EFS হলো AWS-এর managed <b>Network File System</b>। একসাথে <b>অনেকগুলো EC2</b> এটা mount করতে পারে, আর সেই EC2 গুলো <b>ভিন্ন ভিন্ন AZ</b>-এ থাকলেও সমস্যা নেই। EBS-এর মতো আগে থেকে সাইজ বলে দিতে হয় না, নিজে থেকেই বড় হয় (auto scale)। যতটুকু ব্যবহার করবে ততটুকু টাকা। তবে EBS-এর চেয়ে প্রায় <b>৩ গুণ দামি</b>।
+  </div>
+
+  <div class="q exam"><p class="qt">EFS আর EBS-এর সবচেয়ে বড় পার্থক্য কী? (ক্লাসের ছবি অনুযায়ী)</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">EBS একটা AZ-এ আটকে থাকে, অন্য AZ-এর EC2-এর সাথে কানেক্ট হয় না। EFS <b>একাধিক AZ জুড়ে (across Availability Zones)</b> কাজ করে। তাই ভিন্ন AZ-এর অনেকগুলো EC2 একই EFS mount করতে পারে।</div></details></div>
+
+  <div class="q exam"><p class="qt">EFS কি EBS-এর চেয়ে সস্তা না দামি? কতটা?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">দামি, প্রায় <b>৩ গুণ</b>। একই সাইজের EBS-এ ১ ডলার লাগলে EFS-এ লাগবে প্রায় ৩ ডলার। কিন্তু সুবিধা বেশি: multi-AZ, auto-scaling, হাজারো client।</div></details></div>
+
+  <div class="q"><p class="qt">স্টোরেজ সাইজের ক্ষেত্রে EBS আর EFS-এর আচরণে পার্থক্য কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">EBS-এ আগে থেকে বলে দিতে হয় (যেমন ৮ GB)। পরে বাড়ানো যায়, কিন্তু নিজে থেকে বাড়ে না। EFS-এ কিছু বলতে হয় না, শুধু attach করলেই হয়। যত ব্যবহার, তত নিজে থেকে বাড়ে। <b>Pay-as-you-go</b>: যতটুকু ব্যবহার, ততটুকু টাকা।</div></details></div>
+
+  <div class="q exam"><p class="qt">EFS-এর একটা ভালো use case বলো।</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">ধরো ভিন্ন ভিন্ন AZ-এর কয়েকটা EC2-তে একই <b>WordPress</b> সাইট চলছে। সবার একই ফাইল লাগবে, তাই সবাই একই EFS ব্যবহার করবে। এক AZ ডাউন হলেও অন্য AZ-এর instance চালু থাকবে, অর্থাৎ <b>High Availability (HA)</b>। Use case: <b>Content management, Web serving</b>।</div></details></div>
+
+  <div class="q"><p class="qt">আমরা instance-গুলো ভিন্ন AZ-এ রাখতে চাই কেন?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">কোনো কারণে একটা ডেটা সেন্টার বা AZ ডাউন হলে অন্য AZ-এর instance চালু থাকবে। ফলে অ্যাপ্লিকেশন লাইভ থাকবে। এটাকেই বলে High Availability (HA)।</div></details></div>
+
+  <table>
+    <tr><th>বিষয়</th><th>EBS</th><th>EFS</th></tr>
+    <tr><td>কয়টা EC2</td><td>সাধারণত ১টা (Multi-Attach-এ সর্বোচ্চ ১৬)</td><td>১০০০+ একসাথে</td></tr>
+    <tr><td>AZ</td><td>এক AZ-এ আটকানো</td><td>একাধিক AZ জুড়ে</td></tr>
+    <tr><td>সাইজ</td><td>আগে থেকে ঠিক করতে হয়</td><td>নিজে থেকে বাড়ে/কমে</td></tr>
+    <tr><td>দাম</td><td>কম</td><td>প্রায় ৩ গুণ</td></tr>
+    <tr><td>Security Group</td><td>নেই</td><td>আছে</td></tr>
+    <tr><td>OS</td><td>Linux ও Windows</td><td>শুধু Linux</td></tr>
+  </table>
+  <div class="back"><a href="#top" onclick="window.scrollTo(0,0);return false;">↑ উপরে যাও</a></div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="topic" id="t3">
+  <h2>3. EFS-এর বৈশিষ্ট্য: NFS, Linux, Encryption, POSIX, Scaling</h2>
+  <div class="concept"><b class="label">মূল ধারণা</b>
+    EFS চলে <b>NFS v4.1</b> প্রোটোকলে। access নিয়ন্ত্রণ করে <b>Security Group</b>। শুধু <b>Linux</b>-এ চলে, Windows-এ না। <b>KMS</b> দিয়ে encryption at rest করা যায়। এটা <b>POSIX</b> (Linux-এর স্ট্যান্ডার্ড) ফাইল সিস্টেম মেনে চলে। হাজারের বেশি client, ১০ GB/s throughput, পেটাবাইট পর্যন্ত নিজে থেকে বড় হয়।
+  </div>
+
+  <div class="q exam"><p class="qt">প্রশ্নে বলা হলো: "NFS প্রোটোকল ব্যবহার করে এমন একটা ফাইল সিস্টেম চাই।" উত্তর কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>EFS</b>। এটা NFS v4.1 প্রোটোকল ব্যবহার করে।</div></details></div>
+
+  <div class="q exam"><p class="qt">Windows-এর EC2-এ কি EFS ব্যবহার করা যাবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">না। EFS শুধু <b>Linux-ভিত্তিক AMI</b>-র সাথে কাজ করে।</div></details></div>
+
+  <div class="q exam"><p class="qt">"POSIX ফাইল সিস্টেম" — EFS না EBS? (শিক্ষক বলেছেন এটা "হট কোশ্চেন")</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>EFS</b>। এটা স্ট্যান্ডার্ড Linux POSIX ফাইল সিস্টেম মেনে চলে।</div></details></div>
+
+  <div class="q"><p class="qt">EFS-এ access নিয়ন্ত্রণ হয় কী দিয়ে? Encryption কীভাবে হয়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Access নিয়ন্ত্রণ করে <b>Security Group</b>। Encryption at rest হয় <b>AWS KMS</b> দিয়ে, তখন ভেতরের সব ডেটা encrypted থাকে। (KMS পরে বিস্তারিত পড়ানো হবে।)</div></details></div>
+
+  <div class="q exam"><p class="qt">একটা EFS-এর সাথে কতগুলো EC2 (NFS client) একসাথে কানেক্ট হতে পারে? EBS Multi-Attach-এর সাথে তুলনা করো।</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">EFS-এ <b>১০০০ বা তার বেশি</b> concurrent NFS client থাকতে পারে। EBS Multi-Attach-এ সর্বোচ্চ <b>১৬টা</b>।</div></details></div>
+
+  <div class="q"><p class="qt">EFS-এর throughput আর scaling কেমন?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Throughput প্রায় <b>১০ GB/s</b>। নিজে থেকে <b>পেটাবাইট স্কেল</b> পর্যন্ত বড় হয়, খুব দ্রুত।</div></details></div>
+  <div class="back"><a href="#top" onclick="window.scrollTo(0,0);return false;">↑ উপরে যাও</a></div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="topic" id="t4">
+  <h2>4. EFS Storage Tier, Lifecycle ও Regional বনাম One Zone</h2>
+  <div class="concept"><b class="label">মূল ধারণা</b>
+    দুটো <b>Storage Tier</b> আছে। <b>Standard</b> নিয়মিত ব্যবহারের জন্য। <b>Infrequent Access (IA)</b> কম ব্যবহারের জন্য: রাখতে খরচ কম, কিন্তু ফাইল আনতে (retrieval) খরচ লাগে। <b>Lifecycle Policy</b> দিয়ে বলা যায়: "X দিন ব্যবহার না হলে ফাইলটা IA-তে পাঠিয়ে দাও।" Availability-তে দুটো অপশন: <b>Regional (Multi-AZ)</b> প্রোডাকশনের জন্য, <b>One Zone</b> সস্তা, ডেভেলপমেন্টের জন্য। <b>One Zone + IA</b> একসাথে ব্যবহার করলে প্রায় <b>৯০% সাশ্রয়</b>।
+  </div>
+
+  <div class="q exam"><p class="qt">EFS-এর দুটো storage tier কী কী? কোনটা কখন ব্যবহার করবো?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">
+      <ul><li><b>Standard</b>: নিয়মিত ফাইল access করা হয়। রাখার খরচ বেশি, আনার খরচ নেই।</li>
+      <li><b>Infrequent Access (EFS-IA)</b>: ফাইল অনেকদিন (১০০–২০০ দিন) কেউ ছোঁবে না। রাখার খরচ কম, কিন্তু retrieval cost বেশি।</li></ul></div></details></div>
+
+  <div class="q exam"><p class="qt">Standard থেকে IA-তে ফাইল নিজে থেকে পাঠানোর ব্যবস্থাকে কী বলে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>Lifecycle Management / Lifecycle Policy</b>। যেমন: "৩০ দিন ব্যবহার না হলে IA-তে পাঠাও।" ডেমোতে ডিফল্ট ছিল ৩০ দিন। ৯০ দিন ইত্যাদিও বেছে নেওয়া যায়।</div></details></div>
+
+  <div class="q exam"><p class="qt">Regional (Standard) আর One Zone-এর পার্থক্য কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">
+      <ul><li><b>Regional / Multi-AZ</b>: region-এর সব AZ-এ EFS থাকে। প্রতিটা AZ-এ একটা endpoint (mount target) থাকে। প্রোডাকশনের জন্য পারফেক্ট।</li>
+      <li><b>One Zone</b>: শুধু একটা AZ-এ থাকে, অন্য AZ-এর EC2 access পায় না। খরচ কম। ডেভেলপমেন্ট বা R&D-এর জন্য ভালো, যেখানে High Availability লাগে না।</li></ul></div></details></div>
+
+  <div class="q exam"><p class="qt">সবচেয়ে বেশি (প্রায় ৯০%) সাশ্রয় পেতে কোন কম্বিনেশন ব্যবহার করবো?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>One Zone + Infrequent Access (One Zone-IA)</b>।</div></details></div>
+
+  <div class="fix"><b class="label">🟥 সঠিক রূপ</b>
+    ক্লাসে একবার উল্টো শোনাচ্ছিল যে IA থেকে retrieve করা সস্তা। সঠিক হলো: <b>Standard-এ রাখার খরচ বেশি, retrieval-এ খরচ নেই। IA-তে রাখার খরচ কম, কিন্তু retrieval-এ খরচ লাগে।</b><br>
+    আরেকটা: ক্লাসে বলা হয়েছিল "শুধু One Zone-এ ৯০% ছাড়"। আসলে ৯০% ছাড় পাওয়া যায় <b>One Zone আর IA একসাথে</b> ব্যবহার করলে। শুধু One Zone-এ ছাড় এর চেয়ে কম।</div>
+  <div class="back"><a href="#top" onclick="window.scrollTo(0,0);return false;">↑ উপরে যাও</a></div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="topic" id="t5">
+  <h2>5. EFS ডেমো (VPC, Subnet, Mount)</h2>
+  <div class="concept"><b class="label">মূল ধারণা</b>
+    ডেমোর ধাপ: EFS তৈরি (নাম দিয়ে, একটা VPC বেছে) → দুটো EC2 (Ubuntu, t2.micro) লঞ্চ, Storage অপশনে EFS যোগ → দুটো instance-এর একই ফোল্ডারে (<code>/mnt/efs/fs1</code>) EFS mount → এক instance-এ ফাইল বানালে অন্যটাতেও দেখা যায়।<br>
+    <b>VPC</b> = তোমার account-এর ভেতরে instance-গুলোকে আলাদা রাখার একটা ভার্চুয়াল দেয়াল। <b>Subnet</b> = VPC-র ভেতরের একটা অংশ। (VPC পরে বিস্তারিত পড়ানো হবে।)
+  </div>
+
+  <div class="q"><p class="qt">VPC কী? (এই ক্লাসের সহজ সংজ্ঞা অনুযায়ী)</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">VPC হলো account-এর ভেতরে instance-গুলোকে আলাদা রাখার একটা <b>ভার্চুয়াল ব্যারিয়ার</b>, যাতে এক জায়গার instance অন্য জায়গার সাথে কথা বলতে না পারে। Security Group-এর মতো শোনালেও এটা Security Group না। VPC-র ভেতরেই Security Group আর EC2 থাকে।</div></details></div>
+
+  <div class="q"><p class="qt">EC2 লঞ্চের সময় EFS যোগ করতে কোন অপশনে যেতে হয়? আর কী লাগে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>Configure Storage</b> → File systems → EFS যোগ করো। এজন্য Network Settings-এ গিয়ে একটা <b>Subnet</b> বেছে নিতে হয়। EFS লঞ্চের পরেও যোগ করা যায়।</div></details></div>
+
+  <div class="q"><p class="qt">EFS ক্রিয়েট করার সময় "Customize"-এ কী কী অপশন ছিল?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Regional না One Zone, Automatic Backup, Lifecycle (Transition to IA, যেমন ৩০/৯০ দিন), আর Encryption।</div></details></div>
+
+  <div class="q"><p class="qt">ডেমোতে কীভাবে প্রমাণ হলো যে দুটো EC2 একই EFS শেয়ার করছে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">দুটো instance-এই <code>/mnt/efs/fs1</code> ফোল্ডারে গিয়ে <code>ls</code> করা হলো, দুটোই খালি। এরপর <code>sudo su</code> দিয়ে root হয়ে এক instance-এ <code>touch newfile</code> করে ফাইল বানানো হলো। <code>echo</code> দিয়ে টেক্সট লিখে test file-ও বানানো হলো। অন্য instance-এ <code>ls</code> আর <code>cat</code> করে একই ফাইল আর লেখা দেখা গেল।</div></details></div>
+
+  <div class="fix"><b class="label">🟥 সঠিক রূপ</b>
+    ক্লাসে বলা হয়েছিল "EFS-এর সাথে মাল্টিপল ইনস্ট্যান্স <i>ডাউনলোড</i> করতে পারছি"। সঠিক কথা: একটা EFS একাধিক instance-এ <b>mount</b> করতে পারছি। Mount path মুখস্থ করার দরকার নেই, লঞ্চের সময় চাইলে পাল্টানো যায়।</div>
+  <div class="back"><a href="#top" onclick="window.scrollTo(0,0);return false;">↑ উপরে যাও</a></div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section class="topic" id="t6">
+  <h2>6. Scalability: Vertical বনাম Horizontal</h2>
+  <div class="concept"><b class="label">মূল ধারণা</b>
+    <b>Scalability</b> = ট্রাফিক বাড়লে অ্যাপ্লিকেশন নিজেকে মানিয়ে নিতে পারা।<br>
+    <b>Vertical</b> (উপর-নিচ) = একই সার্ভারের সাইজ বাড়ানো বা কমানো। বাড়ানো হলো Scale <b>Up</b>, কমানো Scale <b>Down</b>। উদাহরণ: মানুষ বড় হয়ে লম্বা আর মোটা হয়।<br>
+    <b>Horizontal</b> (ডান-বাম) = সার্ভারের সংখ্যা বাড়ানো বা কমানো। বাড়ানো হলো Scale <b>Out</b>, কমানো Scale <b>In</b>।
+  </div>
+
+  <div class="q exam"><p class="qt">Vertical Scaling-এর একটা উদাহরণ দাও।</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">একটা সার্ভার ২ GB RAM / ১ vCPU থেকে ৮ GB RAM / ৪ vCPU-তে আপগ্রেড করা। সাইজ বড় হলো (Scale Up)। ট্রাফিক কমে গেলে Scale Down করে খরচ বাঁচাতে হয়।</div></details></div>
+
+  <div class="q exam"><p class="qt">Horizontal Scaling-এ কী বাড়ে? Scale Out আর Scale In মানে কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">সার্ভারের <b>সংখ্যা</b> বাড়ে, সাইজ না। চাপ বাড়লে পাশে নতুন সার্ভার যোগ হয়।<br><b>Scale Out</b> = সংখ্যা বাড়ানো। <b>Scale In</b> = সংখ্যা কমানো।</div></details></div>
+
+  <div class="q"><p class="qt">সবসময় Scale Up করে রাখলে সমস্যা কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">ট্রাফিক কম থাকলেও বড় সার্ভারের টাকা দিতে হবে, অর্থাৎ অযথা খরচ। তাই ট্রাফিক কমলে Scale Down করা উচিত।</div></details></div>
+
+  <div class="fix"><b class="label">🟥 সঠিক রূপ</b>
+    ক্লাসে একবার ভুল করে বলা হয়েছিল "Scale In = বাড়ানো, Scale Out = কমানো" (শিক্ষক নিজেই পরে ঠিক করেছেন)। সঠিক হলো: <b>Scale OUT = instance বাড়ানো, Scale IN = instance কমানো।</b> Vertical-এর জন্য Scale <b>Up/Down</b>। পরীক্ষায় In/Out শব্দ আসে, তাই সাবধান।</div>
+  <div class="back"><a href="#top" onclick="window.scrollTo(0,0);return false;">↑ উপরে যাও</a></div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section class="topic" id="t7">
+  <h2>7. High Availability ও Load Balancer কেন দরকার</h2>
+  <div class="concept"><b class="label">মূল ধারণা</b>
+    AWS-এর ভাষায় <b>High Availability (HA)</b> = তোমার সার্ভার কমপক্ষে <b>২টা AZ</b>-এ চলছে। একটা AZ ডাউন হলেও অ্যাপ লাইভ থাকে। HA-র জন্য দরকার <b>Load Balancer</b>। এটা সব রিকোয়েস্ট নেয়, তারপর পালা করে (১ম → instance ১, ২য় → instance ২...) ভাগ করে দেয়। ফলে কোনো সার্ভারে অতিরিক্ত চাপ পড়ে না, আবার কোনো সার্ভার বসেও থাকে না।
+  </div>
+
+  <div class="q exam"><p class="qt">Load Balancer না থাকলে কী সমস্যা হয়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">সব ইউজারের রিকোয়েস্ট হয়তো একটা instance-এই যাবে। সেটা ওভারলোড হয়ে ধীর হয়ে যাবে। অথচ বাকি instance গুলো বসে থাকবে, কাজ না করেও টাকা খরচ করাবে।</div></details></div>
+
+  <div class="q exam"><p class="qt">Load Balancer ব্যবহারের সুবিধাগুলো কী কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">
+      <ul>
+        <li>একাধিক instance-এর মধ্যে লোড ছড়িয়ে দেয়।</li>
+        <li><b>Single point of access</b>: ইউজার শুধু একটা endpoint (DNS) চেনে।</li>
+        <li>কোনো instance ফেইল করলে সেটা সামলায় (ইউজার বুঝতেও পারে না)।</li>
+        <li><b>Health check</b> করে।</li>
+        <li><b>SSL Termination</b> (HTTPS, ব্রাউজারে লক চিহ্ন)।</li>
+        <li><b>High Availability</b>: একাধিক AZ জুড়ে কাজ করে।</li>
+        <li>Cookies দিয়ে <b>Stickiness</b> (বিস্তারিত টপিক ১৬-তে)।</li>
+      </ul></div></details></div>
+  <div class="back"><a href="#top" onclick="window.scrollTo(0,0);return false;">↑ উপরে যাও</a></div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section class="topic" id="t8">
+  <h2>8. ELB (Elastic Load Balancer) ও Health Check</h2>
+  <div class="concept"><b class="label">মূল ধারণা</b>
+    <b>ELB</b> হলো AWS-এর managed load balancer। আপগ্রেড আর মেইনটেন্যান্স AWS নিজেই করে, আমাদের শুধু plug & play। নিজে load balancer সফটওয়্যার বানাতে গেলে অনেক ঝামেলা। ELB নিয়মিত প্রতিটা EC2-র অ্যাপ্লিকেশন endpoint-এ রিকোয়েস্ট পাঠিয়ে দেখে instance সুস্থ কিনা (heartbeat)। এটাই <b>Health Check</b>।
+  </div>
+
+  <div class="q exam"><p class="qt">ELB Health Check কীভাবে কাজ করে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">LB নিয়মিত EC2-এর ভেতরে চলা অ্যাপের একটা endpoint/path-এ রিকোয়েস্ট পাঠায়। <b>200 (OK)</b> রেসপন্স এলে instance <b>Healthy</b>, তখন LB সেখানে ট্রাফিক পাঠায়। 200 না এলে <b>Unhealthy</b>, তখন সেখানে ট্রাফিক পাঠায় না।</div></details></div>
+
+  <div class="q"><p class="qt">নিজে load balancer না বানিয়ে ELB কেন ব্যবহার করবো?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">নিজে বানাতে হলে কোড লিখতে হয়, আপগ্রেড আর মেইনটেইনও নিজেকে করতে হয়, অনেক ঝামেলা। ELB-তে এসব AWS করে দেয়। এটা সহজ আর managed।</div></details></div>
+  <div class="back"><a href="#top" onclick="window.scrollTo(0,0);return false;">↑ উপরে যাও</a></div>
+</section>
+
+<!-- ============ 9 ============ -->
+<section class="topic" id="t9">
+  <h2>9. AWS-এর ৪ ধরনের Load Balancer</h2>
+  <div class="concept"><b class="label">মূল ধারণা</b>
+    <table>
+      <tr><th>টাইপ</th><th>Layer</th><th>প্রোটোকল</th><th>নোট</th></tr>
+      <tr><td>CLB (Classic)</td><td>Layer 4 + 7</td><td>HTTP, HTTPS, TCP, SSL/TLS</td><td>পুরনো জেনারেশন, AWS বাদ দিচ্ছে</td></tr>
+      <tr><td>ALB (Application)</td><td>Layer 7</td><td>HTTP, HTTPS, WebSocket</td><td>ওয়েব অ্যাপের জন্য</td></tr>
+      <tr><td>NLB (Network)</td><td>Layer 4</td><td>TCP, TLS, UDP</td><td>সবচেয়ে দ্রুত</td></tr>
+      <tr><td>GWLB (Gateway)</td><td>Layer 3</td><td>IP</td><td>সবচেয়ে নতুন, firewall ইত্যাদির জন্য</td></tr>
+    </table>
+  </div>
+
+  <div class="q exam"><p class="qt">AWS-এর ৪টা load balancer-এর নাম আর কোনটা কোন layer-এ কাজ করে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">CLB → Layer 4 ও 7। ALB → Layer 7। NLB → Layer 4। GWLB → Layer 3।</div></details></div>
+
+  <div class="q exam"><p class="qt">কোনটা "previous generation", যেটা AWS ধীরে ধীরে সরিয়ে দিচ্ছে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>CLB (Classic Load Balancer)</b>। কনসোলে এখনো আছে, তবে previous generation হিসেবে চিহ্নিত।</div></details></div>
+
+  <div class="q"><p class="qt">ALB আর NLB মিলে CLB-র কাজ কীভাবে ভাগ করে নিয়েছে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">CLB দুই layer-এ কাজ করতো। Layer 7 অংশ (HTTP/HTTPS/WebSocket) নিয়েছে <b>ALB</b>। Layer 4 অংশ (TCP/TLS/UDP) নিয়েছে <b>NLB</b>।</div></details></div>
+
+  <div class="fix"><b class="label">🟥 সঠিক রূপ</b>
+    ক্লাসে বলা হয়েছিল CLB "<i>ডেপ্লিকেট</i>" হয়ে যাচ্ছে। সঠিক শব্দ <b>Deprecated</b> (অর্থাৎ পুরনো, বাদ দেওয়া হচ্ছে)। শুরুর তালিকায় CLB-কে মুখে "পিএলবি" বলা হয়েছিল, সঠিক হলো <b>CLB</b>।</div>
+  <div class="back"><a href="#top" onclick="window.scrollTo(0,0);return false;">↑ উপরে যাও</a></div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section class="topic" id="t10">
+  <h2>10. Load Balancer-এর Security Group ও ট্রাফিক ফ্লো</h2>
+  <div class="concept"><b class="label">মূল ধারণা</b>
+    কার Security Group আছে মনে রাখো: EBS-এর নেই, EFS-এর আছে, Load Balancer-এরও আছে। ইউজার LB-এর endpoint-এ (একটা ডোমেইনের মতো) যায়। ট্রাফিক LB-এর Security Group পেরিয়ে LB-তে ঢোকে, তারপর LB সেটা EC2-তে পাঠায়। ইউজার → LB অংশটা HTTP বা HTTPS হতে পারে। LB → EC2 অংশ সাধারণত HTTP।
+  </div>
+
+  <div class="q exam"><p class="qt">EBS, EFS আর Load Balancer: এদের কার Security Group আছে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">EBS-এর <b>নেই</b>। EFS-এর <b>আছে</b>। Load Balancer-এর <b>আছে</b>।</div></details></div>
+
+  <div class="q exam"><p class="qt">EC2-কে শুধু Load Balancer থেকে ট্রাফিক নিতে দিতে চাই, সরাসরি পাবলিক IP থেকে না। কী করবো?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">EC2-এর Security Group-এর inbound rule-এ HTTP (পোর্ট ৮০)-এর source হিসেবে <b>Load Balancer-এর Security Group</b> রেফার করো, <code>0.0.0.0/0</code> (সবাই) না। তাহলে শুধু LB-এর SG থেকে আসা ট্রাফিকই ঢুকবে।</div></details></div>
+
+  <div class="fix"><b class="label">🟥 সঠিক রূপ</b>
+    ক্লাসে বলা হয়েছিল "LB থেকে EC2-তে শুধু HTTP-তেই যাবে"। এটা কোর্সের সাধারণ সেটআপ (SSL LB-তেই শেষ হয়, ভেতরে private নেটওয়ার্কে HTTP)। তবে প্রয়োজনে Target Group-এ <b>HTTPS</b>-ও বেছে নেওয়া যায়, তাই "শুধুই HTTP" কথাটা পুরোপুরি ঠিক না।</div>
+  <div class="back"><a href="#top" onclick="window.scrollTo(0,0);return false;">↑ উপরে যাও</a></div>
+</section>
+
+<!-- ============ 11 ============ -->
+<section class="topic" id="t11">
+  <h2>11. Application Load Balancer (ALB) ও Routing</h2>
+  <div class="concept"><b class="label">মূল ধারণা</b>
+    ALB কাজ করে <b>Layer 7</b>-এ: HTTP, HTTPS, <b>HTTP/2</b>, <b>WebSocket</b>। এটা <b>HTTP → HTTPS redirect</b> করতে পারে। Docker/Kubernetes-এর মতো <b>container</b> পরিবেশে খুব ভালো কাজ করে। ALB যে instance-গুলোতে লোড পাঠায়, সেগুলোকে একটা <b>Target Group</b>-এ রাখা হয়। ALB তিনভাবে ট্রাফিক রাউট করতে পারে: <b>Path</b>, <b>Hostname</b>, আর <b>Query String/Header</b> দিয়ে।
+  </div>
+
+  <div class="q exam"><p class="qt">Target Group কেন দরকার?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Account-এ ১০০টা EC2 থাকতে পারে, কিন্তু LB-এর অধীনে রাখতে চাই হয়তো ১০টা। কোনগুলো এই LB-এর আওতায়, সেটা আলাদা করার জন্য Target Group। যারা Target Group-এ আছে, শুধু তারাই রিকোয়েস্ট পাবে।</div></details></div>
+
+  <div class="q exam"><p class="qt">Path-based routing-এর উদাহরণ দাও।</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><code>test.com/home</code> → Target Group 1 (যেখানে Home পেজ আছে)। <code>test.com/store</code> → Target Group 2 (যেখানে Store পেজ আছে)। URL-এর <b>path</b> দেখে রাউট হচ্ছে।</div></details></div>
+
+  <div class="q exam"><p class="qt">Hostname-based routing কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">ডোমেইনের আগের অংশ, অর্থাৎ <b>সাবডোমেইন</b> দেখে রাউট করা। যেমন <code>store.test.com</code> → এক Target Group, <code>music.test.com</code> → আরেক Target Group।</div></details></div>
+
+  <div class="q exam"><p class="qt">Query String / Header-based routing কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">URL-এর query string বা header দেখে রাউট করা। যেমন <code>test.com/users?id=23</code>। নির্দিষ্ট query এলে এক Target Group-এ, অন্যরকম হলে অন্য Target Group-এ।</div></details></div>
+
+  <div class="q"><p class="qt">ALB কোন কোন বাড়তি জিনিস সাপোর্ট করে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">HTTP/2, WebSocket, HTTP → HTTPS redirect। Container (Docker/ECS) পরিবেশেও ভালো কাজ করে।</div></details></div>
+  <div class="back"><a href="#top" onclick="window.scrollTo(0,0);return false;">↑ উপরে যাও</a></div>
+</section>
+
+<!-- ============ 12 ============ -->
+<section class="topic" id="t12">
+  <h2>12. ALB-এর Target Group ও X-Forwarded Header</h2>
+  <div class="concept"><b class="label">মূল ধারণা</b>
+    ALB-এর target হতে পারে চার ধরনের: <b>EC2 Instance</b>, <b>ECS Task</b> (container), <b>Lambda Function</b> (serverless), আর <b>Private IP Address</b>। EC2 কিন্তু আসল ইউজারের IP দেখে না, দেখে LB-এর IP। আসল তথ্য পাওয়া যায় header থেকে: <code>X-Forwarded-For</code> (ক্লায়েন্টের IP), <code>X-Forwarded-Port</code>, <code>X-Forwarded-Proto</code>।
+  </div>
+
+  <div class="q exam"><p class="qt">ALB-এর Target Group-এ কী কী থাকতে পারে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">
+      <ol><li>EC2 Instance</li><li>ECS Task (ECS = Elastic Container Service, যেখানে container চালানো আর ম্যানেজ করা যায়)</li><li>Lambda Function</li><li>Private IP Address (EC2-র private IP, বা তোমার অফিস/ডেটা সেন্টারের লোকাল সার্ভারের private IP)</li></ol></div></details></div>
+
+  <div class="q"><p class="qt">Lambda Function (Serverless) আর EC2-র পার্থক্য কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">EC2 সার্ভার আমরা প্রভিশন করি। সাইজ, কতক্ষণ চলবে, সব আমরা ঠিক করি, আর সেটা সারাদিন-রাত চলে। Lambda সবসময় চলে না: কাজ এলে চলে, কাজ শেষে বন্ধ হয়ে যায়। তাই খরচ অনেক কম। (পরে বিস্তারিত পড়ানো হবে।)</div></details></div>
+
+  <div class="q exam"><p class="qt">ALB-এর পেছনের EC2 কি ক্লায়েন্টের আসল IP দেখতে পায়? না পেলে কীভাবে জানবো?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">না। EC2 দেখে <b>LB-এর IP</b>, কারণ LB ক্লায়েন্টের রিকোয়েস্ট নিজের IP দিয়ে পাঠায়। EC2-এর Security Group-ও শুধু LB-কে allow করে। আসল তথ্য পেতে অ্যাপ্লিকেশনে header পড়তে হবে:
+      <ul><li><code>X-Forwarded-For</code> → ক্লায়েন্টের আসল IP</li><li><code>X-Forwarded-Port</code> → কোন পোর্টে এসেছে</li><li><code>X-Forwarded-Proto</code> → কোন প্রোটোকলে (HTTP/HTTPS) এসেছে</li></ul>
+      (Nginx কনফিগে এই ধরনের ভেরিয়েবল দেখা যায়।)</div></details></div>
+  <div class="back"><a href="#top" onclick="window.scrollTo(0,0);return false;">↑ উপরে যাও</a></div>
+</section>
+
+<!-- ============ 13 ============ -->
+<section class="topic" id="t13">
+  <h2>13. ALB ডেমো (Nginx + Apache)</h2>
+  <div class="concept"><b class="label">মূল ধারণা</b>
+    দুটো Ubuntu t2.micro EC2 চালানো হলো। <b>User Data</b> দিয়ে একটায় Nginx, অন্যটায় Apache বসানো হলো, HTTP allow করা। (বাস্তবে দুটোতেই একই অ্যাপ চলবে, শুধু বোঝার সুবিধার জন্য দুটো আলাদা পেজ।) তারপর ALB তৈরি: Internet-facing, সব AZ বাছাই, Listener পোর্ট ৮০, নতুন Target Group (Instances, HTTP:80, দুটো instance যোগ)। LB-এর <b>DNS Name</b> ব্রাউজ করে বারবার রিফ্রেশ করলে কখনো Nginx, কখনো Apache পেজ আসে, অর্থাৎ লোড ব্যালেন্স হচ্ছে।
+  </div>
+
+  <div class="q exam"><p class="qt">ALB তৈরির সময় দুটো Scheme কী কী? পার্থক্য কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">
+      <ul><li><b>Internet-facing</b>: পাবলিক ইন্টারনেট থেকে ইউজাররা access করতে পারে।</li>
+      <li><b>Internal</b>: বাইরে খোলা না। শুধু তোমার অন্য অ্যাপ্লিকেশন ভেতর থেকে এর endpoint ব্যবহার করবে।</li></ul></div></details></div>
+
+  <div class="q"><p class="qt">Listener কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">LB কোন পোর্টে রিকোয়েস্ট শুনবে সেটা ঠিক করে, যেমন HTTP:80। শোনার পর কোথায় পাঠাবে, সেটা ঠিক হয় Target Group দিয়ে।</div></details></div>
+
+  <div class="q exam"><p class="qt">ALB তৈরির পর আমাদের কী দেয়: IP না DNS?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">একটা <b>DNS Name</b>। ALB নির্দিষ্ট (static) IP দেয় না।</div></details></div>
+
+  <div class="q"><p class="qt">ALB তৈরির সাথে সাথে DNS-এ সাইট আসছিল না কেন?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">LB তখনও <b>Provisioning</b> অবস্থায় ছিল, আর Target Group-এর health check-ও <b>Initial</b> অবস্থায় ছিল। দুটো শেষ হতে একটু সময় লাগে। সাথে LB-এর Security Group-এ বাইরের ট্রাফিক allow আছে কিনা সেটাও দেখে নিতে হয়।</div></details></div>
+
+  <div class="q"><p class="qt">ডেমোর শেষে EC2-র পাবলিক IP-তেও সাইট খুলছিল। এটা কীভাবে বন্ধ করা হলো?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">EC2-র Security Group-এ HTTP-এর source হিসেবে <b>LB-এর Security Group ID</b> বসানো হলো। এরপর পাবলিক IP-তে রিকোয়েস্ট ঘুরতে থাকে আর পৌঁছায় না, শুধু LB-এর DNS দিয়ে কাজ করে।</div></details></div>
+  <div class="back"><a href="#top" onclick="window.scrollTo(0,0);return false;">↑ উপরে যাও</a></div>
+</section>
+
+<!-- ============ 14 ============ -->
+<section class="topic" id="t14">
+  <h2>14. Network Load Balancer (NLB)</h2>
+  <div class="concept"><b class="label">মূল ধারণা</b>
+    NLB কাজ করে <b>Layer 4</b>-এ, <b>TCP ও UDP</b> ট্রাফিক নিয়ে। এটা <b>মিলিয়ন মিলিয়ন রিকোয়েস্ট</b> সামলাতে পারে, খুব কম latency-তে। কোর্সের হিসাবে ALB-এর latency প্রায় ৪০০ ms, NLB-এর প্রায় ১০০ ms, অর্থাৎ প্রায় ৪ গুণ দ্রুত। NLB <b>প্রতিটা AZ-এ একটা করে স্থির IP</b> দেয়, যেখানে <b>Elastic IP</b> বসানো যায়। NLB AWS Free Tier-এ নেই।
+  </div>
+
+  <div class="q exam"><p class="qt">প্রশ্নে বলা হলো: "আমার ২–৩টা নির্দিষ্ট (static) IP লাগবে যেটা কখনো বদলাবে না।" কোন LB?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>NLB</b>। এটা প্রতি AZ-এ একটা IP দেয়, যেখানে Elastic IP বসানো যায়। ALB শুধু DNS দেয়, IP দেয় না।</div></details></div>
+
+  <div class="q exam"><p class="qt">খুব বেশি performance, কম latency, TCP/UDP ট্রাফিক লাগবে। কোন LB?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>NLB</b>।</div></details></div>
+
+  <div class="q exam"><p class="qt">NLB-এর Target Group-এ কী কী থাকতে পারে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><ol><li>EC2 Instance</li><li>Private IP (EC2-র বা নিজের ডেটা সেন্টারের সার্ভারের)</li><li><b>ALB</b>। অর্থাৎ NLB থেকে ALB-তে ট্রাফিক ফরওয়ার্ড করা যায়।</li></ol></div></details></div>
+
+  <div class="q"><p class="qt">Elastic IP কী? (মনে করিয়ে দাও)</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">AWS থেকে নিয়ে রাখা একটা স্থায়ী পাবলিক IP, যেটা কখনো বদলায় না।</div></details></div>
+
+  <div class="q"><p class="qt">NLB কি Free Tier-এ পাওয়া যায়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">না। ব্যবহার করলে টাকা দিতে হবে। (ALB Free Tier-এ আছে।)</div></details></div>
+  <div class="back"><a href="#top" onclick="window.scrollTo(0,0);return false;">↑ উপরে যাও</a></div>
+</section>
+
+<!-- ============ 15 ============ -->
+<section class="topic" id="t15">
+  <h2>15. Gateway Load Balancer (GWLB)</h2>
+  <div class="concept"><b class="label">মূল ধারণা</b>
+    ধরো তোমার একটা third-party <b>firewall</b> সফটওয়্যার আছে, বা ট্রাফিক বিশ্লেষণ বা পরিবর্তন করার কোনো সফটওয়্যার আছে। এটা ইউজার আর অ্যাপের <b>মাঝখানে</b> বসাতে হবে। <b>GWLB</b> সেই কাজটা করে: ইউজারের রিকোয়েস্ট প্রথমে GWLB-এর endpoint-এ আসে → সেখান থেকে সেই সফটওয়্যারে (যেমন EC2-তে চলা firewall) যায় → পাস করলে GWLB হয়ে আসল অ্যাপে (destination) যায়। এটা কাজ করে <b>Layer 3 (IP)</b>-এ।
+  </div>
+
+  <div class="q exam"><p class="qt">কখন GWLB ব্যবহার করবো?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">যখন AWS-এ <b>third-party network virtual appliance</b> চালাতে, scale করতে বা ম্যানেজ করতে হবে। যেমন: <b>Firewall</b>, <b>IDPS</b> (Intrusion Detection & Prevention System), <b>Deep Packet Inspection</b>, Payload manipulation। মানে অ্যাপে পৌঁছানোর আগে ট্রাফিক যাচাই বা পরিবর্তন করতে হবে।</div></details></div>
+
+  <div class="q"><p class="qt">GWLB-এর দুটো মূল কাজ কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><ol><li>সব ট্রাফিকের জন্য একটা <b>single entry/exit point</b> (endpoint)।</li><li>ভেতরের appliance গুলোর মধ্যে <b>লোড ব্যালেন্স</b> করা।</li></ol></div></details></div>
+
+  <div class="q exam"><p class="qt">GWLB কোন প্রোটোকল আর পোর্ট ব্যবহার করে? Target Group-এ কী থাকে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">প্রোটোকল <b>GENEVE</b>, পোর্ট <b>6081</b>। Target Group-এ থাকতে পারে শুধু <b>EC2 Instance</b> আর <b>Private IP</b>।</div></details></div>
+
+  <div class="fix"><b class="label">🟥 সঠিক রূপ</b>
+    ক্লাসের রেকর্ডিংয়ে কথাটা অস্পষ্ট শোনায় ("জেনে প্রোটোকল... প08")। সঠিক হলো: GWLB ব্যবহার করে <b>GENEVE প্রোটোকল, পোর্ট 6081</b>। পরীক্ষায় "GENEVE" দেখলেই উত্তর GWLB।</div>
+  <div class="back"><a href="#top" onclick="window.scrollTo(0,0);return false;">↑ উপরে যাও</a></div>
+</section>
+
+<!-- ============ 16 ============ -->
+<section class="topic" id="t16">
+  <h2>16. Sticky Session / Session Affinity</h2>
+  <div class="concept"><b class="label">মূল ধারণা</b>
+    ধরো দারাজের মতো সাইট। কার্টের আইটেম ডেটাবেসে না রেখে প্রতিটা সার্ভারের নিজস্ব <b>cache</b>-এ (ElastiCache/Redis) রাখা হয়। এখন রিফ্রেশ করলে LB যদি তোমাকে অন্য সার্ভারে পাঠায়, সেখানকার cache আলাদা, তাই কার্ট খালি দেখাবে। খারাপ ইউজার অভিজ্ঞতা। <b>Sticky Session</b> চালু করলে LB একটা <b>cookie</b> দিয়ে একই ইউজারকে সবসময় একই সার্ভারে পাঠায়।
+  </div>
+
+  <div class="q exam"><p class="qt">Sticky Session (Session Affinity) কী সমস্যার সমাধান করে? কীভাবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">একই ইউজারের রিকোয়েস্ট ভিন্ন সার্ভারে গেলে session বা cart-এর তথ্য হারিয়ে যায়, এই সমস্যার সমাধান করে। LB <b>cookie</b> ব্যবহার করে ইউজারকে নির্দিষ্ট সময় পর্যন্ত সবসময় একই সার্ভারে পাঠায়।</div></details></div>
+
+  <div class="q"><p class="qt">Stickiness কতক্ষণ থাকবে, সেটা কীভাবে ঠিক করা যায়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Cookie-র <b>expiration time</b> সেট করে, যেমন ১ ঘণ্টা বা ১ দিন। সেই সময় পর্যন্ত সব রিকোয়েস্ট একই সার্ভারে যাবে।</div></details></div>
+  <div class="back"><a href="#top" onclick="window.scrollTo(0,0);return false;">↑ উপরে যাও</a></div>
+</section>
+
+<!-- ============ 17 ============ -->
+<section class="topic" id="t17">
+  <h2>17. Cross-Zone Load Balancing</h2>
+  <div class="concept"><b class="label">মূল ধারণা</b>
+    ধরো দুই AZ-এ load balancer আছে, প্রত্যেকে ৫০% ট্রাফিক পায়। প্রথম AZ-এ ৪টা instance, দ্বিতীয় AZ-এ ৬টা।<br>
+    <b>Cross-Zone বন্ধ</b>: প্রথম AZ-এর ৫০% ভাগ হয় ৪টা instance-এ (প্রত্যেকে ১২.৫%)। দ্বিতীয় AZ-এর ৫০% ভাগ হয় ৬টা instance-এ (প্রত্যেকে ~৮.৩%)। ভাগ অসমান।<br>
+    <b>Cross-Zone চালু</b>: কোন AZ দিয়ে ঢুকছে সেটা কোনো ব্যাপার না। মোট ১০টা instance-এর প্রত্যেকে <b>সমান ১০%</b> পায়।<br>
+    🧔 <b>দুই ভাইয়ের গল্প</b>: দুই ভাই একসাথে রডের ব্যবসা করে, লাভ ৫০-৫০ ভাগ। প্রথম ভাইয়ের ৪ ছেলে, দ্বিতীয় ভাইয়ের ৬ ছেলে। আলাদা আলাদা ভাগ করলে দ্বিতীয় ভাইয়ের ছেলেরা কম পায়। Cross-Zone মানে সব টাকা এক জায়গায় জমা করে ১০ জনকে সমান ভাগ করা।
+  </div>
+
+  <div class="q exam"><p class="qt">Cross-Zone Load Balancing চালু থাকলে কী হয়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">প্রতিটা LB node ট্রাফিক <b>সব AZ-এর সব registered instance-এ সমানভাবে</b> ভাগ করে। কোন AZ-এ কয়টা instance আছে, সেটার উপর আর নির্ভর করে না।</div></details></div>
+
+  <div class="q exam"><p class="qt">কোন LB-তে Cross-Zone ডিফল্টে চালু থাকে আর খরচ কেমন?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">
+      <table><tr><th>LB</th><th>ডিফল্ট</th><th>Inter-AZ ডেটা চার্জ</th></tr>
+      <tr><td>ALB</td><td>চালু</td><td>নেই (ফ্রি)</td></tr>
+      <tr><td>NLB</td><td>বন্ধ</td><td>চালু করলে টাকা লাগে</td></tr>
+      <tr><td>GWLB</td><td>বন্ধ</td><td>চালু করলে টাকা লাগে</td></tr>
+      <tr><td>CLB</td><td>বন্ধ</td><td>নেই (ফ্রি)</td></tr></table></div></details></div>
+
+  <div class="q"><p class="qt">Cross-Zone-এ খরচের প্রশ্ন আসে কেন?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Cross-Zone চালু থাকলে ডেটা এক AZ থেকে অন্য AZ-এর instance-এ যায়। সাধারণত AWS <b>inter-AZ ডেটা ট্রান্সফারে চার্জ</b> নেয়। NLB/GWLB-তে যতটুকু ডেটা যাবে, ততটুকু টাকা দিতে হয়।</div></details></div>
+
+  <div class="q exam"><p class="qt">একটা LB আরেকটা LB-এর পেছনে রাখা (nested) কি সম্ভব?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">শুধু <b>NLB → ALB</b> সম্ভব। NLB-এর target হিসেবে ALB রাখা যায়, আর NLB-এর উপরে একটা ডোমেইন থাকতে পারে। <b>ALB → ALB সম্ভব না।</b></div></details></div>
+
+  <div class="q"><p class="qt">প্রোডাকশনে ইউজার কি LB-এর লম্বা DNS নাম ব্যবহার করবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">না। নিজের ডোমেইনে (যেমন <code>test.com</code>) LB-এর DNS endpoint যোগ করে দেওয়া হয়। তখন ডোমেইনে রিকোয়েস্ট এলে সেটা LB-তে রিডাইরেক্ট হয়।</div></details></div>
+
+  <div class="fix"><b class="label">🟥 সঠিক রূপ</b>
+    ক্লাসে ছবির বেগুনি দুটো বক্সকে "দুইটা লোড ব্যালেন্সার" বলা হয়েছে। আসলে ওগুলো <b>একই load balancer-এর দুই AZ-এ থাকা দুটো node</b>, একটাই DNS দিয়ে access হয়। আর রেকর্ডিংয়ে "সড়ে টা করে রিকোয়েস্ট" অংশটা হবে <b>সাড়ে বারোটা (১২.৫)</b> করে, কারণ ৫০ ÷ ৪।</div>
+  <div class="back"><a href="#top" onclick="window.scrollTo(0,0);return false;">↑ উপরে যাও</a></div>
+</section>
+
+<!-- ============ 18 ============ -->
+<section class="topic" id="t18">
+  <h2>18. SSL/TLS Certificate ও SNI</h2>
+  <div class="concept"><b class="label">মূল ধারণা</b>
+    <b>SSL/TLS</b> ইউজার থেকে সার্ভার পর্যন্ত যাওয়া ডেটা <b>encrypt</b> করে। ধরো টিকিট কিনতে ক্রেডিট কার্ডের তথ্য দিলে, মাঝপথে হ্যাকার যেন চুরি করতে না পারে। ব্রাউজারে লক চিহ্ন এর প্রমাণ। SSL = <b>Secure Sockets Layer</b> (পুরনো)। এখন ব্যবহার হয় <b>TLS = Transport Layer Security</b>, তবে লোকে এখনো "SSL" বলে। সার্টিফিকেট দেয় <b>Certificate Authority (CA)</b>, আর এর মেয়াদ থাকে। <b>SNI</b> দিয়ে একটা LB-তে একাধিক সার্টিফিকেট রাখা যায়।
+  </div>
+
+  <div class="q"><p class="qt">SSL-এর ফুল ফর্ম কী? এখন আসলে কোনটা ব্যবহার হয়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">SSL = Secure Sockets Layer। এখন ব্যবহার হয় <b>TLS (Transport Layer Security)</b>। অভ্যাসের কারণে সবাই এখনো "SSL" বলে।</div></details></div>
+
+  <div class="q"><p class="qt">SSL সার্টিফিকেট কারা দেয়? দু-একটা উদাহরণ দাও।</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>Certificate Authority (CA)</b>। যেমন Comodo, Symantec, GoDaddy, GlobalSign, DigiCert, Let's Encrypt। সার্টিফিকেট প্রমাণ করে ডোমেইনটা বিশ্বস্ত আর কানেকশন encrypted। এর মেয়াদ (১–২ বছর) থাকে, টাকা দিয়ে নবায়ন করতে হয়।</div></details></div>
+
+  <div class="q"><p class="qt">Load Balancer-এ SSL সার্টিফিকেট লাগালে কী হয়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">ইউজার LB-তে <b>HTTPS (encrypted)</b> দিয়ে রিকোয়েস্ট পাঠাতে পারে। LB সেখানে encryption শেষ করে (SSL Termination), তারপর ভেতরে EC2-তে সাধারণত HTTP দিয়ে পাঠায়।</div></details></div>
+
+  <div class="q exam"><p class="qt">একটা LB-তে একাধিক ওয়েবসাইটের জন্য আলাদা আলাদা SSL সার্টিফিকেট লাগাতে চাই। কী লাগবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>SNI (Server Name Indication)</b>। SNI ছাড়া একটা সার্ভারে একটাই সার্টিফিকেট রাখা যায়। SNI থাকলে LB-তে একাধিক সার্টিফিকেট রাখা যায়।</div></details></div>
+
+  <div class="q exam"><p class="qt">কোন কোন LB-তে SNI চলে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">শুধু নতুন জেনারেশনে: <b>ALB আর NLB</b>। <b>CLB-তে চলে না</b>, সেখানে একটাই সার্টিফিকেট রাখা যায়।</div></details></div>
+
+  <div class="fix"><b class="label">🟥 সঠিক রূপ</b>
+    রেকর্ডিংয়ে "চেকিওর সকেট লেয়ার" শোনায়। সঠিক হলো <b>Secure Sockets Layer</b>। তালিকার "সিমেন্টে" আসলে <b>Symantec</b>, "লেসন" আসলে <b>Let's Encrypt</b>। আর "এসএনই" বলা হয়েছে, সঠিক নাম <b>SNI</b>।</div>
+  <div class="back"><a href="#top" onclick="window.scrollTo(0,0);return false;">↑ উপরে যাও</a></div>
+</section>
+
+<!-- ============ 19 ============ -->
+<section class="topic" id="t19">
+  <h2>19. Connection Draining / Deregistration Delay</h2>
+  <div class="concept"><b class="label">মূল ধারণা</b>
+    🏦 <b>ব্যাংকের গল্প</b>: ব্যাংক বন্ধ হয় ৩টায়। তুমি ২:৫৫-এ ঢুকলে, কাজ শেষ হতে ১৫ মিনিট লাগলো (৩:১০ পর্যন্ত)। ব্যাংক তোমাকে বের করে দেয় না, কাজ শেষ করতে দেয়। কিন্তু ৩:০১-এ কেউ এলে আর ঢুকতে দেয় না।<br>
+    LB-তেও একই নিয়ম। কোনো instance সরানো হবে (unhealthy হয়েছে, বা ট্রাফিক কমেছে)। তখন <b>নতুন রিকোয়েস্ট আর পাঠানো হয় না</b>, কিন্তু যেগুলো চলছে সেগুলো শেষ করার জন্য কিছু সময় অপেক্ষা করা হয়।
+  </div>
+
+  <div class="q exam"><p class="qt">Connection Draining-এর আরেক নাম কী? এটা কী করে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">আরেক নাম <b>Deregistration Delay</b>। Instance সরানোর আগে চলমান রিকোয়েস্টগুলোকে শেষ হওয়ার সময় দেয়। এই সময়ে নতুন রিকোয়েস্ট ঢুকতে দেয় না।</div></details></div>
+
+  <div class="q exam"><p class="qt">Deregistration Delay-এর ডিফল্ট মান কত? কত থেকে কত পর্যন্ত সেট করা যায়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">ডিফল্ট <b>৩০০ সেকেন্ড</b> (৫ মিনিট)। সেট করা যায় <b>১ থেকে ৩৬০০ সেকেন্ড</b> পর্যন্ত। <b>০</b> দিলে ফিচারটা বন্ধ হয়ে যায়।</div></details></div>
+
+  <div class="fix"><b class="label">🟥 সঠিক রূপ</b>
+    ক্লাসে বলা হয়েছিল "LB instance বন্ধ বা স্কেল করে"। শিক্ষক নিজেই উল্লেখ করেছেন, আসলে instance বাড়ানো-কমানো করে <b>Auto Scaling Group</b>, LB না। আর instance কমানোকে সেখানে "স্কেল আউট" বলা হয়েছে, সঠিক হলো <b>Scale In</b>।</div>
+  <div class="back"><a href="#top" onclick="window.scrollTo(0,0);return false;">↑ উপরে যাও</a></div>
+</section>
+
+<!-- ============ 20 ============ -->
+<section class="topic" id="t20">
+  <h2>20. Auto Scaling Group (ASG) কী</h2>
+  <div class="concept"><b class="label">মূল ধারণা</b>
+    🎬 সাউথের মুভিতে নায়ক একা না পারলে নিজের অনেকগুলো কপি বানিয়ে ফাইট করে, ফাইট শেষে আবার একজন হয়ে যায়। AWS-এ এই কাজটা করে <b>ASG</b>। ট্রাফিক বাড়লে instance বাড়ায় (Scale Out), কমলে কমায় (Scale In)। এর জন্য <b>Minimum, Desired আর Maximum</b> ক্যাপাসিটি বলে দিতে হয়। নতুন instance বানালে ASG সেটাকে নিজে থেকেই LB-এর Target Group-এ যোগ করে দেয়। ASG নিজে ফ্রি, শুধু instance-এর টাকা দিতে হয়।
+  </div>
+
+  <div class="q exam"><p class="qt">ASG কী কাজ করে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">ট্রাফিক অনুযায়ী নিজে থেকে EC2 instance বাড়ায় (Scale Out) বা কমায় (Scale In)। Min/Max সীমার মধ্যে থেকে কাজ করে। কোনো instance ডিলিট বা unhealthy হলে নতুন একটা বানিয়ে সংখ্যা ঠিক রাখে।</div></details></div>
+
+  <div class="q exam"><p class="qt">ASG কনফিগ করতে কোন তিনটা ক্যাপাসিটি ঠিক করতে হয়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>Minimum</b> (কমপক্ষে কয়টা), <b>Desired</b> (এখন কয়টা চাই), <b>Maximum</b> (সর্বোচ্চ কয়টা)। যেমন Min ১, Max ১০।</div></details></div>
+
+  <div class="q exam"><p class="qt">ASG আর Load Balancer কীভাবে একসাথে কাজ করে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">ASG নতুন instance বানালে সেটাকে নিজে থেকে LB-এর <b>Target Group-এ register</b> করে, অর্থাৎ LB-কে বলে "এদের দিকেও রিকোয়েস্ট পাঠাও"। দুটো হাতে হাত মিলিয়ে কাজ করে, একে অপরের পরিপূরক।</div></details></div>
+
+  <div class="q"><p class="qt">ASG ব্যবহারে কি আলাদা খরচ আছে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">ASG নিজে <b>ফ্রি</b>। শুধু যে EC2 instance গুলো চালু হয়, সেগুলোর টাকা দিতে হয়।</div></details></div>
+
+  <div class="fix"><b class="label">🟥 সঠিক রূপ</b>
+    ক্লাসে বলা হয়েছিল ASG "হরিজন্টালি অথবা ভার্টিকালি" স্কেল করে। আসলে ASG শুধু <b>Horizontal scaling</b> করে, অর্থাৎ instance-এর <b>সংখ্যা</b> বাড়ায়/কমায়। Instance-এর সাইজ বদলায় না।</div>
+  <div class="back"><a href="#top" onclick="window.scrollTo(0,0);return false;">↑ উপরে যাও</a></div>
+</section>
+
+<!-- ============ 21 ============ -->
+<section class="topic" id="t21">
+  <h2>21. Launch Template ও IAM Role</h2>
+  <div class="concept"><b class="label">মূল ধারণা</b>
+    ASG নিজে নিজে instance বানায়। তাই তাকে বলে দিতে হয় কেমন instance বানাবে। এই রেসিপিকে বলে <b>Launch Template</b> (আগে বলা হতো <b>Launch Configuration</b>)। এতে থাকে AMI, instance type, User Data, EBS, Security Group, SSH Key Pair, IAM Role, LB info, Subnet ইত্যাদি।
+  </div>
+
+  <div class="q exam"><p class="qt">ASG কীভাবে জানে কেমন instance বানাতে হবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>Launch Template</b> থেকে (পুরনো নাম <b>Launch Configuration</b>)। পরীক্ষায় সম্ভবত "Launch Template" আসবে, তবে দুটো শব্দই মনে রাখো।</div></details></div>
+
+  <div class="q"><p class="qt">Launch Template-এ কী কী তথ্য থাকে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">AMI (Windows/Ubuntu ইত্যাদি), Instance Type (t2.micro/t2.large...), User Data (স্টার্টআপে কোনো স্ক্রিপ্ট চালাতে চাইলে), EBS volume (root), Security Group, SSH Key Pair, IAM Role, Load Balancer info, Subnet info। মুখস্থের কিছু নেই, একটা instance বানাতে যা যা লাগে তা-ই।</div></details></div>
+
+  <div class="q exam"><p class="qt">IAM Role কেন ব্যবহার করা হয়? (শিক্ষক বলেছেন পরীক্ষার জন্য গুরুত্বপূর্ণ)</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>মেশিন বা AWS সার্ভিসকে</b> (যেমন EC2) পারমিশন দিতে <b>IAM Role</b> ব্যবহার হয়। মানুষ বা ইউজারকে পারমিশন দেওয়া হয় <b>IAM Policy</b> দিয়ে (ইউজার বা গ্রুপের সাথে policy লাগিয়ে)।</div></details></div>
+
+  <div class="fix"><b class="label">🟥 সঠিক রূপ</b>
+    "মেশিন = Role, মানুষ = Policy" মনে রাখার জন্য ঠিক আছে, কিন্তু পুরো সত্য না। <b>Policy</b> হলো পারমিশনের নিয়মের ডকুমেন্ট, Role-এর ভেতরেও Policy লাগানো থাকে। মানে: <b>Role</b> = সার্ভিস বা মেশিন যেটা "পরে নেয়", যার সাথে Policy লাগানো। <b>User/Group</b>-এর সাথেও Policy লাগানো হয়।</div>
+  <div class="back"><a href="#top" onclick="window.scrollTo(0,0);return false;">↑ উপরে যাও</a></div>
+</section>
+
+<!-- ============ 22 ============ -->
+<section class="topic" id="t22">
+  <h2>22. CloudWatch ও Scaling Policy</h2>
+  <div class="concept"><b class="label">মূল ধারণা</b>
+    ASG instance বাড়াবে না কমাবে, সেই সিদ্ধান্তের জন্য তার ডেটা (metric) লাগে, যেমন CPU ৬০% পেরোলো কিনা। এই ডেটা দেয় <b>CloudWatch</b>, AWS-এর মনিটরিং সার্ভিস (Prometheus/Grafana-র মতো)। CloudWatch-এ একটা <b>Alarm</b> বানানো হয়: "CPU X% হলে ASG-কে জানাও।" Scaling policy চার ধরনের: <b>Target Tracking</b>, <b>Simple/Step</b>, <b>Scheduled</b>, <b>Predictive</b>।
+  </div>
+
+  <div class="q exam"><p class="qt">ASG কোথা থেকে metric পায়? প্রক্রিয়াটা কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>CloudWatch</b> থেকে। CloudWatch EC2-র metric (CPU, network...) মনিটর করে। Alarm-এর শর্ত (যেমন CPU ৬০%) পূরণ হলে ASG-কে ট্রিগার করে। তখন ASG instance বাড়ায় বা কমায়।</div></details></div>
+
+  <div class="q exam"><p class="qt">Target Tracking Scaling কী? উদাহরণ দাও।</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">একটা লক্ষ্য মান ঠিক করে দেওয়া, আর ASG সেটা ধরে রাখে। যেমন: "গড় CPU <b>৫৫%</b>-এর বেশি যাবে না।" বেশি হলে নতুন instance যোগ হয়।</div></details></div>
+
+  <div class="q exam"><p class="qt">Simple / Step Scaling কী? উদাহরণ দাও।</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">ধাপে ধাপে নিয়ম ঠিক করা। যেমন: CPU <b>৭০%-এর বেশি</b> হলে ২টা instance যোগ করো, <b>৩০%-এর কম</b> হলে ১টা সরাও। উদাহরণ: ১টা instance → CPU ৮০% → ২টা যোগ হয়ে মোট ৩টা। এক ঘণ্টা পর CPU ১০% → একটা একটা করে সরাতে থাকে।</div></details></div>
+
+  <div class="q exam"><p class="qt">Scheduled Scaling কখন ব্যবহার করবো?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">যখন <b>আগে থেকে জানা</b> থাকে কখন ট্রাফিক বাড়বে। যেমন প্রতিদিন সন্ধ্যা থেকে রাত ১২টা, বা <b>Black Friday</b> সেলের দিন। তখন আগেই schedule করে রাখা যায়: "১০ তারিখ ১২টা থেকে কমপক্ষে ৫টা instance, সকাল ৬টায় ৫টা থেকে ১টা।"</div></details></div>
+
+  <div class="q exam"><p class="qt">Predictive Scaling কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">AWS-এর <b>Machine Learning মডেল</b> তোমার workload আর scaling-এর ইতিহাস দেখে বুঝে নেয় কখন লোড বাড়ে বা কমে। তারপর আগাম অনুমান করে নিজেই scale out/in করে। তোমাকে কিছু ঠিক করে দিতে হয় না।</div></details></div>
+  <div class="back"><a href="#top" onclick="window.scrollTo(0,0);return false;">↑ উপরে যাও</a></div>
+</section>
+
+<!-- ============ 23 ============ -->
+<section class="topic" id="t23">
+  <h2>23. Scaling Metric ও Cooldown Period</h2>
+  <div class="concept"><b class="label">মূল ধারণা</b>
+    Scaling-এর জন্য ভালো metric: <b>CPU Utilization</b>, <b>RequestCountPerTarget</b>, <b>Average Network In/Out</b>, আর CloudWatch-এ বানানো যেকোনো <b>Custom Metric</b>। <b>Cooldown Period</b> হলো scaling-এর পর কিছুক্ষণ অপেক্ষা, যাতে ট্রাফিক স্থির হয়। নাহলে ASG হুটহাট বাড়ানো-কমানো শুরু করবে।
+  </div>
+
+  <div class="q exam"><p class="qt">ASG scaling-এর জন্য কোন কোন metric ব্যবহার করা যায়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">
+      <ul><li><b>CPU Utilization</b></li>
+      <li><b>RequestCountPerTarget</b>: প্রতিটা instance কতগুলো রিকোয়েস্ট পাচ্ছে। যেমন "প্রতি মিনিটে instance প্রতি সর্বোচ্চ ১০০টা রিকোয়েস্ট, বেশি হলে নতুন instance।"</li>
+      <li><b>Average Network In/Out</b></li>
+      <li>CloudWatch-এ বানানো যেকোনো <b>Custom Metric</b>। কোনো বাঁধাধরা নিয়ম নেই।</li></ul></div></details></div>
+
+  <div class="q exam"><p class="qt">Scaling Cooldown কী, কেন লাগে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">ধরো CPU ১০০% হলো, ASG ১টা থেকে ২টা instance করলো। এরপর ট্রাফিক ভাগ হয়ে হঠাৎ কম দেখাতে পারে। তখন ASG যেন সাথে সাথে আবার কমিয়ে না দেয়, সেজন্য একটা <b>অপেক্ষার সময়</b> রাখা হয়। এতে নতুন instance স্থির হয় আর ট্রাফিক সমানভাবে যেতে শুরু করে। Cooldown না থাকলে ASG হুটহাট instance বাড়াবে-কমাবে। (ডিফল্ট ৩০০ সেকেন্ড।)</div></details></div>
+  <div class="back"><a href="#top" onclick="window.scrollTo(0,0);return false;">↑ উপরে যাও</a></div>
+</section>
+
+<!-- ============ 24 ============ -->
+<section class="topic" id="t24">
+  <h2>24. ASG ডেমো</h2>
+  <div class="concept"><b class="label">মূল ধারণা</b>
+    EC2 মেনুর একদম নিচে বামে <b>Auto Scaling Groups</b> → Create। নাম "test" → নতুন Launch Template "my-template" (Ubuntu, t2.micro, key pair নেই, User Data)। তারপর VPC আর AZ বাছাই, LB যোগ, Health check grace period ৪০ সেকেন্ড। Capacity: <b>Desired ১, Min ১, Max ২</b>। Policy: <b>Target Tracking, CPU ২৫%</b>। এরপর instance-এ <code>stress</code> টুল ইনস্টল করে CPU ৯০% পর্যন্ত তোলা হলো। ASG Desired ক্যাপাসিটি ২ করে নতুন instance চালু করলো।
+  </div>
+
+  <div class="q"><p class="qt">ডেমোতে কেন একটা AZ বাদ দিতে হয়েছিল?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">ওই AZ-এ (ক্লাসে বলা হয়েছে "1c") <b>t2.micro available ছিল না</b>। মানে সেই ডেটা সেন্টারে ওই সাইজের instance-এর stock ফুরিয়ে গিয়েছিল। এজন্য আগে থেকে ক্যাপাসিটি রিজার্ভ করে রাখার ফিচার আছে (আগে EC2 ক্লাসে দেখানো হয়েছে)। তাই শুধু 1a আর 1b বাছাই করা হলো।</div></details></div>
+
+  <div class="q"><p class="qt">ডেমোতে Scale Out কীভাবে ঘটানো হলো?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Instance-এ কানেক্ট করে <code>sudo apt install stress</code> দিয়ে stress টুল বসানো হলো। তারপর CPU চাপ বাড়ানোর একটা bash স্ক্রিপ্ট (<code>chmod +x</code> দিয়ে) চালানো হলো, CPU ৯০% পর্যন্ত উঠলো। ২৫%-এর target ছাড়িয়ে যাওয়ায় ASG Desired ১ থেকে ২ করলো, আর নতুন instance চালু হলো। Grace period কম রাখায় খুব দ্রুত হয়েছিল।</div></details></div>
+
+  <div class="q"><p class="qt">ডেমোতে Min, Desired, Max কত ছিল? Policy কী ছিল?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Desired ১, Min ১, Max ২। Target Tracking, CPU ২৫%।</div></details></div>
+
+  <div class="fix"><b class="label">🟥 সঠিক রূপ</b>
+    ডেমোতে "Health check grace period"-কে "৩০০ সেকেন্ডের কুলডাউন পিরিয়ড" বলা হয়েছে। এগুলো <b>দুটো আলাদা জিনিস</b>:
+    <ul><li><b>Health Check Grace Period</b>: নতুন instance চালু হওয়ার পর কতক্ষণ health check না করে সময় দেওয়া হবে।</li>
+    <li><b>Cooldown Period</b>: একবার scaling-এর পর আবার scaling করার আগে কতক্ষণ অপেক্ষা।</li></ul>
+    কাকতালীয়ভাবে দুটোরই ডিফল্ট ৩০০ সেকেন্ড, তাই গুলিয়ে যায়।</div>
+  <div class="back"><a href="#top" onclick="window.scrollTo(0,0);return false;">↑ উপরে যাও</a></div>
+</section>
+
+<!-- ============ 25 ============ -->
+<section class="topic" id="t25">
+  <h2>25. Quick Revision Cheat Sheet</h2>
+  <div class="concept"><b class="label">পরীক্ষার আগে শুধু এটা একবার পড়ো</b>
+  <ul class="cheat">
+    <li><b>EBS</b>: এক AZ-এ আটকানো। Multi-Attach-এ সর্বোচ্চ ১৬ instance। অন্য AZ-এ নিতে Snapshot। Encrypt করতে Snapshot → KMS দিয়ে encrypted copy → নতুন volume। Boot হয় gp/io থেকে, st/sc থেকে না।</li>
+    <li><b>EFS</b>: NFS v4.1, শুধু Linux, POSIX, Security Group আছে, KMS encryption, multi-AZ, ১০০০+ client, ~১০ GB/s, পেটাবাইট পর্যন্ত auto-scale, EBS-এর চেয়ে ~৩ গুণ দামি, pay-per-use।</li>
+    <li><b>EFS Tier</b>: Standard ও Infrequent Access (রাখা সস্তা, আনায় খরচ)। Lifecycle policy দিয়ে X দিন পর IA-তে যায়। <b>One Zone + IA ≈ ৯০% সাশ্রয়</b>।</li>
+    <li><b>Scaling</b>: Vertical = Up/Down (সাইজ)। Horizontal = <b>Out (বাড়ানো)/In (কমানো)</b>, সংখ্যা।</li>
+    <li><b>HA</b> = কমপক্ষে ২টা AZ-এ চালানো।</li>
+    <li><b>ELB Health Check</b>: 200 এলে Healthy, না এলে Unhealthy।</li>
+    <li><b>CLB</b> L4+L7 (পুরনো) · <b>ALB</b> L7 HTTP/HTTPS/WebSocket · <b>NLB</b> L4 TCP/UDP/TLS · <b>GWLB</b> L3 IP, GENEVE 6081।</li>
+    <li><b>ALB Routing</b>: Path (<code>/home</code>), Hostname (<code>store.test.com</code>), Query string/Header (<code>?id=23</code>)।</li>
+    <li><b>ALB Target</b>: EC2, ECS Task, Lambda, Private IP। ALB দেয় DNS, IP না।</li>
+    <li><b>আসল ক্লায়েন্ট IP</b>: X-Forwarded-For (সাথে X-Forwarded-Port, X-Forwarded-Proto)।</li>
+    <li><b>NLB</b>: সবচেয়ে দ্রুত (~১০০ms বনাম ALB ~৪০০ms), প্রতি AZ-এ static IP, Elastic IP বসানো যায়, Free Tier নেই। Target: EC2, Private IP, ALB।</li>
+    <li><b>GWLB</b>: Firewall, IDPS, Deep Packet Inspection। Target: EC2, Private IP।</li>
+    <li><b>Nested</b>: শুধু NLB → ALB। ALB → ALB না।</li>
+    <li><b>Security Group</b>: EBS ✗, EFS ✓, LB ✓। EC2-কে শুধু LB থেকে ট্রাফিক নিতে দিতে EC2-র SG-তে LB-এর SG রেফার করো।</li>
+    <li><b>Sticky Session</b>: cookie দিয়ে একই ইউজার একই সার্ভারে যায়, expiration সেট করা যায়।</li>
+    <li><b>Cross-Zone</b>: সব instance সমান ভাগ পায়। ALB-তে ডিফল্ট চালু ও ফ্রি। NLB/GWLB-তে ডিফল্ট বন্ধ, চালু করলে inter-AZ চার্জ। CLB-তে ডিফল্ট বন্ধ, ফ্রি।</li>
+    <li><b>SSL/TLS</b>: encryption in transit, CA দেয়, মেয়াদ থাকে। <b>একাধিক সার্টিফিকেট → SNI</b> (ALB/NLB-তে চলে, CLB-তে না)।</li>
+    <li><b>Deregistration Delay / Connection Draining</b>: ডিফল্ট ৩০০s, ১–৩৬০০s, ০ = বন্ধ।</li>
+    <li><b>ASG</b>: Min/Desired/Max। নতুন instance নিজে থেকে Target Group-এ register হয়। ASG নিজে ফ্রি। শুধু Horizontal scaling।</li>
+    <li><b>Launch Template</b> (পুরনো নাম Launch Configuration): AMI, type, User Data, EBS, SG, Key Pair, IAM Role, LB, Subnet।</li>
+    <li><b>IAM Role</b> → মেশিন/সার্ভিসের পারমিশন। <b>IAM Policy</b> → User/Group-এর পারমিশন ডকুমেন্ট।</li>
+    <li><b>CloudWatch Alarm</b> → ASG ট্রিগার। Policy: Target Tracking (CPU ৫৫%), Simple/Step (৭০%-এর বেশি হলে +২, ৩০%-এর কম হলে −১), Scheduled (Black Friday), Predictive (ML)।</li>
+    <li><b>Metric</b>: CPU, RequestCountPerTarget, Network In/Out, Custom। <b>Cooldown</b> = scaling-এর পর স্থির হওয়ার সময় (ডিফল্ট ৩০০s)। Health check grace period আলাদা জিনিস।</li>
+  </ul></div>
+  <div class="back"><a href="#top" onclick="window.scrollTo(0,0);return false;">↑ উপরে যাও</a></div>
+</section>
+
+</div>
+</body>
+</html>

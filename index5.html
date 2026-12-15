@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS ক্লাস ৩ — EBS, Hibernate, Snapshot, AMI, Instance Store, Volume Types ও EFS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Hind Siliguri','Noto Sans Bengali','Segoe UI',sans-serif;background:#f4f6fb;color:#1f2937;line-height:1.75;font-size:17px}
+.wrap{max-width:920px;margin:auto;padding:16px}
+header{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;padding:26px 20px;border-radius:14px;margin-bottom:16px}
+header h1{margin:0 0 6px;font-size:1.55em;line-height:1.35}
+header p{margin:0;opacity:.92}
+.card{background:#fff;border-radius:14px;padding:18px 20px;margin:16px 0;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.guide{border-left:5px solid #2563eb}
+.legend span{display:block;margin:4px 0}
+.note{background:#ecfdf5;border-left:5px solid #10b981;padding:10px 14px;border-radius:8px;margin-top:10px}
+.toc ol{padding-left:24px;margin:6px 0}.toc li{margin:3px 0}.toc a{color:#1d4ed8;text-decoration:none}.toc a:hover{text-decoration:underline}
+section h2{margin-top:0;color:#1e3a8a;font-size:1.28em;line-height:1.4}
+.core{background:#eff6ff;border:1px solid #bfdbfe;border-left:5px solid #3b82f6;padding:12px 16px;border-radius:10px;margin-bottom:14px}
+.core b.t{display:block;color:#1d4ed8;margin-bottom:4px}
+.q{border:1px solid #e5e7eb;border-radius:10px;padding:12px 14px;margin:10px 0;background:#fafafa}
+.q.imp{background:#fefce8;border-color:#fde047;border-left:5px solid #eab308}
+.q>p{margin:0 0 6px;font-weight:600}
+.fix{background:#fef2f2;border:1px solid #fecaca;border-left:5px solid #dc2626;padding:12px 14px;border-radius:10px;margin:10px 0}
+details summary{cursor:pointer;color:#2563eb;font-weight:600;outline:none}
+details[open] summary{margin-bottom:6px}
+details>div{background:#fff;border-radius:8px;padding:8px 12px;border:1px dashed #cbd5e1}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:.92em}
+th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#dbeafe}
+code{background:#eef2ff;padding:1px 5px;border-radius:4px;font-size:.9em;word-break:break-word}
+pre{background:#0f172a;color:#e2e8f0;padding:10px 12px;border-radius:8px;overflow-x:auto;font-size:.85em;line-height:1.5}
+.top{display:inline-block;margin-top:10px;font-size:.9em;color:#64748b;text-decoration:none}
+.cheat ul{padding-left:20px}.cheat li{margin:3px 0}.cheat h3{color:#1e3a8a;margin:14px 0 4px;font-size:1.05em}
+@media(max-width:600px){body{font-size:16px}.card{padding:14px}header h1{font-size:1.25em}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header id="top">
+<h1>AWS ক্লাস ৩ — EBS Volume, EC2 Hibernate, Snapshot, AMI, Instance Store, EBS Volume Types, Encryption ও EFS</h1>
+<p>Novice-দের জন্য প্রশ্নোত্তর ভিত্তিক রিভিশন পেজ</p>
+</header>
+
+<div class="card guide">
+<p><b>📘 নির্দেশনা:</b> প্রতিটা topic-এ আগে ছোট করে মূল ধারণা, তারপর প্রশ্ন। প্রথমে নিজে উত্তর ভাবো, তারপর "উত্তর দেখো" তে ক্লিক করো।</p>
+<div class="legend">
+<span>🟨 হলুদ বক্স = পরীক্ষায় আসার সম্ভাবনা বেশি (শিক্ষক নিজে বলেছেন)।</span>
+<span>🟥 লাল বক্স = ক্লাসে মুখে বলতে গিয়ে যেটা একটু উল্টাপাল্টা হয়েছিল, তার সঠিক রূপ।</span>
+</div>
+<div class="note">📝 <b>পরীক্ষা নিয়ে শিক্ষকের নির্দেশনা:</b> Console থেকে Hibernate কীভাবে চালু করতে হয়, সেটা পরীক্ষার বিষয় না। কিন্তু EBS volume type-এর <b>সংখ্যাগুলো</b> (IOPS, সাইজ, throughput) পরীক্ষায় আসে। সংখ্যাগুলো একটা প্যাটার্নে সাজিয়ে মনে রাখো। gp2-তে সর্বোচ্চ IOPS-এর জন্য <b>5,334 GiB</b> আর gp3-তে IOPS ও সাইজ আলাদাভাবে বাড়ানো, এই দুটো গুরুত্বপূর্ণ প্রশ্ন। "Ephemeral" শব্দটা পরীক্ষায় অনেকবার আসে।</div>
+</div>
+
+<div class="card toc">
+<h2>📑 সূচিপত্র</h2>
+<ol>
+<li><a href="#t1">আগের ক্লাসের রিভিউ: ENI</a></li>
+<li><a href="#t2">EBS কী? (S3-এর সাথে তুলনা)</a></li>
+<li><a href="#t3">Stop বনাম Terminate ও Delete on Termination</a></li>
+<li><a href="#t4">EC2 Hibernate</a></li>
+<li><a href="#t5">EBS: AZ-bound, Free Tier, একাধিক Volume</a></li>
+<li><a href="#t6">EBS Multi-Attach</a></li>
+<li><a href="#t7">EBS সাইজ: শুধু বাড়ানো যায়</a></li>
+<li><a href="#t8">EBS ডেমো (Volume দেখা, Key Pair, SSH, Attach)</a></li>
+<li><a href="#t9">EBS Snapshot</a></li>
+<li><a href="#t10">Snapshot Archive, Recycle Bin ও Fast Snapshot Restore</a></li>
+<li><a href="#t11">AMI (Amazon Machine Image)</a></li>
+<li><a href="#t12">Custom AMI ডেমো</a></li>
+<li><a href="#t13">EC2 Instance Store</a></li>
+<li><a href="#t14">EBS Volume Types — পরিচিতি</a></li>
+<li><a href="#t15">General Purpose SSD: gp2 বনাম gp3</a></li>
+<li><a href="#t16">Provisioned IOPS SSD: io1 / io2 Block Express</a></li>
+<li><a href="#t17">HDD: st1 ও sc1</a></li>
+<li><a href="#t18">Student-এর প্রশ্ন: Storage আসলে কীসে খরচ হয়?</a></li>
+<li><a href="#t19">EBS Encryption</a></li>
+<li><a href="#t20">Encryption ডেমো ও On-premise-এ Snapshot নেওয়ার প্রশ্ন</a></li>
+<li><a href="#t21">EFS (Elastic File System)</a></li>
+<li><a href="#t22">ক্লাস শেষের কথা</a></li>
+<li><a href="#t23">Quick Revision Cheat Sheet</a></li>
+</ol>
+</div>
+
+<!-- t1 -->
+<section id="t1" class="card">
+<h2>১. আগের ক্লাসের রিভিউ: ENI</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+<b>ENI (Elastic Network Interface)</b> হলো physical কম্পিউটারের network card-এর AWS সংস্করণ, একটা virtual বা logical networking component। EC2-এর সাথে attach থাকে আর সব networking সামলায়: private IP, public IP, Elastic IP। <b>Security Group-ও আসলে ENI-তে attach থাকে।</b></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: ENI কোন কোন জিনিস সামলায়?</p>
+<details><summary>উত্তর দেখো</summary><div>Private IP, Public IP, Elastic IP দেওয়া এবং সব networking। Security Group-ও এর সাথেই থাকে।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ২: "SG instance-এর চারপাশে থাকে" কথাটা আসলে কোথায় থাকে?</p>
+<details><summary>উত্তর দেখো</summary><div>ENI-এর সাথে attach থাকে।</div></details></div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t2 -->
+<section id="t2" class="card">
+<h2>২. EBS কী? (S3-এর সাথে তুলনা)</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+<b>EBS (Elastic Block Store)</b> হলো EC2-এর মূল storage, ল্যাপটপের SSD বা hard disk-এর মতো। এখানে OS আর সব package থাকে, তাই এটা <b>boot volume</b> হিসেবে কাজ করে। Instance বানালে default একটা EBS যুক্ত হয়। EBS একটা <b>network drive</b>: network দিয়ে যুক্ত থাকে, physically না, তাই সামান্য latency থাকে।</div>
+<div class="tw"><table><tr><th></th><th>EBS</th><th>S3</th></tr>
+<tr><td>ধরন</td><td>Block storage (disk)</td><td>Object storage</td></tr>
+<tr><td>Boot volume হিসেবে?</td><td>✅ হ্যাঁ</td><td>❌ না</td></tr>
+<tr><td>ব্যবহার</td><td>EC2-এর OS ও ডেটা</td><td>ফাইল বা object রাখা</td></tr></table></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: EBS আর S3 দুটোই storage। কোনটা boot volume হতে পারে?</p>
+<details><summary>উত্তর দেখো</summary><div>শুধু <b>EBS</b>।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ২: EBS কি physically attached?</p>
+<details><summary>উত্তর দেখো</summary><div>না, <b>network-attached</b>। তাই physical disk-এর তুলনায় latency একটু বেশি।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৩: আজকের ক্লাসের মূল বিষয় কী?</p>
+<details><summary>উত্তর দেখো</summary><div>AWS-এর storage সমাধান: EBS, Hibernate, Snapshot, AMI, Instance Store, Volume Types, Encryption, EFS।</div></details></div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t3 -->
+<section id="t3" class="card">
+<h2>৩. Stop বনাম Terminate ও Delete on Termination</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+<b>Stop</b> করলে EBS-এর সব ডেটা থেকে যায়। <b>Terminate</b> করলে root EBS volume default-ভাবে মুছে যায়, কারণ "<b>Delete on Termination = Yes</b>"। ডেটা রাখতে চাইলে এটা <b>No</b> করে দাও। জায়গা: Launch instance → Configure storage → <b>Advanced</b>।</div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: Root EBS-এ Delete on Termination-এর default মান কী?</p>
+<details><summary>উত্তর দেখো</summary><div><b>Yes</b>, অর্থাৎ terminate করলে root volume মুছে যায়।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ২: Terminate-এর পরও EBS-এর ডেটা রাখতে কী করবে?</p>
+<details><summary>উত্তর দেখো</summary><div>Delete on Termination = <b>No</b> করে দাও। তখন volume "available" অবস্থায় থেকে যাবে, পরে অন্য instance-এ attach করা যাবে।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৩: Stop করলে EBS-এর ডেটার কী হয়?</p>
+<details><summary>উত্তর দেখো</summary><div>সব ডেটা ঠিক থাকে। শুধু RAM-এর অবস্থা বা cache মুছে যায়।</div></details></div>
+
+<div class="fix"><b>🟥 সংশোধন:</b> ক্লাসে বলা হয়েছে "ইবিএস কে টার্মিনেশন প্রটেকশন দিতে হবে"।<br>✅ <b>সঠিক:</b> EBS ধরে রাখার জন্য সেটিংটা হলো <b>"Delete on Termination = No"</b>। <b>Termination Protection</b> হলো instance-এর আলাদা একটা সেটিং, যেটা ভুল করে instance terminate হওয়া আটকায়। দুটো আলাদা জিনিস।</div>
+<div class="fix"><b>🟥 অসম্পূর্ণ তথ্যের পূরণ:</b> ক্লাসে বলা হয়েছে "টার্মিনেট করলে সব ডেটা চলে যায়"।<br>✅ <b>পূর্ণ তথ্য:</b> শুধু <b>root</b> volume default-ভাবে মুছে যায়। পরে <b>আলাদা করে attach করা</b> volume-এর default হলো Delete on Termination = <b>No</b>, তাই সেগুলো থেকে যায়।</div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t4 -->
+<section id="t4" class="card">
+<h2>৪. EC2 Hibernate</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+সাধারণ Stop/Start-এ OS আর app আবার শুরু থেকে boot হয়, RAM-এর অবস্থা আর cache মুছে যায়। <b>Hibernate</b> করলে RAM-এর সব ডেটা <b>root EBS volume-এ লিখে রাখা হয়</b>। Start করলে সেখান থেকে RAM আবার ভরে দেয়, তাই app খুব দ্রুত চালু হয়, যেন কখনো বন্ধই হয়নি। শর্ত: <b>root EBS encrypted</b> হতে হবে, আর <b>bare metal instance-এ কাজ করে না</b>।</div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: Hibernate করলে RAM-এর ডেটা কোথায় রাখা হয়?</p>
+<details><summary>উত্তর দেখো</summary><div><b>Root EBS volume</b>-এ। Start করার সময় সেখান থেকে RAM-এ ফেরত আসে।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ২: Hibernate-এর শর্তগুলো কী কী?</p>
+<details><summary>উত্তর দেখো</summary><div>Root EBS <b>encrypted</b> হতে হবে (default-ভাবে encrypted থাকে না, নিজে করতে হয়)। <b>Bare metal</b> instance-এ সমর্থিত না।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ৩: কোন ক্ষেত্রে Hibernate ব্যবহার করবে?</p>
+<details><summary>উত্তর দেখো</summary><div>(১) যে app চালু হতে অনেক সময় নেয়, আর তুমি সেই সময় কমাতে চাও। (২) যে software-এর RAM-এর অবস্থা ধরে রাখা জরুরি।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৪: Student-এর প্রশ্ন: বাস্তবে উদাহরণ কী? Hibernate কোথা থেকে চালু করতে হয়?</p>
+<details><summary>উত্তর দেখো</summary><div>উদাহরণ: MySQL server চালু হতে ১০–১৫ মিনিট লাগছে। বিল বাঁচাতে stop করতে চাও, কিন্তু পরে আবার চালু করতে এত সময় দিতে চাও না। চালু করা হয় Console থেকে: instance launch করার সময় Advanced details → Stop - Hibernate behavior = Enable; পরে Instance state → Hibernate instance। শিক্ষক বলেছেন এটা পরীক্ষার বিষয় না, পরে দেখাবেন।</div></details></div>
+
+<div class="fix"><b>🟥 অসম্পূর্ণ তথ্যের পূরণ:</b> ক্লাসে বলা হয়েছে "স্টপ করলে একচুয়ালি সেটাকে হাইবারনেট বলে"।<br>✅ <b>পূর্ণ তথ্য:</b> Hibernate আলাদা একটা action (Stop-Hibernate), আর এটা <b>launch-এর সময়েই enable</b> করতে হয়। অন্যান্য শর্ত: RAM <b>১৫০ GB-এর কম</b>; root volume-এ RAM-এর সমান জায়গা থাকতে হবে; একটানা সর্বোচ্চ <b>৬০ দিন</b> hibernate রাখা যায়; সব instance family সমর্থিত না। Hibernate অবস্থায় EC2-এর compute বিল হয় না, কিন্তু EBS storage-এর বিল চলতে থাকে।</div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t5 -->
+<section id="t5" class="card">
+<h2>৫. EBS: AZ-bound, Free Tier, একাধিক Volume</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+EBS volume একটা <b>নির্দিষ্ট AZ-তে বাঁধা</b>। যে AZ-তে বানানো, শুধু সেই AZ-এর instance-এ লাগানো যায়। Volume কোনো instance-এ না লাগিয়েও রেখে দেওয়া যায়। এক instance-এ <b>একাধিক EBS</b> লাগানো যায়। (ap-south-1 = মুম্বাই region; শেষের a, b, c হলো AZ।)</div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: ap-south-1a-এর EBS কি ap-south-1b-এর instance-এ লাগানো যায়?</p>
+<details><summary>উত্তর দেখো</summary><div><b>না।</b> একই AZ-এ হতে হবে।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ২: EBS কি কোনো instance-এ না লাগিয়ে রাখা যায়?</p>
+<details><summary>উত্তর দেখো</summary><div>হ্যাঁ, শুধু বানিয়ে রেখে দেওয়া যায়।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ৩: Free tier-এ কত GB EBS ফ্রি? কোন type-গুলো?</p>
+<details><summary>উত্তর দেখো</summary><div>প্রতি মাসে <b>৩০ GB</b>, শুধু <b>General Purpose (SSD)</b> বা <b>Magnetic</b>। এর বেশি হলে বিল আসবে।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৪: এক instance-এ কি একাধিক EBS লাগানো যায়?</p>
+<details><summary>উত্তর দেখো</summary><div>হ্যাঁ।</div></details></div>
+
+<div class="fix"><b>🟥 বর্তমান বাস্তবতা:</b> "৩০ GB/মাস ফ্রি" পুরনো ১২-মাসের free tier-এর নিয়ম। <b>১৫ জুলাই ২০২৫</b>-এর পর খোলা নতুন account credit-ভিত্তিক Free plan পায়, সেখানে EBS-এর খরচও credit থেকে কাটে। নিজের account কোন নিয়মে চলছে, Billing → Free Tier পেজে দেখে নিও।</div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t6 -->
+<section id="t6" class="card">
+<h2>৬. EBS Multi-Attach</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+সাধারণত একটা EBS একসাথে <b>একটাই</b> instance-এ লাগানো যায়। একাধিক instance-কে একই storage থেকে ডেটা পড়তে দিতে <b>Multi-Attach</b> চালু করতে হয়। শর্ত: <b>একই AZ</b>, আর সর্বোচ্চ <b>১৬টা</b> instance।</div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: Multi-Attach-এ একটা EBS সর্বোচ্চ কয়টা instance-এ লাগানো যায়?</p>
+<details><summary>উত্তর দেখো</summary><div><b>১৬টা</b>, একই AZ-এ।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ২: App scale করে ২০টা instance হয়েছে, সবাই একই EBS চায়। সম্ভব?</p>
+<details><summary>উত্তর দেখো</summary><div>না, সীমা ১৬টা। এমন ক্ষেত্রে <b>EFS</b> ভালো, যেটা অনেক instance আর একাধিক AZ থেকে ব্যবহার করা যায়।</div></details></div>
+
+<div class="fix"><b>🟥 অসম্পূর্ণ তথ্যের পূরণ:</b> ক্লাসে বলা হয়নি কোন volume type-এ Multi-Attach হয়।<br>✅ <b>সঠিক:</b> Multi-Attach শুধু <b>Provisioned IOPS (io1, io2)</b> volume-এ হয়, gp2/gp3/st1/sc1-এ না। Instance-গুলো <b>Nitro-based</b> হতে হবে, আর ডেটা নিরাপদ রাখতে <b>cluster-aware file system</b> লাগে (সাধারণ ext4/xfs না)। এটা পরীক্ষার জনপ্রিয় প্রশ্ন।</div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t7 -->
+<section id="t7" class="card">
+<h2>৭. EBS সাইজ: শুধু বাড়ানো যায়</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+EBS volume-এর সাইজ <b>শুধু বাড়ানো যায়</b> (যেমন 10 থেকে 20 থেকে 30 GB), <b>কমানো যায় না</b>, এক MB-ও না।</div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: 60 GB-এর EBS কি 50 GB করা যায়?</p>
+<details><summary>উত্তর দেখো</summary><div><b>না।</b> শুধু বাড়ানো যায়। Snapshot থেকে নতুন volume বানানোর সময়ও snapshot-এর চেয়ে ছোট করা যায় না (ডেমোতে 100 GB থেকে 8 GB করতে দেয়নি)।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ২: সাইজ বাড়ানোর পর OS কি নিজে থেকে নতুন জায়গা দেখতে পায়?</p>
+<details><summary>উত্তর দেখো</summary><div>না। Linux-এ partition আর file system বাড়াতে হয় (যেমন <code>growpart</code>, <code>resize2fs</code> / <code>xfs_growfs</code>)।</div></details></div>
+
+<div class="fix"><b>🟥 অসম্পূর্ণ তথ্যের পূরণ:</b> সাইজ ছাড়াও <b>Elastic Volumes</b> দিয়ে চলমান অবস্থায় volume type (যেমন gp2 থেকে gp3), IOPS আর throughput বদলানো যায়। তবে একবার বদলানোর পর আবার বদলাতে প্রায় ৬ ঘণ্টা অপেক্ষা করতে হয়।</div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t8 -->
+<section id="t8" class="card">
+<h2>৮. EBS ডেমো (Volume দেখা, Key Pair, SSH, Attach)</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+Instance → Storage ট্যাবে <b>Root device type: EBS</b> দেখা যায়। বাম মেনু → Elastic Block Store → <b>Volumes</b>-এ ওই <b>region</b>-এর সব volume দেখা যায় (EBS region/AZ-specific resource)। ডেমোর ধাপ: Delete on Termination = No দিয়ে instance বানানো → terminate → volume থেকে গেল ("available")। নতুন instance বানিয়ে পুরনো volume <b>Actions → Attach volume</b> করা হলো, নতুন volume <b>Create volume</b> করে attach করা হলো, শেষে সব মুছে ফেলা হলো।</div>
+
+<div class="q"><p>প্রশ্ন ১: Volumes পেজে কোন volume-গুলো দেখা যায়?</p>
+<details><summary>উত্তর দেখো</summary><div>যে region বেছে রাখা আছে (যেমন মুম্বাই), শুধু সেই region-এর সব EBS volume।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ২: Delete on Termination = Yes রেখে instance মুছলে Volumes পেজে কী দেখা যায়?</p>
+<details><summary>উত্তর দেখো</summary><div>Refresh করলে volume আর থাকে না।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৩: Student-এর প্রশ্ন: instance বানানোর সময় যে Key pair চাওয়া হয়, সেটার কাজ কী?</p>
+<details><summary>উত্তর দেখো</summary><div>Instance-এ connect হয়ে software install বা অন্য কাজ করতে key pair লাগে। Create করলে ফাইল ডাউনলোড হয়। সেই ফোল্ডারে গিয়ে Connect → SSH client-এর example command চালালে ঢোকা যায়। ঢোকার পর <code>whoami</code> দিলে <code>ubuntu</code> দেখায়, আর IP দেখলে private IP পাওয়া যায়।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৪: ১০ দিন পর একটা app-এ পুরনো (রেখে দেওয়া) volume-এর ডেটা লাগবে। কী করবে?</p>
+<details><summary>উত্তর দেখো</summary><div>একই AZ-এ নতুন instance বানাও। তারপর Volumes থেকে পুরনো volume select করে <b>Actions → Attach volume</b> দিয়ে instance বেছে নাও। ভিন্ন AZ-এর instance লিস্টে আসবে না।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৫: Console-এ attach করলেই কি OS-এর ভেতরে volume ব্যবহার করা যায়?</p>
+<details><summary>উত্তর দেখো</summary><div>না। Console-এ attach মানে তাত্ত্বিকভাবে যুক্ত হওয়া। ভেতরে Linux command দিয়ে format আর mount করতে হয়:
+<pre>lsblk                              # নতুন disk দেখো (যেমন nvme1n1)
+sudo mkfs -t xfs /dev/nvme1n1      # শুধু নতুন খালি disk-এ!
+sudo mkdir /data && sudo mount /dev/nvme1n1 /data</pre></div></details></div>
+
+<div class="q"><p>প্রশ্ন ৬: Terminate-এর পর কোন volume থাকলো আর কোনটা গেলো?</p>
+<details><summary>উত্তর দেখো</summary><div>যাদের Delete on Termination = No ছিল, সেগুলো থাকলো: আগে রেখে দেওয়া পুরনো volume আর পরে বানিয়ে attach করা নতুন volume। নতুন instance-এর root volume (default Yes) মুছে গেলো।</div></details></div>
+
+<div class="fix"><b>🟥 সংশোধন:</b> ডেমোর শেষে বলা হয়েছে "দুইটা ডিলিট অন টার্মিনেশন অফ করা ছিল... একটা অফ ছিল সেটা চলে গিয়েছে"। আবার আগে বলা হয়েছে "বাই ডিফল্ট ডিলিট অন টার্মিনেশন অন করে রাখিনি, তো সেগুলা ডিলিট হয়ে যাবে"। কথাগুলো পরস্পরবিরোধী।<br>✅ <b>সঠিক:</b> Delete on Termination <b>Off/No</b> থাকলে volume <b>থাকে</b>, <b>On/Yes</b> থাকলে <b>মুছে যায়</b>। Root volume-এর default Yes, পরে attach করা volume-এর default No। তাই ২টা থেকে গেছে, root-টা মুছে গেছে।</div>
+<div class="fix"><b>🟥 অসম্পূর্ণ তথ্যের পূরণ:</b> ক্লাসে বলা হয়েছে "মুম্বাইয়ের data center ধ্বংস হলে সব ডেটা লস"।<br>✅ <b>পূর্ণ তথ্য:</b> EBS ডেটা <b>নিজের AZ-এর ভেতরে একাধিক জায়গায় replicate</b> থাকে, তাই একটা disk নষ্ট হলেও ডেটা যায় না। কিন্তু পুরো AZ বা region-এর বিপর্যয় থেকে বাঁচতে <b>Snapshot</b> (আর দরকার হলে অন্য region-এ copy) রাখতে হয়।</div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t9 -->
+<section id="t9" class="card">
+<h2>৯. EBS Snapshot</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+<b>Snapshot</b> হলো EBS volume-এর ডেটার <b>backup</b>। Volume নষ্ট বা compromised হলে snapshot থেকে ডেটা ফিরিয়ে আনা যায়। Snapshot দিয়ে volume-কে <b>অন্য AZ বা অন্য region-এ</b> নেওয়াও যায়: snapshot নাও → (অন্য region হলে copy করো) → সেই snapshot থেকে নতুন volume বানাও।</div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: EBS-কে অন্য AZ বা region-এ নিতে কী করবে?</p>
+<details><summary>উত্তর দেখো</summary><div><b>Snapshot</b> নাও, তারপর লক্ষ্য AZ বা region-এ সেই snapshot থেকে নতুন volume বানাও।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ২: Snapshot-এর মূল ব্যবহার কী?</p>
+<details><summary>উত্তর দেখো</summary><div>Backup রাখা আর ডেটা পুনরুদ্ধার; এক জায়গা থেকে অন্য জায়গায় volume নেওয়া; AMI তৈরি।</div></details></div>
+
+<div class="fix"><b>🟥 সংশোধন:</b> ক্লাসে বলা হয়েছে "অন্য AZ-তে snapshot কপি করে দিব", আর স্লাইডে AZ-এর তালিকায় "ap-south-1a, us-east-1, ap-south-1b" একসাথে লেখা।<br>✅ <b>সঠিক:</b> Snapshot <b>region-level</b>-এ থাকে, কোনো নির্দিষ্ট AZ-এ না। তাই <b>একই region-এর অন্য AZ</b>-তে নিতে copy লাগে না, সরাসরি snapshot থেকে লক্ষ্য AZ বেছে volume বানানো যায়। <b>অন্য region</b>-এ নিতে হলেই <b>Copy snapshot</b> লাগে। আর <code>us-east-1</code> একটা <b>region</b> (N. Virginia), AZ না।</div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t10 -->
+<section id="t10" class="card">
+<h2>১০. Snapshot Archive, Recycle Bin ও Fast Snapshot Restore</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+<div class="tw"><table><tr><th>ফিচার</th><th>কাজ</th><th>মূল সংখ্যা</th></tr>
+<tr><td>Snapshot Archive</td><td>খুব কম ব্যবহৃত snapshot সস্তায় রাখা</td><td><b>৭৫%</b> কম খরচ; restore-এ <b>২৪–৭২ ঘণ্টা</b></td></tr>
+<tr><td>Recycle Bin</td><td>ভুল করে মুছে ফেলা snapshot ফেরত আনা</td><td>Retention <b>১ দিন – ১ বছর</b></td></tr>
+<tr><td>Fast Snapshot Restore (FSR)</td><td>Snapshot থেকে volume পুরো গতিতে সঙ্গে সঙ্গে চালু</td><td>বাড়তি খরচ লাগে</td></tr></table></div></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: Snapshot Archive-এ কত খরচ বাঁচে? এর অসুবিধা কী?</p>
+<details><summary>উত্তর দেখো</summary><div><b>৭৫%</b> সাশ্রয়। কিন্তু restore করতে <b>২৪ থেকে ৭২ ঘণ্টা</b> লাগে। সাধারণ snapshot প্রায় সঙ্গে সঙ্গে restore হয়।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ২: ভুল করে snapshot মুছে গেলে বাঁচার উপায় কী? Retention কত দিন রাখা যায়?</p>
+<details><summary>উত্তর দেখো</summary><div>আগে থেকে <b>Recycle Bin</b> rule চালু রাখতে হয়। Retention <b>১ দিন থেকে ১ বছর</b> পর্যন্ত, যত দিন চাও। যেমন ১ বছর দিলে মুছে যাওয়া snapshot ১ বছর থাকবে, তারপর স্থায়ীভাবে মুছে যাবে।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ৩: Snapshot থেকে volume restore-এর দেরি কমাতে কী ব্যবহার করবে?</p>
+<details><summary>উত্তর দেখো</summary><div><b>Fast Snapshot Restore (FSR)</b>। এর জন্য বাড়তি টাকা লাগে।</div></details></div>
+
+<div class="fix"><b>🟥 অসম্পূর্ণ তথ্যের পূরণ:</b> ক্লাসে বলা হয়েছে "EBS volume ডিলিট হয়ে যেতে পারে, তাই Recycle Bin"।<br>✅ <b>পূর্ণ তথ্য:</b> Recycle Bin কাজ করে মুছে ফেলা <b>EBS Snapshot</b> আর <b>AMI</b>-এর উপর, volume-এর উপর না। Archive-এ snapshot কমপক্ষে <b>৯০ দিন</b> রাখার বিল হয়; আগে ফেরত আনলেও ৯০ দিনের টাকা দিতে হয়।</div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t11 -->
+<section id="t11" class="card">
+<h2>১১. AMI (Amazon Machine Image)</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+AMI শুধু OS না। এটা EC2-এর একটা <b>customized template</b>: OS + software package + configuration + logging/monitoring setup। নিজের AMI বানালে প্রতিবার আলাদা করে install আর configure করতে হয় না, তাই boot ও configuration দ্রুত হয়। AMI <b>region-scoped</b>: অন্য region-এ ব্যবহার করতে <b>copy</b> করতে হয়। তিন ধরন: <b>Public AMI</b> (AWS-এর দেওয়া, যেমন Amazon Linux 2023), <b>নিজের AMI</b>, <b>AWS Marketplace AMI</b> (কেউ বানিয়ে বিক্রি করে; তুমিও বিক্রি করতে পারো)।</div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: AMI কি region-এর বাইরে সরাসরি ব্যবহার করা যায়?</p>
+<details><summary>উত্তর দেখো</summary><div>না, AMI region-scoped। অন্য region-এ <b>copy</b> করে তারপর ব্যবহার করতে হয়।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ২: AMI কত ধরনের?</p>
+<details><summary>উত্তর দেখো</summary><div>Public (AWS-provided), Own (নিজের বানানো), AWS Marketplace (কেনা-বেচা করা যায়)।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ৩: নিজের AMI বানানোর ধাপগুলো কী?</p>
+<details><summary>উত্তর দেখো</summary><div>একটা base AMI থেকে instance চালু করো → package install ও configure করো → instance <b>stop</b> করো (ডেটা consistent রাখতে, বাধ্যতামূলক না) → <b>Create image</b> → AMI তৈরি হয়, পেছনে একটা <b>EBS snapshot</b>-ও তৈরি হয় → সেই AMI থেকে নতুন instance চালাও বা Marketplace-এ বিক্রি করো।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৪: নিজের AMI ব্যবহারের সুবিধা কী?</p>
+<details><summary>উত্তর দেখো</summary><div>সব আগে থেকেই package করা থাকে, তাই নতুন instance একই configuration নিয়ে খুব দ্রুত চালু হয়।</div></details></div>
+
+<div class="fix"><b>🟥 অসম্পূর্ণ তথ্যের পূরণ:</b> ক্লাসে বলা হয়েছে "স্টপ না করলেও হবে"।<br>✅ <b>পূর্ণ তথ্য:</b> Running instance থেকে image বানালে AWS default-ভাবে instance-টা একবার <b>reboot</b> করে, যাতে ডেটা consistent থাকে। "No reboot" বেছে নিলে reboot হয় না, কিন্তু চলমান লেখার ডেটা অসম্পূর্ণ থাকতে পারে।</div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t12 -->
+<section id="t12" class="card">
+<h2>১২. Custom AMI ডেমো</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+ধাপ: "custom AMI" নামে instance → t2.micro → key "test" → User Data দিয়ে Apache install → SG-তে HTTP (80) allow → public IP-তে পেজ চললো → Actions → <b>Image and templates → Create image</b> (নাম দিয়ে, storage 8 GB) → AMIs পেজে status <b>Pending থেকে Available</b> → Launch instance → <b>My AMIs → Owned by me</b> → নতুন User Data-তে শুধু একটা <code>echo</code> দিয়ে index.html বদলানো হলো। আগের চেয়ে অনেক দ্রুত পেজ চলে এলো।</div>
+
+<div class="q"><p>প্রশ্ন ১: AMI থেকে বানানো instance আগের চেয়ে দ্রুত চালু হলো কেন?</p>
+<details><summary>উত্তর দেখো</summary><div>প্রথমবার User Data প্রতিটা command (update, install, start) একে একে চালাচ্ছিল। AMI-তে এগুলো আগে থেকেই করা আছে, তাই শুধু শেষ command-টা চালাতে হয়েছে।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ২: Launch করার সময় নিজের AMI কোথায় পাওয়া যায়? "Shared with me" কী?</p>
+<details><summary>উত্তর দেখো</summary><div>Application and OS Images → <b>My AMIs</b> → <b>Owned by me</b>। "Shared with me" হলো অন্য account তোমার সাথে যে AMI share করেছে।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৩: AMI মুছে ফেললে (deregister) কী জিজ্ঞেস করে?</p>
+<details><summary>উত্তর দেখো</summary><div>সাথে যুক্ত <b>EBS snapshot</b>-ও মুছবে কিনা, কারণ AMI বানানোর সময় একটা snapshot তৈরি হয়েছিল।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৪: ১০ বছর পর একই configuration-এর server আবার লাগলে কী করবে?</p>
+<details><summary>উত্তর দেখো</summary><div>রেখে দেওয়া নিজের AMI থেকে নতুন instance launch করবে।</div></details></div>
+
+<div class="fix"><b>🟥 সংশোধন:</b> ডেমোতে Ubuntu নিয়ে বলা হয়েছে "এসটিটিপিডি মানে এপাচি"।<br>✅ <b>সঠিক:</b> Apache-এর package-এর নাম OS অনুযায়ী আলাদা। <b>Ubuntu</b>-তে <code>apache2</code> (<code>apt</code> দিয়ে), <b>Amazon Linux</b>-এ <code>httpd</code> (<code>yum</code>/<code>dnf</code> দিয়ে)। User Data script OS অনুযায়ী লিখতে হয়, না হলে install ব্যর্থ হবে।</div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t13 -->
+<section id="t13" class="card">
+<h2>১৩. EC2 Instance Store</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+EC2-এর storage তিন ধরনের: <b>Instance Store</b> (physically attached), <b>EBS</b> আর <b>EFS</b> (network-attached)। Instance Store hardware-এ সরাসরি লাগানো, তাই network latency নেই আর <b>I/O performance সবচেয়ে ভালো</b>। কিন্তু এটা <b>Ephemeral</b> (অস্থায়ী): instance stop হলে বা hardware নষ্ট হলে ডেটা মুছে যায়।</div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: "Ephemeral" storage কোনটা? এর মানে কী?</p>
+<details><summary>উত্তর দেখো</summary><div><b>Instance Store।</b> মানে অস্থায়ী: stop, hibernate বা terminate হলে বা hardware fail করলে ডেটা হারিয়ে যায়।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ২: Instance Store কোন কাজে উপযুক্ত?</p>
+<details><summary>উত্তর দেখো</summary><div>Buffer, cache, scratch data, temporary content। স্থায়ী ডেটার জন্য না।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ৩: সবচেয়ে ভালো I/O আর সবচেয়ে কম latency চাই। কোন storage?</p>
+<details><summary>উত্তর দেখো</summary><div>Instance Store, কারণ এটা physically attached।</div></details></div>
+
+<div class="fix"><b>🟥 সংশোধন:</b> ক্লাসে বলা হয়েছে "ইনস্যান্স রিস্টার্ট হইলে ডেটা লস হয়ে যেতে পারে"।<br>✅ <b>সঠিক:</b> সাধারণ <b>Reboot</b> করলে Instance Store-এর ডেটা <b>থাকে</b>। ডেটা হারায় <b>Stop, Hibernate, Terminate</b> করলে, বা নিচের hardware নষ্ট হলে। আর বর্তমান instance-এ boot volume হিসেবে EBS-ই ব্যবহার হয়; পুরনো "instance store-backed AMI" এখন খুব কম ব্যবহার হয়।</div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t14 -->
+<section id="t14" class="card">
+<h2>১৪. EBS Volume Types — পরিচিতি</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+EBS volume ৬ ধরনের: <b>gp2, gp3</b> (General Purpose SSD), <b>io1, io2</b> (Provisioned IOPS SSD), <b>st1</b> (Throughput Optimized HDD), <b>sc1</b> (Cold HDD)। <b>Boot volume হতে পারে শুধু gp ও io সিরিজ।</b> দামের ক্রম: io &gt; gp &gt; st1 &gt; sc1।</div>
+<div class="tw"><table><tr><th>সিরিজ</th><th>ধরন</th><th>কখন</th><th>Boot?</th></tr>
+<tr><td>gp2 / gp3</td><td>SSD</td><td>দাম আর performance-এর ভারসাম্য, সাধারণ কাজ</td><td>✅</td></tr>
+<tr><td>io1 / io2</td><td>SSD</td><td>Mission-critical, low latency, high IOPS/throughput</td><td>✅</td></tr>
+<tr><td>st1</td><td>HDD</td><td>কম খরচ, বেশি throughput</td><td>❌</td></tr>
+<tr><td>sc1</td><td>HDD</td><td>সবচেয়ে সস্তা, খুব কম ব্যবহৃত ডেটা</td><td>❌</td></tr></table></div></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: কোন volume type boot volume হতে পারে?</p>
+<details><summary>উত্তর দেখো</summary><div>শুধু <b>gp2/gp3</b> আর <b>io1/io2</b>। st1 আর sc1 পারে না, Instance Store-ও না।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ২: সবচেয়ে কম দামে HDD চাই। কোনটা?</p>
+<details><summary>উত্তর দেখো</summary><div><b>sc1</b> (Cold HDD), যেটা কম ব্যবহৃত ডেটার জন্য।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ৩: SSD-তে সবচেয়ে বেশি performance চাই, দাম বেশি হলেও আপত্তি নেই। কোনটা?</p>
+<details><summary>উত্তর দেখো</summary><div><b>io সিরিজ</b> (Provisioned IOPS)।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৪: Instance বানালে default-ভাবে boot volume কোন সিরিজের হয়?</p>
+<details><summary>উত্তর দেখো</summary><div>gp সিরিজের (এখন সাধারণত gp3)।</div></details></div>
+
+<div class="fix"><b>🟥 অসম্পূর্ণ তথ্যের পূরণ:</b> পুরনো প্রজন্মের <b>Magnetic (standard)</b> volume-ও boot volume হতে পারে, তবে এখন খুব কম ব্যবহার হয়।</div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t15 -->
+<section id="t15" class="card">
+<h2>১৫. General Purpose SSD: gp2 বনাম gp3</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+<b>IOPS</b> = প্রতি সেকেন্ডে কতবার পড়া/লেখা হয় (Input/Output Operations Per Second)। <b>Throughput</b> = প্রতি সেকেন্ডে কত MB ডেটা যায়। সাইজ: 1 GiB থেকে 16 TiB।
+<div class="tw"><table><tr><th></th><th>gp2 (পুরনো)</th><th>gp3 (নতুন)</th></tr>
+<tr><td>IOPS ও সাইজ</td><td><b>সাইজের সাথে বাঁধা</b>: প্রতি GiB-এ 3 IOPS</td><td><b>আলাদাভাবে</b> বাড়ানো যায়</td></tr>
+<tr><td>Baseline</td><td>সাইজ অনুযায়ী</td><td>3,000 IOPS + 125 MiB/s (যেকোনো সাইজে)</td></tr>
+<tr><td>সর্বোচ্চ IOPS</td><td>16,000 (5,334 GiB-এ পৌঁছায়)</td><td>16,000 (ক্লাস ও পুরনো পরীক্ষা অনুযায়ী; নিচে লাল বক্স দেখো)</td></tr></table></div></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: gp2-তে সর্বোচ্চ 16,000 IOPS পেতে কত GiB লাগবে?</p>
+<details><summary>উত্তর দেখো</summary><div>16,000 ÷ 3 ≈ <b>5,334 GiB</b>। এর বেশি সাইজ নিলেও IOPS আর বাড়বে না।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ২: gp3-এর baseline IOPS আর throughput কত?</p>
+<details><summary>উত্তর দেখো</summary><div><b>3,000 IOPS</b> আর <b>125 MiB/s</b>।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ৩: ছোট সাইজ রেখেই বেশি IOPS চাই। gp2 নাকি gp3?</p>
+<details><summary>উত্তর দেখো</summary><div><b>gp3</b>, কারণ সেখানে IOPS আর সাইজ একে অপরের থেকে স্বাধীন। gp2-তে বেশি IOPS পেতে হলে সাইজও বাড়াতে হয়।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৪: IOPS আর throughput-এর সহজ পার্থক্য কী?</p>
+<details><summary>উত্তর দেখো</summary><div>IOPS = কতবার পড়া/লেখা (ছোট ছোট অনেক কাজ)। Throughput = কত পরিমাণ ডেটা প্রতি সেকেন্ডে যায় (বড় ফাইল একটানা পড়া/লেখা)।</div></details></div>
+
+<div class="fix"><b>🟥 সংশোধন:</b> ক্লাসে বলা হয়েছে "gp2-তে সাইজ বাড়াইলে আইঅপসটা জিরো থেকে বাড়বে"।<br>✅ <b>সঠিক:</b> gp2-তে সর্বনিম্ন <b>100 IOPS</b> থাকে, শূন্য না। আর 1 TiB-এর ছোট volume প্রয়োজনে কিছু সময়ের জন্য <b>3,000 IOPS পর্যন্ত burst</b> করতে পারে।</div>
+<div class="fix"><b>🟥 বর্তমান বাস্তবতা:</b> AWS ২০২৫ সালের শেষ দিকে gp3-এর সীমা বাড়ানোর ঘোষণা দিয়েছে: সাইজ সর্বোচ্চ <b>64 TiB</b>, IOPS <b>80,000</b>, throughput <b>2,000 MiB/s</b> পর্যন্ত। আগে ছিল 16 TiB, 16,000 IOPS আর 1,000 MiB/s। পরীক্ষার প্রশ্ন ব্যাংক অনেক সময় পুরনো সংখ্যা (16,000) ধরে, তাই দুটোই জেনে রাখো আর AWS docs-এ সর্বশেষ সংখ্যা মিলিয়ে নিও।</div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t16 -->
+<section id="t16" class="card">
+<h2>১৬. Provisioned IOPS SSD: io1 / io2 Block Express</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+<b>Mission-critical</b> কাজের জন্য, যেখানে <b>16,000-এর বেশি IOPS</b> লাগে (যেমন বড় database)। gp3-এর মতো IOPS আর সাইজ আলাদাভাবে ঠিক করা যায়।
+<div class="tw"><table><tr><th></th><th>io1</th><th>io2 Block Express</th></tr>
+<tr><td>সাইজ</td><td>4 GiB – 16 TiB</td><td>4 GiB – <b>64 TiB</b></td></tr>
+<tr><td>সর্বোচ্চ IOPS</td><td><b>64,000</b> (Nitro) / <b>32,000</b> (অন্যান্য)</td><td><b>256,000</b></td></tr>
+<tr><td>IOPS:GiB অনুপাত</td><td>50:1</td><td><b>1000:1</b></td></tr>
+<tr><td>Latency</td><td>কম</td><td><b>Sub-millisecond</b></td></tr></table></div></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: 16,000-এর বেশি IOPS দরকার। কোন সিরিজ?</p>
+<details><summary>উত্তর দেখো</summary><div><b>Provisioned IOPS (io1/io2)।</b></div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ২: Nitro instance-এ io1-এর সর্বোচ্চ IOPS কত? অন্য instance-এ?</p>
+<details><summary>উত্তর দেখো</summary><div>Nitro-তে <b>64,000</b>, অন্যান্যতে <b>32,000</b>।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ৩: io2 Block Express-এর বিশেষত্ব কী?</p>
+<details><summary>উত্তর দেখো</summary><div><b>Sub-millisecond latency</b>, সর্বোচ্চ <b>64 TiB</b>, <b>256,000 IOPS</b>, IOPS:GiB = <b>1000:1</b>।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৪: Nitro instance কী?</p>
+<details><summary>উত্তর দেখো</summary><div>AWS-এর আধুনিক hardware/hypervisor platform-এর উপর চলা instance (বেশিরভাগ নতুন প্রজন্মের type)। এগুলো বেশি performance দেয়।</div></details></div>
+
+<div class="fix"><b>🟥 সংশোধন:</b> ক্লাসে বলা হয়েছে "রেগুলার ইন্স্টেন্সে 320,000 পাচ্ছি"।<br>✅ <b>সঠিক:</b> সংখ্যাটা <b>32,000</b> (বত্রিশ হাজার)। আর gp সিরিজের সর্বনিম্ন সাইজ <b>1 GiB</b>, io সিরিজের <b>4 GiB</b>।</div>
+<div class="fix"><b>🟥 বর্তমান বাস্তবতা:</b> ক্লাসে io1 আর io2 দুটোকেই "4 GB–16 TB, 64,000 IOPS" দলে রাখা হয়েছে। এখন AWS-এ <b>সব নতুন io2 volume-ই Block Express</b> (64 TiB, 256,000 IOPS)। "16 TiB / 64,000" সীমা মূলত <b>io1</b>-এর জন্য।</div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t17 -->
+<section id="t17" class="card">
+<h2>১৭. HDD: st1 ও sc1</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+HDD-গুলো <b>boot volume হতে পারে না</b>। সাইজ <b>125 GiB – 16 TiB</b>।
+<div class="tw"><table><tr><th></th><th>st1 (Throughput Optimized)</th><th>sc1 (Cold HDD)</th></tr>
+<tr><td>ব্যবহার</td><td>Big Data, Data Warehouse, Log processing</td><td>খুব কম ব্যবহৃত ডেটা, সবচেয়ে কম খরচ</td></tr>
+<tr><td>সর্বোচ্চ throughput</td><td>500 MiB/s</td><td>250 MiB/s</td></tr>
+<tr><td>সর্বোচ্চ IOPS</td><td>500</td><td>250</td></tr></table></div></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: Big Data, data warehouse বা log processing-এর জন্য কম দামের HDD। কোনটা?</p>
+<details><summary>উত্তর দেখো</summary><div><b>st1</b> (Throughput Optimized HDD)।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ২: st1 আর sc1-এর সর্বোচ্চ throughput আর IOPS কত?</p>
+<details><summary>উত্তর দেখো</summary><div>st1: <b>500 MiB/s, 500 IOPS</b>। sc1: <b>250 MiB/s, 250 IOPS</b>।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ৩: HDD volume-এর সাইজ রেঞ্জ কত?</p>
+<details><summary>উত্তর দেখো</summary><div><b>125 GiB থেকে 16 TiB।</b></div></details></div>
+
+<div class="q"><p>প্রশ্ন ৪: সংখ্যাগুলো মনে রাখার একটা সহজ প্যাটার্ন দাও।</p>
+<details><summary>উত্তর দেখো</summary><div>"16" সংখ্যাটা বারবার আসে: gp2, gp3, io1, st1, sc1 সবার সর্বোচ্চ সাইজ <b>16 TiB</b>; শুধু io2 Block Express <b>64 TiB</b>। gp-এর সর্বোচ্চ IOPS <b>16k</b>। io1: <b>64k/32k</b>। io2 BE: <b>256k</b>। st1 = 500/500, sc1 = 250/250।</div></details></div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t18 -->
+<section id="t18" class="card">
+<h2>১৮. Student-এর প্রশ্ন: Storage আসলে কীসে খরচ হয়?</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+EBS, EFS, যেকোনো storage-এ জায়গা খরচ হয় <b>application-এর ডেটা</b> দিয়ে: OS, app-এর ফাইল, database, upload হওয়া ফাইল। Traffic নিজে storage-এ জায়গা নেয় না, তবে traffic থেকে তৈরি ডেটা (log, upload, DB entry) জায়গা নেয়।</div>
+
+<div class="q"><p>প্রশ্ন ১: E-commerce site-এ storage কী কী দিয়ে ভরে?</p>
+<details><summary>উত্তর দেখো</summary><div>পণ্যের ছবি বা ফাইল, database-এর আকার, log ইত্যাদি। অর্থাৎ ফাইল আর database-এর ভলিউম।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ২: শুধু বেশি visitor এলেই কি storage ভরে যায়?</p>
+<details><summary>উত্তর দেখো</summary><div>সরাসরি না। তবে visitor যত ডেটা তৈরি করে (order, upload, log), সেগুলো জায়গা নেয়।</div></details></div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t19 -->
+<section id="t19" class="card">
+<h2>১৯. EBS Encryption</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+EBS default-ভাবে encrypted থাকে না, চালু করতে হয়। চালু করলে: (১) <b>Data at rest</b> (volume-এর ভেতরের ডেটা) encrypted, (২) <b>Data in flight</b> (EC2 আর EBS-এর মধ্যে চলাচলকারী ডেটা) encrypted, (৩) এর <b>snapshot</b> encrypted, (৪) সেই snapshot থেকে বানানো <b>volume-ও</b> encrypted। এটা সামলায় <b>AWS KMS</b> (Key Management Service), যেটা <b>AES-256</b> ব্যবহার করে।</div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: EBS encryption চালু করলে কী কী encrypted হয়?</p>
+<details><summary>উত্তর দেখো</summary><div>Volume-এর ভেতরের ডেটা (at rest), EC2 আর EBS-এর মধ্যে চলাচলের ডেটা (in flight), সব snapshot, আর snapshot থেকে বানানো সব volume।</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ২: Encryption ও decryption কে সামলায়? কোন algorithm?</p>
+<details><summary>উত্তর দেখো</summary><div><b>AWS KMS</b>, <b>AES-256</b> দিয়ে। (KMS কোর্সের শেষে বিস্তারিত পড়ানো হবে।)</div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ৩: একটা unencrypted EBS-কে encrypted করবে কীভাবে?</p>
+<details><summary>উত্তর দেখো</summary><div>Volume-এর <b>snapshot</b> নাও (এটা unencrypted হবে) → <b>Copy snapshot</b> করার সময় "Encrypt" বেছে নাও (KMS key দিয়ে) → সেই encrypted snapshot থেকে <b>নতুন volume</b> বানাও, যেটা encrypted হবে।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৪: Snapshot কি একই region-এ copy করা যায়?</p>
+<details><summary>উত্তর দেখো</summary><div>হ্যাঁ। একই region-এ বা অন্য region-এ, দুই জায়গাতেই copy করা যায়।</div></details></div>
+
+<div class="fix"><b>🟥 অসম্পূর্ণ তথ্যের পূরণ:</b> সহজ পথও আছে। Unencrypted snapshot থেকে <b>Create volume</b> করার সময় সরাসরি "Encrypt this volume" বেছে নিলে copy ছাড়াই encrypted volume পাওয়া যায়। আর <b>EBS encryption by default</b> চালু করলে ওই region-এর সব নতুন volume আপনাআপনি encrypted হয়।</div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t20 -->
+<section id="t20" class="card">
+<h2>২০. Encryption ডেমো ও On-premise-এ Snapshot নেওয়ার প্রশ্ন</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+ডেমো: EC2 → Elastic Block Store → Volumes → Create volume। "Encrypt this volume" টিক দিলে শুরু থেকেই encrypted হয়। টিক না দিয়ে বানানো unencrypted volume → Actions → <b>Create snapshot</b> ("test encryption" নামে) → Snapshots → Actions → <b>Copy snapshot</b> → region বেছে "Encrypt this snapshot" → Completed → Actions → <b>Create volume from snapshot</b> → নতুন volume <b>Encrypted</b> দেখায়, পুরনোটা Not encrypted।</div>
+
+<div class="q"><p>প্রশ্ন ১: Snapshot থেকে volume বানানোর সময় সাইজ 100 থেকে 8 GB করা গেল না কেন?</p>
+<details><summary>উত্তর দেখো</summary><div>EBS-এর সাইজ কমানো যায় না। Snapshot-এর সাইজ বা তার বেশি দিতে হয়।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ২: ডেমো শেষে কী করা হয়েছিল?</p>
+<details><summary>উত্তর দেখো</summary><div>সব volume আর snapshot মুছে ফেলা হয়েছিল, যাতে বিল না আসে।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৩: Student-এর প্রশ্ন: AWS ছেড়ে দিয়ে server-এর snapshot কি নিজের on-premise-এ নামানো যায়?</p>
+<details><summary>উত্তর দেখো</summary><div>শিক্ষক প্রথমে বলেছিলেন সম্ভব না, পরে বলেছিলেন খুঁজে দেখতে। সঠিক উত্তর নিচের লাল বক্সে।</div></details></div>
+
+<div class="fix"><b>🟥 সংশোধন:</b> ক্লাসে বলা হয়েছে "সনপশটটা অন প্রিমাইস নামানো যাবে না"।<br>✅ <b>সঠিক:</b> EBS snapshot সরাসরি একটা ফাইল হিসেবে "download" বাটন দিয়ে নামানো যায় না, কিন্তু উপায় আছে। (১) <b>VM Import/Export</b> দিয়ে instance বা AMI-কে VMDK/VHD/RAW image হিসেবে S3-এ export করে ডাউনলোড করা যায় (সব AMI সমর্থিত না)। (২) <b>EBS direct APIs</b> দিয়ে snapshot-এর block ডেটা পড়া যায়। (৩) সহজ উপায়: instance-এর ভেতর থেকে ডেটা বা ফাইল কপি করে (rsync, backup tool) নামিয়ে নেওয়া। AWS-এর অনুমতি লাগে না, নিজের ডেটা নিজে নিতে পারো; তবে বাইরে ডেটা পাঠানোর (data transfer out) খরচ আছে।</div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t21 -->
+<section id="t21" class="card">
+<h2>২১. EFS (Elastic File System)</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+<b>EFS</b> একটা <b>Network File System (NFS)</b>, Linux-এর সাধারণ file system-এর মতো। EBS-এর মতো network দিয়ে যুক্ত, কিন্তু EBS হলো <b>block storage</b> আর EFS হলো <b>file system</b>। EFS-এ <b>অনেক EC2</b> একসাথে, এমনকি <b>বিভিন্ন AZ</b> থেকেও যুক্ত হতে পারে, তাই high availability-র জন্য common storage হিসেবে ভালো। <b>EBS-এর চেয়ে দামি</b>, বিল হয় <b>যতটুকু ব্যবহার ততটুকু</b> (আগে থেকে সাইজ ঠিক করতে হয় না)।</div>
+<div class="tw"><table><tr><th></th><th>EBS</th><th>EFS</th></tr>
+<tr><td>ধরন</td><td>Block storage</td><td>Network file system (NFS)</td></tr>
+<tr><td>একাধিক EC2</td><td>সাধারণত না (Multi-Attach: io1/io2, সর্বোচ্চ ১৬টা)</td><td>✅ অনেকগুলো</td></tr>
+<tr><td>AZ</td><td>এক AZ-এ বাঁধা</td><td>একাধিক AZ জুড়ে</td></tr>
+<tr><td>বিল</td><td>Provision করা সাইজ অনুযায়ী</td><td>ব্যবহার অনুযায়ী (pay as you go)</td></tr>
+<tr><td>দাম</td><td>কম</td><td>বেশি</td></tr></table></div></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ১: তিনটা AZ-এ app চলছে, সবার একটা common storage লাগবে। কোনটা?</p>
+<details><summary>উত্তর দেখো</summary><div><b>EFS।</b></div></details></div>
+
+<div class="q imp"><p>🟨 প্রশ্ন ২: EFS-এর বিল কীভাবে হয়? EBS-এর চেয়ে কি দামি?</p>
+<details><summary>উত্তর দেখো</summary><div>যতটুকু ব্যবহার ততটুকুর বিল। হ্যাঁ, EBS-এর চেয়ে বেশি দামি।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ৩: EBS আর EFS-এর মূল পার্থক্য কী?</p>
+<details><summary>উত্তর দেখো</summary><div>EBS: block storage, এক AZ, সাধারণত এক instance। EFS: file system, বহু AZ, বহু instance।</div></details></div>
+
+<div class="fix"><b>🟥 অসম্পূর্ণ তথ্যের পূরণ:</b> EFS শুধু <b>Linux</b>-এর জন্য (NFS protocol), Windows instance-এ চলে না। Windows-এর জন্য আছে <b>Amazon FSx for Windows File Server</b>। (EFS-এর বিস্তারিত পরের ক্লাসে।)</div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t22 -->
+<section id="t22" class="card">
+<h2>২২. ক্লাস শেষের কথা</h2>
+<div class="core"><b class="t">মূল ধারণা</b>
+EC2 module এখানে শেষ। শিক্ষকের বারবার সতর্কবার্তা: <b>EC2 চালু করলে কাজ শেষে stop বা delete করতে ভুলো না</b>; অনেকেই (শিক্ষক নিজেও) ভুলে গিয়ে বড় বিল পেয়েছেন। Attendance সহজ করতে Google Sheet-এ nickname দিতে বলা হয়েছিল। পরের ক্লাসে EFS-এর বিস্তারিত।</div>
+
+<div class="q"><p>প্রশ্ন ১: EC2 module শেষে সবচেয়ে বড় practical শিক্ষা কী?</p>
+<details><summary>উত্তর দেখো</summary><div>কাজ শেষে instance stop বা terminate করা, আর অপ্রয়োজনীয় volume, snapshot ও AMI মুছে ফেলা। না হলে বিল আসতে থাকবে।</div></details></div>
+
+<div class="q"><p>প্রশ্ন ২: AMI-র status "Pending" থেকে "Available" হওয়া পর্যন্ত শিক্ষক কী করতে বলেছিলেন?</p>
+<details><summary>উত্তর দেখো</summary><div>Google Sheet-এ nickname দিতে, আর EBS, AMI বা Snapshot নিয়ে প্রশ্ন থাকলে করতে।</div></details></div>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- t23 -->
+<section id="t23" class="card cheat">
+<h2>২৩. Quick Revision Cheat Sheet</h2>
+<h3>EBS মৌলিক</h3>
+<ul>
+<li>EBS = network-attached <b>block storage</b>, <b>boot volume</b> হতে পারে (S3 পারে না)</li>
+<li><b>AZ-bound</b>; এক instance-এ অনেক EBS লাগানো যায়</li>
+<li>সাধারণত এক EBS → এক instance; <b>Multi-Attach: io1/io2, একই AZ, সর্বোচ্চ ১৬টা Nitro instance</b></li>
+<li>Delete on Termination: root = <b>Yes</b> (default), পরে attach করা = <b>No</b> (default)</li>
+<li>সাইজ <b>শুধু বাড়ানো যায়</b>, কমানো যায় না</li>
+<li>পুরনো free tier: <b>৩০ GB/মাস</b> (gp বা magnetic)</li>
+</ul>
+<h3>Hibernate</h3>
+<ul>
+<li>RAM-এর ডেটা <b>root EBS</b>-এ লেখে → দ্রুত boot</li>
+<li>শর্ত: root EBS <b>encrypted</b>, bare metal-এ না, RAM &lt; 150 GB, সর্বোচ্চ ৬০ দিন, launch-এর সময় enable</li>
+</ul>
+<h3>Snapshot</h3>
+<ul>
+<li>Backup; snapshot region-level → একই region-এর যেকোনো AZ-এ volume; অন্য region-এ নিতে <b>Copy</b></li>
+<li><b>Archive</b>: ৭৫% সস্তা, restore ২৪–৭২ ঘণ্টা (কমপক্ষে ৯০ দিনের বিল)</li>
+<li><b>Recycle Bin</b>: মুছে যাওয়া snapshot/AMI ফেরত, retention ১ দিন – ১ বছর</li>
+<li><b>FSR</b>: দ্রুত restore, বাড়তি খরচ</li>
+</ul>
+<h3>AMI</h3>
+<ul>
+<li>OS + software + config-এর template; <b>region-scoped</b>, অন্য region-এ নিতে copy</li>
+<li>Public / Own / Marketplace; AMI বানালে EBS snapshot-ও তৈরি হয়</li>
+<li>বানানোর ধাপ: launch → customize → stop (ভালো অভ্যাস) → Create image → launch from AMI</li>
+</ul>
+<h3>Instance Store</h3>
+<ul>
+<li>Physically attached, সবচেয়ে ভালো I/O, <b>Ephemeral</b></li>
+<li>Stop/Hibernate/Terminate বা hardware fail করলে ডেটা যায়; reboot-এ থাকে</li>
+<li>Buffer, cache, scratch, temporary ডেটার জন্য</li>
+</ul>
+<h3>Volume Types</h3>
+<ul>
+<li><b>gp2</b>: 1 GiB–16 TiB, 3 IOPS/GiB, সর্বোচ্চ 16,000 IOPS @ <b>5,334 GiB</b>, সর্বনিম্ন 100 IOPS</li>
+<li><b>gp3</b>: baseline <b>3,000 IOPS + 125 MiB/s</b>, IOPS আর সাইজ আলাদা; ক্লাসে সর্বোচ্চ 16,000 (২০২৫-এর শেষে AWS বাড়িয়ে 80,000 IOPS / 64 TiB করেছে)</li>
+<li><b>io1</b>: 4 GiB–16 TiB, <b>64,000</b> (Nitro) / <b>32,000</b> IOPS</li>
+<li><b>io2 Block Express</b>: 4 GiB–<b>64 TiB</b>, <b>256,000</b> IOPS, 1000:1, sub-ms latency</li>
+<li><b>st1</b>: 125 GiB–16 TiB, 500 MiB/s, 500 IOPS (Big Data, log, data warehouse)</li>
+<li><b>sc1</b>: 125 GiB–16 TiB, 250 MiB/s, 250 IOPS (সবচেয়ে সস্তা, কম ব্যবহৃত ডেটা)</li>
+<li>Boot volume: শুধু gp ও io (HDD না)</li>
+</ul>
+<h3>Encryption</h3>
+<ul>
+<li>At rest + in flight + snapshot + snapshot থেকে বানানো volume; <b>KMS, AES-256</b></li>
+<li>Unencrypted → snapshot → copy (encrypt) → volume; অথবা snapshot থেকে volume বানানোর সময় সরাসরি encrypt</li>
+<li>Region-এ "encryption by default" চালু করা যায়</li>
+</ul>
+<h3>EFS</h3>
+<ul>
+<li>NFS, Linux-only, বহু instance ও বহু AZ, pay-per-use, EBS-এর চেয়ে দামি</li>
+</ul>
+<a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+</div>
+</body>
+</html>

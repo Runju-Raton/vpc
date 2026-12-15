@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS ক্লাস নোট: RDS, Aurora, ElastiCache ও Route 53 (প্রশ্নোত্তর)</title>
+<style>
+  body{font-family:"Noto Sans Bengali","Hind Siliguri","SolaimanLipi",Arial,sans-serif;background:#f4f6fb;color:#1f2937;margin:0;line-height:1.75}
+  .wrap{max-width:900px;margin:auto;padding:24px 18px 80px}
+  h1{font-size:1.7rem;margin:.2em 0 .4em;color:#0f172a}
+  h2{margin-top:2.2em;padding:10px 14px;background:#1e3a8a;color:#fff;border-radius:10px;font-size:1.25rem}
+  .intro,.toc,.concept{background:#fff;border-radius:10px;padding:14px 18px;box-shadow:0 1px 3px #0001}
+  .concept{border-left:5px solid #3b82f6;margin:12px 0 16px}
+  .concept b{color:#1e40af}
+  .toc ol{margin:0;padding-left:1.4em;columns:2}
+  .toc a{color:#1d4ed8;text-decoration:none}
+  .toc a:hover{text-decoration:underline}
+  .q{background:#fff;border-radius:10px;padding:12px 16px;margin:12px 0;box-shadow:0 1px 3px #0001;counter-increment:q}
+  .q > p:first-child{margin:0 0 6px;font-weight:600}
+  .q > p:first-child::before{content:"প্রশ্ন " counter(q, bengali) ": ";color:#1e40af}
+  body{counter-reset:q}
+  details summary{cursor:pointer;color:#047857;font-weight:600;user-select:none}
+  details[open] summary{margin-bottom:6px}
+  .ans{background:#ecfdf5;border-radius:8px;padding:8px 12px}
+  .ans ul{margin:.3em 0;padding-left:1.3em}
+  .exam{background:#fef9c3;border:2px solid #eab308;border-radius:10px;padding:10px 14px;margin:12px 0}
+  .exam::before{content:"🟨 পরীক্ষায় আসার সম্ভাবনা বেশি (শিক্ষক নিজে বলেছেন)";display:block;font-weight:700;color:#854d0e;margin-bottom:4px}
+  .fix{background:#fee2e2;border:2px solid #ef4444;border-radius:10px;padding:10px 14px;margin:12px 0}
+  .fix::before{content:"🟥 ক্লাসে একটু উল্টাপাল্টা হয়েছিল; সঠিক রূপ";display:block;font-weight:700;color:#991b1b;margin-bottom:4px}
+  table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:.95rem}
+  th,td{border:1px solid #cbd5e1;padding:7px 9px;text-align:left;vertical-align:top}
+  th{background:#e0e7ff}
+  code{background:#e5e7eb;padding:1px 5px;border-radius:4px}
+  .flow{background:#fff;border:1px dashed #64748b;border-radius:8px;padding:8px 12px;font-family:monospace;white-space:pre-wrap}
+  .btn{position:fixed;right:16px;bottom:16px;background:#1e3a8a;color:#fff;border:none;border-radius:30px;padding:10px 16px;font-size:.95rem;cursor:pointer;box-shadow:0 2px 8px #0003}
+  .top{display:inline-block;margin-top:6px;font-size:.85rem;color:#64748b;text-decoration:none}
+  @media(max-width:600px){.toc ol{columns:1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>AWS ক্লাস: ডেটাবেস (RDS, Aurora, ElastiCache) ও Route 53: প্রশ্নোত্তর</h1>
+
+<div class="intro">
+প্রতিটা topic-এ আগে ছোট করে মূল ধারণা, তারপর প্রশ্ন। প্রথমে নিজে উত্তর ভাবো, তারপর <b>"উত্তর দেখো"</b>-তে ক্লিক করো।<br>
+🟨 <b>হলুদ বক্স</b> = পরীক্ষায় আসার সম্ভাবনা বেশি (শিক্ষক নিজে বলেছেন)। 🟥 <b>লাল বক্স</b> = ক্লাসে মুখে বলতে গিয়ে যেটা একটু উল্টাপাল্টা হয়েছিল, তার সঠিক রূপ।
+</div>
+
+<div class="toc" id="toc">
+<b>সূচিপত্র:</b>
+<ol>
+  <li><a href="#t1">গত ক্লাসের রিভিশন: Load Balancer</a></li>
+  <li><a href="#t2">রিভিশন: Auto Scaling ও CloudWatch</a></li>
+  <li><a href="#t3">RDS কী ও এর সুবিধা</a></li>
+  <li><a href="#t4">RDS Storage Auto Scaling</a></li>
+  <li><a href="#t5">RDS Read Replica</a></li>
+  <li><a href="#t6">RDS Multi-AZ</a></li>
+  <li><a href="#t7">RDS Custom</a></li>
+  <li><a href="#t8">Amazon Aurora: মূল ধারণা</a></li>
+  <li><a href="#t9">Aurora High Availability ও Self-Healing</a></li>
+  <li><a href="#t10">Aurora Custom Endpoints</a></li>
+  <li><a href="#t11">Aurora Serverless</a></li>
+  <li><a href="#t12">Global Aurora</a></li>
+  <li><a href="#t13">Aurora Machine Learning</a></li>
+  <li><a href="#t14">RDS ও Aurora Backup</a></li>
+  <li><a href="#t15">Restore ও Migration অপশন</a></li>
+  <li><a href="#t16">Aurora Cloning</a></li>
+  <li><a href="#t17">RDS ও Aurora Security</a></li>
+  <li><a href="#t18">RDS Proxy</a></li>
+  <li><a href="#t19">Amazon ElastiCache</a></li>
+  <li><a href="#t20">Redis বনাম Memcached</a></li>
+  <li><a href="#t21">DNS কী ও কীভাবে কাজ করে</a></li>
+  <li><a href="#t22">Amazon Route 53</a></li>
+  <li><a href="#t23">Route 53 Record Types</a></li>
+  <li><a href="#t24">Hosted Zone (Public ও Private)</a></li>
+  <li><a href="#t25">TTL (Time To Live)</a></li>
+  <li><a href="#t26">ক্লাসের শেষে প্রশ্নোত্তর ও পরীক্ষার তথ্য</a></li>
+  <li><a href="#t27">Quick Revision Cheat Sheet</a></li>
+</ol>
+</div>
+
+<!-- ============ 1 ============ -->
+<h2 id="t1">১. গত ক্লাসের রিভিশন: Load Balancer</h2>
+<div class="concept">
+<b>মূল ধারণা:</b> একটা EC2 instance-এর CPU বা RAM অনেক সময় যথেষ্ট হয় না, তাই অ্যাপ্লিকেশন স্কেল করতে অনেকগুলো instance লাগে। সেগুলোকে একটা <b>single point</b> থেকে access করতে <b>Load Balancer</b> ব্যবহার করি। Load Balancer-এ Security Group attach থাকে, তাই security-ও বজায় থাকে।
+</div>
+
+<div class="q"><p>Load Balancer কেন দরকার?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">একটা EC2 instance অনেক সময় যথেষ্ট হয় না, তাই অ্যাপ্লিকেশন অনেকগুলো instance-এ deploy করতে হয়। এই সবগুলোকে একটা single point থেকে access করার জন্য Load Balancer লাগে। Load Balancer-এ Security Group attach থাকে, তাই security-ও maintain করা যায়।</div></details></div>
+
+<div class="q"><p>Load Balancer কয় ধরনের, ও কী কী?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">চার ধরনের:
+<ul><li>Application Load Balancer (ALB)</li><li>Network Load Balancer (NLB)</li><li>Gateway Load Balancer (GWLB)</li><li>Classic Load Balancer (CLB)</li></ul></div></details></div>
+
+<div class="q"><p>ALB আর NLB কোন কোন layer-এ কাজ করে?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">ALB কাজ করে <b>Layer 7</b>-এ, আর NLB কাজ করে <b>Layer 4</b>-এ।</div></details></div>
+
+<div class="q"><p>Target Group কী?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">EC2 instance-গুলোকে একটা group-এ আনা হয়, যাতে Load Balancer সেগুলোকে চিনতে পারে। এই group-টাই Target Group।</div></details></div>
+
+<div class="q"><p>Network Load Balancer-এর একটা বিশেষ বৈশিষ্ট্য কী?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">NLB তার Target Group-এ একটা <b>Application Load Balancer</b>-কে target হিসেবে রাখতে পারে।</div></details></div>
+
+<div class="q"><p>Gateway Load Balancer কখন ব্যবহার করব? এটা কোন protocol ব্যবহার করে?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">Request-গুলো অ্যাপ্লিকেশনে পৌঁছানোর আগে নিজের firewall বা অন্য কোনো virtual appliance-এর মধ্য দিয়ে পাস করাতে চাইলে Gateway Load Balancer ব্যবহার করি। এটা <b>GENEVE protocol (port 6081)</b> ব্যবহার করে।</div></details></div>
+<div class="fix">ক্লাসে শোনা গেছে "জেনে প্রোটোকল 608"। সঠিক হলো <b>GENEVE protocol, port 6081</b>।</div>
+
+<div class="q"><p>Session Affinity কী?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">Load Balancer একটা নির্দিষ্ট সময়ের মধ্যে একই ইউজারের request-গুলো একটা <b>নির্দিষ্ট instance-এই</b> পাঠায়। এটাই Session Affinity, যাকে Sticky Session-ও বলে।</div></details></div>
+<div class="fix">ক্লাসে প্রথমে "সেশন লোড ব্যালেন্সার" বলে ফেলেছিলেন, পরে নিজেই ঠিক করেছেন। সঠিক নাম <b>Session Affinity</b>।</div>
+
+<div class="q"><p>Cross-Zone Load Balancing কী?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">Load Balancer প্রতিটা zone-এর প্রতিটা instance-এ সমান হারে request পাঠায়।</div></details></div>
+
+<div class="q"><p>SNI কী, আর এটা কেন দরকার?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">SNI দিয়ে একটা Load Balancer-এ <b>একাধিক SSL certificate</b> load করা যায়। ফলে একসাথে <b>multiple website</b>-এর security (SSL) configure করা যায়।</div></details></div>
+<div class="exam">শিক্ষক বলেছেন SNI একটা "ইম্পর্টেন্ট টপিক"।</div>
+<div class="fix">ক্লাসে "এসএনই" শোনা গেছে। সঠিক হলো <b>SNI = Server Name Indication</b>।</div>
+
+<div class="q"><p>Connection Draining কী?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">কোনো instance-এ request যাওয়ার পর Load Balancer যদি সেটাকে unhealthy ধরে সরিয়ে দেয়, তাহলে চলমান request মাঝপথে বন্ধ হয়ে যেত। তাই একটা নির্দিষ্ট সময় বরাদ্দ থাকে, যাতে চলমান request শেষ হতে পারে। তারপর instance-টা বন্ধ করা হয়।</div></details></div>
+<a class="top" href="#toc">↑ সূচিপত্রে ফিরে যাও</a>
+
+<!-- ============ 2 ============ -->
+<h2 id="t2">২. রিভিশন: Auto Scaling ও CloudWatch</h2>
+<div class="concept">
+<b>মূল ধারণা:</b> traffic বাড়লে instance-এর <b>size</b> বা <b>সংখ্যা</b> বাড়ানোই Auto Scaling। <b>CloudWatch</b> metric দেখে Auto Scaling Group-কে জানায় কখন instance বাড়াতে বা কমাতে হবে।
+</div>
+
+<div class="q"><p>Vertical আর Horizontal Auto Scaling-এর পার্থক্য কী?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans"><ul><li><b>Vertical:</b> instance-এর সংখ্যা বাড়ে না, ছোট size থেকে বড় size-এ যায়।</li><li><b>Horizontal:</b> instance-এর সংখ্যা বাড়ে।</li></ul></div></details></div>
+<div class="fix">AWS-এর <b>Auto Scaling Group</b> মূলত <b>horizontal</b> scaling করে, অর্থাৎ instance-এর সংখ্যা বাড়ায় বা কমায়। Vertical scaling মানে instance type বড় করা। এটা ধারণা হিসেবে ঠিক, তবে ASG সাধারণত নিজে এটা করে না।</div>
+
+<div class="q"><p>Auto Scaling আর Load Balancer কেন একসাথে রাখা হয়? এটা কি বাধ্যতামূলক?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">বাধ্যতামূলক না, তবে সবচেয়ে ভালো ফলাফলের জন্য একসাথে রাখা হয়। Auto Scaling instance-এর সংখ্যা বাড়ায়, আর Load Balancer প্রতিটা instance-এ সমানভাবে request ছড়িয়ে দেয়।</div></details></div>
+
+<div class="q"><p>Launch Template কী? আগে এটার নাম কী ছিল?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">Auto Scaling-কে বলে দিতে হয় নতুন instance কোন configuration দিয়ে তৈরি হবে। এই configuration-টাই Launch Template। আগে এটাকে <b>Launch Configuration</b> বলা হতো।</div></details></div>
+
+<div class="q"><p>CloudWatch কী, আর Auto Scaling-এ এর ভূমিকা কী?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">CloudWatch হলো AWS-এর <b>monitoring solution</b>। এটা log রাখে এবং metric monitor করে, অর্থাৎ logging ও monitoring দুটোই করে। এটা দিয়ে instance-এ কতটা CPU বা network ব্যবহার হচ্ছে তা একটা UI-তে দেখা যায়, instance-এ কমান্ড চালাতে হয় না। নির্দিষ্ট মাত্রা (threshold) পার হলে CloudWatch Auto Scaling Group-কে জানায়, আর ASG EC2-এর সংখ্যা বাড়িয়ে দেয়।</div></details></div>
+
+<div class="q"><p>Predictive Scaling কী? আগের scaling policy থেকে এটা কীভাবে আলাদা?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">আগের policy-গুলোতে আমরা নিজেরা বলে দিতাম, যেমন "এত পারসেন্ট ব্যবহার হলে" বা "নির্দিষ্ট সময়ে" instance বাড়াও। Predictive Scaling-এ AWS তার <b>ML model</b> দিয়ে নিজেই ঠিক করে কখন scale করা সবচেয়ে ভালো। পুরো দায়িত্ব AWS-এর।</div></details></div>
+<a class="top" href="#toc">↑ সূচিপত্রে ফিরে যাও</a>
+
+<!-- ============ 3 ============ -->
+<h2 id="t3">৩. RDS কী ও এর সুবিধা</h2>
+<div class="concept">
+<b>মূল ধারণা:</b> <b>RDS = Relational Database Service</b>। যত relational database আছে, সেগুলো RDS দিয়ে launch করা যায়। ভেতরে AWS একটা EC2 instance চালায় এবং তাতে database install করে রান করায়। সার্ভারের configuration, security patch, upgrade বা update সব AWS manage করে।
+</div>
+
+<div class="q"><p>RDS-এর full form কী? RDS দিয়ে কোন কোন database তৈরি করা যায়?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">RDS = <b>Relational Database Service</b>। এটা দিয়ে তৈরি করা যায়: MySQL, PostgreSQL, MariaDB, Oracle, Microsoft SQL Server, এবং Aurora (AWS-এর নিজস্ব proprietary database)।</div></details></div>
+
+<div class="q"><p>RDS-এর ভেতরে (underlying) আসলে কী হয়?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">AWS একটা EC2 instance launch করে, তার মধ্যে database install করে রান করায়। ওই EC2-এর সব configuration AWS নিজেই manage করে। সার্ভার নিয়ে আমাদের কিছু ভাবতে হয় না।</div></details></div>
+
+<div class="q"><p>EC2-তে নিজে database চালানো আর RDS-এর মধ্যে দায়িত্বের পার্থক্য কী?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">EC2-তে CPU কত হবে, RAM কত হবে, firewall কীভাবে configure হবে, সবই আমাদের দায়িত্ব। RDS-এ AWS এসব deploy ও manage করে দেয়। আমরা শুধু service-টা ব্যবহার করি।</div></details></div>
+<div class="fix">ক্লাসে RDS-কে "সার্ভারলেস সার্ভিস" বলা হয়েছে। সঠিক শব্দ হলো <b>Managed Service</b>। RDS-এ instance class (size) আমাদেরই বেছে নিতে হয়। Capacity নিয়ে একদমই ভাবতে না হলে সেটাকে serverless বলে, যেমন <b>Aurora Serverless</b> (টপিক ১১)।</div>
+
+<div class="q"><p>RDS-এর সুবিধাগুলো কী কী?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans"><ul>
+<li>Automated provisioning: install থেকে শুরু করে সব কাজ AWS করে</li>
+<li>OS patching automated</li>
+<li>Continuous backup ও PITR (Point In Time Restore)</li>
+<li>Monitoring dashboard</li>
+<li>Disaster recovery-র জন্য Multi-AZ</li>
+<li>Read Replica (master-slave architecture)</li>
+<li>EBS storage (gp2 বা io1 volume)</li>
+</ul></div></details></div>
+<div class="fix">ক্লাসে "ওচিংটা অটোমেটেড" শোনা গেছে। সঠিক হলো <b>OS patching automated</b>। আর "জিপিটু অথবা আইও" মানে <b>gp2 অথবা io1</b> EBS volume।</div>
+
+<div class="q"><p>Database backup বলতে কী বোঝায়?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">Database-এর একটা state, অর্থাৎ তখন ভেতরে যত তথ্য আছে, সবকিছুর একটা <b>snapshot</b> নেওয়া। ঠিক EBS snapshot-এর মতো। সাধারণত প্রতিদিন বা প্রতি সপ্তাহে নেওয়া হয়।</div></details></div>
+
+<div class="q"><p>PITR কী? এটা কীভাবে কাজ করে?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">PITR = <b>Point In Time Restore</b>। আমরা বলে দিতে পারি "গতকাল ঠিক ১১টায় database যে state-এ ছিল, সেখানে নিয়ে যাও"। Database-এর সব transaction একটা <b>log file</b>-এ থাকে, সেখান থেকে recovery করা হয়। Database corrupt হলে, down হলে বা data হারিয়ে গেলে নির্দিষ্ট সময়ে roll back করা যায়। RDS-এ এটা automated, কিছু configure করতে হয় না।</div></details></div>
+
+<div class="q"><p>RDS-এর database instance-এ কি SSH করা যায়?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">না। সাধারণ RDS-এ database যে EC2-তে চলছে, সেখানে SSH করা যায় না। শুধু <b>RDS Custom</b> চালু করলে SSH করা যায় (টপিক ৭)।</div></details></div>
+<a class="top" href="#toc">↑ সূচিপত্রে ফিরে যাও</a>
+
+<!-- ============ 4 ============ -->
+<h2 id="t4">৪. RDS Storage Auto Scaling</h2>
+<div class="concept">
+<b>মূল ধারণা:</b> RDS-এর storage প্রায় ভরে গেলে AWS নিজে থেকেই তা বাড়িয়ে দেয়। কিছু শর্ত পূরণ হলে তবেই বাড়ায়।
+</div>
+
+<div class="q"><p>RDS Storage Auto Scaling কী? এটা কি manually করতে হয়?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">RDS-এর storage প্রায় full হয়ে গেলে AWS automatically storage বাড়িয়ে দেয়। এটা manually করতে হয় না, AWS manage করে।</div></details></div>
+
+<div class="q"><p>RDS কোন তিনটা শর্ত দেখে storage বাড়ায়?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans"><ul>
+<li>Free space <b>১০%-এর কম</b> থাকতে হবে</li>
+<li>এই low storage অবস্থা <b>অন্তত ৫ মিনিট</b> ধরে থাকতে হবে</li>
+<li>শেষ modification-এর পর <b>৬ ঘণ্টা</b> পার হতে হবে</li>
+</ul></div></details></div>
+
+<div class="q"><p>Storage ১০%-এর নিচে নেমেছে কিন্তু মাত্র ৪ মিনিট হয়েছে। RDS কি এখনই storage বাড়াবে?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">না। RDS ৫ মিনিট পর্যন্ত অপেক্ষা করবে। low storage ৫ মিনিটের বেশি থাকলে তবেই expand করবে।</div></details></div>
+<div class="fix">ক্লাসের উদাহরণে বলা হয়েছে "100 MB-এর মধ্যে 10%-এর কম ফ্রি মানে 95 MB ব্যবহার"। হিসাবটা হবে: 100 MB-এর 10% = 10 MB। অর্থাৎ <b>90 MB-এর বেশি ব্যবহার হলেই</b> free space 10%-এর নিচে নামে। 95 MB ব্যবহার হলেও শর্ত পূরণ হয়, কিন্তু আসল সীমা 90 MB।</div>
+<a class="top" href="#toc">↑ সূচিপত্রে ফিরে যাও</a>
+
+<!-- ============ 5 ============ -->
+<h2 id="t5">৫. RDS Read Replica</h2>
+<div class="concept">
+<b>মূল ধারণা:</b> একটা server-এ read আর write দুটো হলে চাপ খুব বেশি পড়ে। তাই <b>Master-Slave architecture</b> করা হয়: Master-এ write ও read দুটোই হয়, Slave (Read Replica)-তে শুধু read। On-premises-এ এটা নিজে বানাতে হয়, RDS এটা automatically দেয়।
+</div>
+
+<div class="q"><p>একটা মাত্র MySQL server দিয়ে read ও write দুটোই করালে সমস্যা কী? সমাধান কী?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">একটা server-এর উপর অনেক বেশি চাপ পড়ে। সমাধান হলো <b>Master-Slave architecture</b> বা Read Replica: একটা master থাকবে, আর দুই বা তার বেশি slave (read instance) থাকবে।</div></details></div>
+
+<div class="q"><p>Master-Slave architecture-এ কোন query কোথায় যায়?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans"><ul>
+<li><b>Read query</b> (যেমন <code>SELECT</code>) যায় Read Replica (slave)-তে। Master থেকেও read করা যায়।</li>
+<li><b>Write query</b> (<code>CREATE/INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>) যায় <b>শুধু Master</b>-এ।</li>
+</ul>অর্থাৎ read সব জায়গা থেকে হয়, write শুধু master-এ।</div></details></div>
+<div class="fix">ক্লাসে মুখে বলা হয়েছে "সিলেক্ট কোয়েরিগুলো রাইট থেকে নিবে" আর "ক্রিয়েট রিড, সরি ক্রিয়েট আপডেট ডিলিট"। সঠিক: <b>SELECT যায় Read Replica-তে</b>, আর <b>INSERT/CREATE, UPDATE, DELETE যায় Master-এ</b>।</div>
+
+<div class="q"><p>RDS-এ master থেকে read replica-তে replication কীভাবে হয়?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans"><b>Asynchronous</b> ভাবে, <b>Eventual Consistency</b> সহ।</div></details></div>
+
+<div class="q"><p>Strong Consistency আর Eventual Consistency-র পার্থক্য কী?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans"><ul>
+<li><b>Strong Consistency:</b> write হওয়ার সাথে সাথেই read replica-তে data চলে আসে। তখনই কেউ read করলে updated data পায়।</li>
+<li><b>Eventual Consistency:</b> সাথে সাথে আসে না, কিছুটা সময় লাগে। RDS-এ replication এভাবে হয়।</li>
+</ul></div></details></div>
+
+<div class="q"><p>RDS-এ সর্বোচ্চ কয়টা Read Replica রাখা যায়?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">সর্বোচ্চ <b>১৫টা</b>। ১টা master আর ১৫টা read replica মিলিয়ে মোট ১৬টা instance-এর একটা cluster হয়।</div></details></div>
+
+<div class="q"><p>Read Replica কোথায় কোথায় রাখা যায়?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans"><ul>
+<li>একই Availability Zone-এ (single AZ)</li>
+<li>বিভিন্ন Availability Zone-এ (cross-AZ), high availability-র জন্য</li>
+<li>অন্য region-এ (cross-region)</li>
+</ul></div></details></div>
+<div class="fix">ক্লাসে Mumbai-এর AZ হিসেবে "এপি সাউথ ওয়ান, এপি সাউথ টু, এপি সাউথ থ্রি" বলা হয়েছে। আসলে <b>ap-south-1</b> হলো Mumbai <b>region</b>-এর নাম, আর এর AZ-গুলো হলো <b>ap-south-1a, ap-south-1b, ap-south-1c</b>।</div>
+
+<div class="q"><p>Cross-region read replica কেন রাখব? একটা উদাহরণ দাও।</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">অন্য region-এর ইউজারদের request-response time (<b>latency</b>) কমানোর জন্য। যেমন: master আর replica আছে Mumbai (India) region-এ, কিন্তু USA-তেও ইউজার আছে। তখন US region-এ একটা read replica রাখলে তাদের latency কমে যাবে।</div></details></div>
+
+<div class="q"><p>Analytics চালানোর ক্ষেত্রে Read Replica-র সুবিধা কী?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">Analytics অনেক বেশি read-intensive। Master-এ চালালে master-এর উপর চাপ বেড়ে যায়, আর সাধারণ ইউজারের read/write traffic-এ প্রভাব পড়ে। Read replica-তে analytics চালালে মূল database-এ কোনো প্রভাব পড়ে না।</div></details></div>
+
+<div class="q"><p>Read Replica-র network cost কেমন?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">সাধারণত AWS-এ এক AZ থেকে অন্য AZ-এ data transfer হলে চার্জ লাগে। কিন্তু RDS Read Replica <b>একই region-এর ভিন্ন AZ</b>-এ থাকলে replication-এর জন্য <b>কোনো চার্জ নেই</b>। তবে <b>এক region থেকে অন্য region</b>-এ data গেলে চার্জ লাগে, সেটা ফ্রি না।</div></details></div>
+<a class="top" href="#toc">↑ সূচিপত্রে ফিরে যাও</a>
+
+<!-- ============ 6 ============ -->
+<h2 id="t6">৬. RDS Multi-AZ (Disaster Recovery)</h2>
+<div class="concept">
+<b>মূল ধারণা:</b> Standard RDS ডিফল্টভাবে <b>single AZ</b>-এ থাকে। Multi-AZ চালু করলে অন্য AZ-এ একটা <b>Standby Replica</b> তৈরি হয়, যেটা শুধু backup হিসেবে বসে থাকে। Master down হলে একই DNS বা URL দিয়েই standby কাজ শুরু করে।
+</div>
+
+<div class="q"><p>Database মাত্র একটা AZ-এ থাকলে সমস্যা কী?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">তখন সেটা highly available না। সেই AZ কোনো কারণে down হলে পুরো database চলে যায়। Multi-AZ-এ একটা AZ down হলেও অন্য AZ টিকে থাকে।</div></details></div>
+
+<div class="q"><p>Multi-AZ চালু করলে কী হয়? Replication কোন পদ্ধতিতে হয়?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">Master একটা AZ-এ থাকে, আরেকটা AZ-এ একটা <b>Standby Replica</b> তৈরি হয়। Master থেকে standby-তে replication হয় <b>Synchronous</b> পদ্ধতিতে।</div></details></div>
+
+<div class="q"><p>Standby Replica-তে কি query চালানো যায়?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">না। Standby কোনো endpoint দেয় না, তাই এতে কোনো query চালানো যায় না। এটা শুধু backup হিসেবে বসে থাকে।</div></details></div>
+
+<div class="q"><p>Master down হলে Multi-AZ-এ কী ঘটে?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">Master-এর endpoint যে DNS দেয়, সেই <b>একই DNS</b> থেকে request এখন standby-তে যেতে শুরু করে। Standby তখন মূল database হিসেবে কাজ করে। URL একই থাকে, অ্যাপ্লিকেশনে কিছু বদলাতে হয় না।</div></details></div>
+
+<div class="q"><p>Single-AZ-এ database বানানোর পর Multi-AZ-এ যাওয়া যায় কি? Downtime হবে?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">হ্যাঁ, খুব সহজে Single-AZ থেকে Multi-AZ-এ যাওয়া যায়, <b>কোনো downtime ছাড়াই</b>।</div></details></div>
+
+<div class="q"><p>Read Replica আর Multi-AZ Standby-র মধ্যে মূল পার্থক্য কী?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">
+<table><tr><th></th><th>Read Replica</th><th>Multi-AZ Standby</th></tr>
+<tr><td>Replication</td><td>Asynchronous (eventual consistency)</td><td>Synchronous</td></tr>
+<tr><td>Read query</td><td>করা যায় (endpoint থাকে)</td><td>করা যায় না (endpoint নেই)</td></tr>
+<tr><td>উদ্দেশ্য</td><td>Read load কমানো, latency কমানো, analytics</td><td>Disaster recovery বা backup (failover)</td></tr>
+<tr><td>সংখ্যা</td><td>সর্বোচ্চ ১৫টা</td><td>অন্য AZ-এ ১টা standby</td></tr>
+</table></div></details></div>
+<a class="top" href="#toc">↑ সূচিপত্রে ফিরে যাও</a>
+
+<!-- ============ 7 ============ -->
+<h2 id="t7">৭. RDS Custom</h2>
+<div class="concept">
+<b>মূল ধারণা:</b> সাধারণ RDS-এ underlying EC2-তে হাত দেওয়া যায় না। <b>RDS Custom</b> চালু করলে সেই EC2-তে access পাওয়া যায়, SSH-সহ। তবে এটা শুধু <b>Oracle</b> আর <b>Microsoft SQL Server</b>-এ চলে।
+</div>
+
+<div class="q"><p>RDS Custom চালু করলে কী কী করা যায়?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans"><ul>
+<li>RDS-এর underlying EC2 instance-এ access পাওয়া যায়, <b>SSH</b> করা যায়</li>
+<li>OS configure করা যায়</li>
+<li>Database customize করা যায়, settings বদলানো যায়</li>
+<li>নিজে patch install করা যায়</li>
+<li>Native feature enable করা যায়</li>
+</ul></div></details></div>
+
+<div class="q"><p>RDS Custom কোন কোন database-এর সাথে compatible? PostgreSQL-এ কি চালু করা যায়?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">শুধু <b>Oracle</b> এবং <b>Microsoft SQL Server</b>। PostgreSQL-এ RDS Custom চালু করা যায় না।</div></details></div>
+<a class="top" href="#toc">↑ সূচিপত্রে ফিরে যাও</a>
+
+<!-- ============ 8 ============ -->
+<h2 id="t8">৮. Amazon Aurora: মূল ধারণা</h2>
+<div class="concept">
+<b>মূল ধারণা:</b> Aurora হলো AWS-এর <b>proprietary</b> (open source না) relational database, শুধু <b>MySQL ও PostgreSQL</b> compatible। AWS-optimized হওয়ায় অনেক দ্রুত, তবে খরচ RDS-এর চেয়ে প্রায় ২০% বেশি।
+</div>
+
+<div class="q"><p>Aurora কী? এটা কি open source?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">Aurora হলো AWS-এর proprietary technology, open source না। এটা AWS-optimized relational database service, যা অনেক দ্রুত।</div></details></div>
+
+<div class="q"><p>Aurora কোন কোন database engine সাপোর্ট করে? Oracle কি সাপোর্ট করে?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">শুধু <b>MySQL</b> এবং <b>PostgreSQL</b>। Oracle বা অন্য কোনো engine সাপোর্ট করে না (ক্লাসের শেষের প্রশ্নোত্তরে এটা নিশ্চিত করা হয়েছে)।</div></details></div>
+
+<div class="q"><p>RDS-এর তুলনায় Aurora-তে performance কত গুণ বেশি?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans"><ul><li>MySQL: RDS-এর চেয়ে <b>৫ গুণ</b> বেশি</li><li>PostgreSQL: RDS-এর চেয়ে <b>৩ গুণ</b> বেশি</li></ul></div></details></div>
+
+<div class="q"><p>Aurora-র storage কত থেকে কত পর্যন্ত scale করতে পারে?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans"><b>10 GB থেকে 128 TB</b> পর্যন্ত, খুব দ্রুত ও efficiently।</div></details></div>
+
+<div class="q"><p>Aurora-তে কয়টা replica রাখা যায়? Replication lag কেমন?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">সর্বোচ্চ <b>১৫টা</b> replica (RDS-এর মতোই)। তবে replication অনেক দ্রুত, <b>millisecond</b>-এর মধ্যে হয়।</div></details></div>
+
+<div class="q"><p>Failover-এর ক্ষেত্রে Aurora আর RDS-এর পার্থক্য কী? খরচ কেমন?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">RDS-এর মতো Aurora-তেও failover আছে, তবে Aurora-রটা আরও দ্রুত। এত সুবিধার জন্য খরচ RDS-এর চেয়ে প্রায় <b>২০% বেশি</b>।</div></details></div>
+<a class="top" href="#toc">↑ সূচিপত্রে ফিরে যাও</a>
+
+<!-- ============ 9 ============ -->
+<h2 id="t9">৯. Aurora High Availability ও Self-Healing</h2>
+<div class="concept">
+<b>মূল ধারণা:</b> Aurora ব্যাকগ্রাউন্ডে data-র <b>৬টা কপি</b> রাখে: region-এর <b>৩টা AZ</b>-এ ২টা করে। ৬টার মধ্যে <b>৪টা</b> ঠিক থাকলে write হয়, <b>৩টা</b> ঠিক থাকলে read হয়।
+</div>
+
+<div class="q"><p>Aurora data-র কয়টা কপি রাখে, আর কোথায় রাখে?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">মোট <b>৬টা কপি</b>। যেমন Mumbai region-এ ৩টা AZ আছে, তাই প্রতিটা AZ-এ <b>২টা করে</b> কপি থাকে। অ্যাপ্লিকেশন যা write করে, সব ৩টা AZ-এ replicate হয়।</div></details></div>
+
+<div class="q"><p>৬টা কপির মধ্যে কয়টা available থাকলে Aurora write করতে পারে? আর read?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans"><ul><li><b>Write:</b> ৬টার মধ্যে অন্তত <b>৪টা</b> available থাকতে হবে। যেমন ৫ম ও ৬ষ্ঠ কপি নষ্ট হলেও write চলবে।</li><li><b>Read:</b> অন্তত <b>৩টা</b> available থাকলেই read করা যাবে।</li></ul></div></details></div>
+
+<div class="q"><p>Aurora-র Self-Healing সুবিধা কী?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">কোনো instance-এ data corrupt হলে, অন্য replica-তে সেই data থাকলে corrupt data automatically ঠিক (self-heal) হয়ে যায়।</div></details></div>
+
+<div class="q"><p>Aurora-র আরও কোন কোন high availability ও recovery ফিচার আছে?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans"><ul>
+<li>Peer-to-peer replication</li>
+<li>Cross-region replication support</li>
+<li><b>Backtrack:</b> PITR-এর মতো যেকোনো সময়ে data restore বা roll back করা যায়</li>
+<li>RDS-এর চেয়ে advanced monitoring option</li>
+</ul></div></details></div>
+<div class="fix">ক্লাসে "ব্যাক্র্যাক" শোনা গেছে। সঠিক নাম <b>Backtrack</b>।</div>
+<a class="top" href="#toc">↑ সূচিপত্রে ফিরে যাও</a>
+
+<!-- ============ 10 ============ -->
+<h2 id="t10">১০. Aurora Custom Endpoints</h2>
+<div class="concept">
+<b>মূল ধারণা:</b> সাধারণ master-slave সেটআপে একটা master endpoint থাকে, আর সব slave-এর জন্য একটা endpoint থাকে যেটা slave-গুলোর মধ্যে load balance করে। Aurora-র <b>Custom Endpoint</b> দিয়ে আলাদা আলাদা replica group-কে আলাদা endpoint দেওয়া যায়।
+</div>
+
+<div class="q"><p>সাধারণ master-slave architecture-এ client কীভাবে replica-তে query পাঠায়?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">Master-এর একটা endpoint থাকে। সব slave-এর জন্য আরেকটা endpoint থাকে। Client সেই endpoint-এ query পাঠায়, আর endpoint সব slave-এর মধ্যে load balance করে দেয়।</div></details></div>
+
+<div class="q"><p>Aurora Custom Endpoint কী? উদাহরণ দাও।</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">Writer endpoint master-এর জন্যই থাকে, সব write সেখানে হয়। কিন্তু read-এর জন্য ভিন্ন ভিন্ন endpoint বানানো যায়। উদাহরণ: ৪টা instance আছে, কয়েকটা <b>r3.large</b> আর কয়েকটা <b>r3.2xlarge</b>।
+<ul><li>সাধারণ read: একটা endpoint দিয়ে r3.large-এ পাঠানো হয়</li><li>বেশি intensive read (যেগুলো database-এর অনেক performance নেয়): বড় size-এর replica-গুলোকে আলাদা endpoint দিয়ে সেখানে পাঠানো হয়</li></ul>
+কোন ধরনের read কোন endpoint-এ যাবে, সেটা অ্যাপ্লিকেশন সাইডে ঠিক করা হয়।</div></details></div>
+<a class="top" href="#toc">↑ সূচিপত্রে ফিরে যাও</a>
+
+<!-- ============ 11 ============ -->
+<h2 id="t11">১১. Aurora Serverless</h2>
+<div class="concept">
+<b>মূল ধারণা:</b> underlying instance বা size নিয়ে কিছু ভাবতে হয় না। Database automatically চালু হয়, আর আসল ব্যবহার অনুযায়ী auto scale হয়। যত ব্যবহার, তত খরচ।
+</div>
+
+<div class="q"><p>Aurora Serverless-এর বৈশিষ্ট্যগুলো কী?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans"><ul>
+<li>Underlying instance নিয়ে কিছু ভাবতে হয় না</li>
+<li>Automatic database initiation</li>
+<li>Actual usage অনুযায়ী auto scaling: যত ব্যবহার, তত scale, এমনি এমনি scale হয় না</li>
+<li>Aurora-র size কত রাখবে, তা নিয়ে ভাবতে হয় না</li>
+</ul></div></details></div>
+
+<div class="q"><p>কখন Aurora Serverless ব্যবহার করব?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">যখন workload <b>unpredictable</b>, অর্থাৎ কত traffic আসবে জানা নেই। এটা ব্যবহার অনুযায়ী নিজে size বাড়ায় বা কমায়, তাই <b>capacity planning</b> লাগে না। আর <b>pay per use</b>: যতটুকু ব্যবহার, ততটুকু খরচ।</div></details></div>
+<div class="fix">ক্লাসে "আরডিএস যেরকম সার্ভারলেস ছিল অরা সেম সার্ভারলেস" আর "অরার সুবিধা কখন ইউজ করব" বলা হয়েছে। আসলে এগুলো <b>Aurora Serverless</b> (Aurora-র একটা আলাদা option)-এর বৈশিষ্ট্য। সাধারণ (provisioned) Aurora বা RDS-এ instance size নিজেকেই বাছতে হয়।</div>
+<a class="top" href="#toc">↑ সূচিপত্রে ফিরে যাও</a>
+
+<!-- ============ 12 ============ -->
+<h2 id="t12">১২. Global Aurora</h2>
+<div class="concept">
+<b>মূল ধারণা:</b> একটা <b>primary region</b>-এ read ও write দুটোই হয়, আর সর্বোচ্চ <b>৫টা secondary region</b>-এ শুধু read হয়। Region-গুলোর মধ্যে replication lag <b>১ সেকেন্ডের কম</b>।
+</div>
+
+<div class="q"><p>Global Aurora-তে primary region আর secondary region-এর কাজ কী?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">যে region-এ Aurora তৈরি করা হয় (যেমন Mumbai), সেটা <b>primary region</b>: সেখানে read ও write দুটোই হয়, আর write instance মাত্র একটা। <b>Secondary region</b>-এ শুধু <b>read-only</b> traffic আসে।</div></details></div>
+
+<div class="q"><p>Global Aurora-তে সর্বোচ্চ কয়টা secondary region রাখা যায়? প্রতিটা region-এ কয়টা replica?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">সর্বোচ্চ <b>৫টা secondary region</b>। প্রতিটা region-এ সর্বোচ্চ <b>১৬টা</b> replica (সাধারণ Aurora-তে ছিল ১৫টা)।</div></details></div>
+
+<div class="q"><p>Global Aurora-তে replication lag কত?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans"><b>১ সেকেন্ডের কম</b>। যেমন Mumbai-এর instance-এ write হলে Japan region-এর instance-এ সেটা পৌঁছাতে ১ সেকেন্ডেরও কম সময় লাগে।</div></details></div>
+
+<div class="q"><p>ক্লাসের উদাহরণ: মূল traffic India থেকে, কিছু traffic Singapore, Japan ও USA থেকে। Global Aurora কীভাবে সাজাবে?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">Mumbai হবে <b>primary region</b> (read ও write)। Latency কমাতে Japan, Singapore ও USA হবে <b>secondary region</b> (শুধু read)। Write সবসময় শুধু Mumbai-তে যাবে।</div></details></div>
+
+<div class="q"><p>Global Aurora কেন ব্যবহার করব?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">Disaster recovery plan-এর জন্য, latency কমানোর জন্য, আর failover-এর জন্য।</div></details></div>
+<a class="top" href="#toc">↑ সূচিপত্রে ফিরে যাও</a>
+
+<!-- ============ 13 ============ -->
+<h2 id="t13">১৩. Aurora Machine Learning</h2>
+<div class="concept">
+<b>মূল ধারণা:</b> Aurora database-কে AWS-এর ML service <b>SageMaker</b> ও <b>Comprehend</b>-এর সাথে সহজে integrate করা যায়।
+</div>
+
+<div class="q"><p>Aurora-র সাথে AWS-এর কোন দুটো ML service integrate করা যায়?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans"><b>Amazon SageMaker</b> এবং <b>Amazon Comprehend</b>।</div></details></div>
+
+<div class="q"><p>Aurora ML-এর use case কী কী?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">Ad targeting, product recommendation, fraud detection, sentiment analysis।</div></details></div>
+
+<div class="q"><p>ক্লাসের Facebook উদাহরণটা ব্যাখ্যা করো।</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">ইউজার Facebook-এ কোন ধরনের post বা video দেখছে, কোনটায় click করছে, সেই তথ্য Facebook নিজের database-এ রাখে (ধরা যাক Aurora-তে)। সেই data-র উপর SageMaker ও Comprehend ML model চালিয়ে বোঝে ইউজারকে কোন ধরনের ad বা post দেখানো যায়। তারপর একই ধরনের post বা ad দেখায়।</div></details></div>
+<a class="top" href="#toc">↑ সূচিপত্রে ফিরে যাও</a>
+
+<!-- ============ 14 ============ -->
+<h2 id="t14">১৪. RDS ও Aurora Backup</h2>
+<div class="concept">
+<b>মূল ধারণা:</b> দুই ধরনের backup আছে: <b>Automated</b> (প্রতিদিন full backup, প্রতি ৫ মিনিটে log backup, retention ১ থেকে ৩৫ দিন) আর <b>Manual DB Snapshot</b> (যতদিন ইচ্ছা রাখা যায়)। Aurora-তে automated backup বন্ধ করা যায় না।
+</div>
+
+<div class="q"><p>RDS-এর Automated Backup কীভাবে কাজ করে?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans"><ul>
+<li>প্রতিদিন পুরো database-এর backup নেয়, আমাদের ঠিক করা একটা <b>backup window</b>-এর মধ্যে</li>
+<li>PITR-এর জন্য <b>প্রতি ৫ মিনিটে</b> transaction log-এর backup নেয়, তাই শেষ ৫ মিনিট পর্যন্ত restore করা যায়</li>
+<li>Retention <b>১ থেকে ৩৫ দিন</b>, আমরা ঠিক করে দিতে পারি</li>
+</ul></div></details></div>
+
+<div class="q"><p>RDS-এ কত মিনিট আগ পর্যন্ত database restore করা যায়? কেন?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">শেষ <b>৫ মিনিট</b> পর্যন্ত, কারণ transaction log প্রতি ৫ মিনিটে backup হয়।</div></details></div>
+
+<div class="q"><p>Manual DB Snapshot কী? এটা EBS Snapshot-এর সাথে কীভাবে মেলে?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">নিজে থেকে backup নিতে চাইলে manual DB snapshot নিতে হয়, ঠিক EBS snapshot-এর মতো। EBS-এ snapshot রেখে ১০ দিন পর সেখান থেকে একই data-সহ নতুন volume বানাতাম। এখানেও RDS database-এর snapshot নিয়ে যতদিন ইচ্ছা রাখা যায়, পরে সেখান থেকে নতুন RDS instance তৈরি করা যায়।</div></details></div>
+
+<div class="q"><p>RDS ১০ দিন ব্যবহার হবে, তারপর এক মাস পর আবার লাগবে। Stop করে রাখা ভালো, নাকি অন্য উপায় আছে?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">Stop করে রাখলেও RDS-এর জন্য খরচ হয়। ভালো উপায় হলো: <b>snapshot নাও, RDS delete করো</b>, এক মাস পর snapshot থেকে নতুন RDS instance তৈরি করো। Snapshot-এর খরচ stop করে রাখার খরচের চেয়ে অনেক কম, তাই অনেক টাকা বাঁচে।</div></details></div>
+
+<div class="q"><p>Aurora Backup আর RDS Backup-এর পার্থক্য কী?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">প্রায় একই রকম: automated backup ১ থেকে ৩৫ দিন, manual snapshot নেওয়া যায়, PITR-এর মতো <b>Backtrack</b> আছে। মূল পার্থক্য হলো: RDS-এ automated backup <b>disable করা যায়</b>, কিন্তু Aurora-তে <b>disable করা যায় না</b>।</div></details></div>
+<a class="top" href="#toc">↑ সূচিপত্রে ফিরে যাও</a>
+
+<!-- ============ 15 ============ -->
+<h2 id="t15">১৫. Restore ও Migration অপশন</h2>
+<div class="concept">
+<b>মূল ধারণা:</b> Snapshot থেকে নতুন database বানানো যায়। On-premises MySQL-এর backup <b>S3</b>-এ রেখে সেখান থেকে RDS বা Aurora তৈরি করা যায়। Aurora-র জন্য backup নিতে হয় <b>Percona XtraBackup</b> দিয়ে।
+</div>
+
+<div class="q"><p>RDS বা Aurora-তে backup থেকে restore করার অপশনগুলো কী?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans"><ul>
+<li>Manual snapshot থেকে যখন ইচ্ছা নতুন database তৈরি করা</li>
+<li>On-premises database-এর backup S3-এ রেখে সেখান থেকে নতুন RDS বা Aurora instance তৈরি করা</li>
+</ul></div></details></div>
+
+<div class="q"><p>On-premises MySQL-কে RDS-এ নিতে চাইলে ধাপগুলো কী?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">
+<div class="flow">On-prem MySQL → database backup নাও → backup S3-এ রাখো → S3 থেকে restore করে নতুন RDS instance বানাও</div></div></details></div>
+
+<div class="q"><p>On-premises MySQL-কে Aurora-তে নিতে চাইলে কী করতে হবে? সাধারণ manual backup কি চলবে?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">সাধারণ manual backup চলবে না। <b>Percona XtraBackup</b> দিয়ে backup নিতে হবে।
+<div class="flow">On-prem MySQL → Percona XtraBackup দিয়ে backup → S3-এ রাখো → S3 থেকে নতুন Aurora instance বানাও</div></div></details></div>
+<div class="fix">ক্লাসে "পারকনা এক্সট্রা ব্যাকাপ" শোনা গেছে। সঠিক নাম <b>Percona XtraBackup</b>। আর এক জায়গায় "আরডিএস চলতেছে, সরি মাইসল" বলা হয়েছে; on-premises-এ চলছে <b>MySQL</b>।</div>
+
+<div class="q"><p>S3 কী (ক্লাসে যতটুকু বলা হয়েছে)?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">S3 হলো AWS-এর একটা <b>storage solution</b>, যেখানে বড় বড় data রাখা হয়। বিস্তারিত পরের module-এ।</div></details></div>
+<a class="top" href="#toc">↑ সূচিপত্রে ফিরে যাও</a>
+
+<!-- ============ 16 ============ -->
+<h2 id="t16">১৬. Aurora Cloning</h2>
+<div class="concept">
+<b>মূল ধারণা:</b> একটা Aurora database থেকে একই data-সহ আরেকটা database বানানো হলো Cloning। এটা <b>Copy-on-Write</b> protocol ব্যবহার করে, তাই snapshot-এর চেয়ে অনেক দ্রুত। এই ফিচার শুধু Aurora-তে আছে, RDS-এ নেই।
+</div>
+
+<div class="q"><p>Aurora Cloning কী? এটা কি RDS-এ আছে?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">একটা Aurora cluster বা database থেকে একই data-সহ আরেকটা database তৈরি করা। এটা শুধু Aurora-তে আছে, RDS-এ নেই। RDS-এ একই কাজ snapshot দিয়ে করতে হয়। Aurora-তেও snapshot দিয়ে করা যায়, কিন্তু cloning অনেক বেশি দ্রুত।</div></details></div>
+
+<div class="q"><p>Aurora Cloning কোন protocol ব্যবহার করে, আর এটা কীভাবে কাজ করে?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans"><b>Copy-on-Write</b> protocol। Clone করলে নতুন instance (২) পুরোনো instance (১)-এর <b>একই storage-এর একই data</b> access করে। কিছু copy করতে হয় না, তাই খুব দ্রুত হয়, এক click-এই নতুন instance তৈরি হয়ে যায়। দুটো আলাদা Aurora instance, কিন্তু আগের data shared থাকে।</div></details></div>
+
+<div class="q"><p>Clone করার পর instance ১ নতুন data লিখলে instance ২ কি সেটা দেখতে পাবে?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">না। Clone-এর পর ১ যা নতুন লেখে, শুধু ১ দেখে। ২ যা নতুন লেখে, শুধু ২ দেখে। Clone করার আগের পুরোনো data দুজনেই shared ভাবে access করতে পারে।</div></details></div>
+<a class="top" href="#toc">↑ সূচিপত্রে ফিরে যাও</a>
+
+<!-- ============ 17 ============ -->
+<h2 id="t17">১৭. RDS ও Aurora Security</h2>
+<div class="concept">
+<b>মূল ধারণা:</b> Encryption দুই ধরনের: <b>At-rest</b> (data যেখানে রাখা আছে, সেখানে encrypted কিনা) আর <b>In-flight</b> (data আসা-যাওয়ার পথে encrypted কিনা)। Network access নিয়ন্ত্রণ হয় <b>Security Group</b> দিয়ে। Log বেশিদিন রাখতে <b>CloudWatch</b>।
+</div>
+
+<div class="q"><p>At-rest আর In-flight encryption-এর পার্থক্য কী?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans"><ul><li><b>At-rest:</b> data যখন কোথাও রাখা আছে, তখন সেটা encrypted আছে কিনা</li><li><b>In-flight:</b> data যখন আসছে বা যাচ্ছে, যেমন EC2 থেকে Aurora বা RDS-এ write বা read-এর সময়, তখন encrypted আছে কিনা</li></ul></div></details></div>
+<div class="fix">ক্লাসে "টেস্ট" শোনা গেছে। সঠিক শব্দ হলো <b>At-rest</b> (এট রেস্ট)।</div>
+
+<div class="q"><p>RDS বা Aurora-তে at-rest encryption কি বাধ্যতামূলক? এটা কোন service আর কোন algorithm ব্যবহার করে?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">বাধ্যতামূলক না। চাইলে রাখা যায়, না চাইলে না। চালু করলে EBS-এর মতোই <b>AWS KMS</b> ব্যবহার করে, <b>AES-256</b> দিয়ে encrypt করে।</div></details></div>
+
+<div class="q"><p>Encryption ছাড়া একটা RDS বা Aurora বানিয়ে ফেলেছি। এখন encrypt করতে চাইলে কী করব?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">সরাসরি encrypt করা যায় না, একটু ঝামেলা আছে। EBS snapshot-এর মতো করতে হবে: database-এর <b>snapshot নাও</b>, তারপর সেই snapshot থেকে <b>encryption চালু করে</b> নতুন encrypted instance তৈরি করো।</div></details></div>
+
+<div class="q"><p>In-flight encryption কী?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">EC2 আর Aurora বা RDS-এর মধ্যে data যখন যায় (write) বা আসে (read), পুরো পথে data encrypted থাকে।</div></details></div>
+<div class="fix">ক্লাসে বলা হয়েছে in-flight data "অলওয়েজ / বাই ডিফল্ট ইনক্রিপ্টেড থাকবে"। আসলে RDS ও Aurora in-flight encryption (<b>SSL/TLS</b>) <b>সাপোর্ট করে</b>, কিন্তু client-কে SSL/TLS দিয়ে connect করতে হয়, অথবা database parameter দিয়ে SSL বাধ্যতামূলক করে দিতে হয়।</div>
+
+<div class="q"><p>RDS বা Aurora-তে network access কীভাবে নিয়ন্ত্রণ করা হয়? SSH কি করা যায়?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans"><b>Security Group</b> দিয়ে network access configure করা হয়। সাধারণভাবে SSH করা যায় না, শুধু <b>RDS Custom</b>-এ SSH করা যায়।</div></details></div>
+
+<div class="q"><p>RDS বা Aurora-র log বেশিদিন রাখতে ও monitor করতে কী করতে হবে?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">সাধারণভাবে একটা basic monitoring window পাওয়া যায়। কিন্তু <b>audit log</b> চালু করলে log আর metric <b>CloudWatch</b>-এ চলে যায়, বেশিদিন রাখা যায়, আর CloudWatch থেকে monitor করা যায়।</div></details></div>
+<a class="top" href="#toc">↑ সূচিপত্রে ফিরে যাও</a>
+
+<!-- ============ 18 ============ -->
+<h2 id="t18">১৮. RDS Proxy</h2>
+<div class="concept">
+<b>মূল ধারণা:</b> Proxy ছাড়া সব অ্যাপ্লিকেশন সরাসরি RDS-এ connect হয়। <b>RDS Proxy</b> থাকলে অ্যাপ্লিকেশনগুলো proxy-তে connect হয়, আর proxy database connection-গুলো <b>share</b> করে। ফলে database-এর চাপ কমে আর failover time ৬৬% পর্যন্ত কমে।
+</div>
+
+<div class="q"><p>RDS Proxy কী, আর এটা কীভাবে কাজ করে?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">RDS একটা proxy server তৈরি করে। Proxy RDS-এর সাথে connect থাকে, আর অ্যাপ্লিকেশনগুলো সরাসরি RDS-এ না গিয়ে proxy-তে connect হয়। এটা <b>shared DB connection</b>-এর একটা টুল।</div></details></div>
+
+<div class="q"><p>RDS Proxy-র সুবিধা কী?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans"><ul><li>Database-এর efficiency বাড়ে, stress কমে</li><li>Failover time কমে। যেমন Multi-AZ-এ RDS down হলে standby-তে failover হতে যে সময় লাগত, RDS Proxy থাকলে তা প্রায় <b>৬৬%</b> কম লাগে।</li></ul></div></details></div>
+
+<div class="q"><p>RDS Proxy কোন কোন database সাপোর্ট করে?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">MySQL, PostgreSQL, MariaDB, Microsoft SQL Server, এবং Aurora।</div></details></div>
+<a class="top" href="#toc">↑ সূচিপত্রে ফিরে যাও</a>
+
+<!-- ============ 19 ============ -->
+<h2 id="t19">১৯. Amazon ElastiCache</h2>
+<div class="concept">
+<b>মূল ধারণা:</b> ElastiCache হলো AWS-এর managed <b>caching solution</b>, <b>Redis</b> বা <b>Memcached</b> দিয়ে। Cache হলো <b>in-memory database</b>, তাই high performance আর low latency। বারবার আসা একই query-র উত্তর cache-এ রাখা হয়, ফলে database-এ চাপ কমে।<br>
+(নোট: শিক্ষক জানিয়েছেন RDS বা Aurora-র ডেমো দেখানো হবে না, কারণ পরীক্ষার জন্য দরকার নেই। চাইলে YouTube দেখে নিজের account-এ practice করা যায়।)
+</div>
+
+<div class="q"><p>Amazon ElastiCache কী? এতে কোন কোন technology ব্যবহার করা যায়?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">AWS-এর caching solution, যেখানে <b>Redis</b> বা <b>Memcached</b> ব্যবহার করা যায়। Provision করা, তৈরি করা, available রাখা, সব AWS manage করে।</div></details></div>
+<div class="fix">ক্লাসে "নেম ক্যাশ / মেন ক্যাশ / নেম ট্রাস্ট" শোনা গেছে। সঠিক নাম <b>Memcached</b> (মেমক্যাশড)।</div>
+
+<div class="q"><p>Cache কী? এটা কেন দ্রুত?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">Cache হলো <b>in-memory database</b>, তাই এটা high performance আর low latency দেয়। অ্যাপ্লিকেশন বারবার একই query করলে database-এর উপর চাপ বাড়ে। উত্তরটা cache-এ রেখে দিলে পরেরবার database-এ যেতে হয় না, cache থেকেই অনেক দ্রুত উত্তর আসে।</div></details></div>
+
+<div class="q"><p>ElastiCache-এর flow কেমন? (cache-এ থাকলে আর না থাকলে)</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">
+<div class="flow">অ্যাপ্লিকেশন প্রথমে ElastiCache চেক করে
+ ├─ উত্তর আছে (cache hit) → সেখান থেকেই দ্রুত response
+ └─ উত্তর নেই (cache miss) → database-এ query → উত্তর অ্যাপ্লিকেশনে আসে
+      → অ্যাপ্লিকেশন উত্তরটা ElastiCache-এ রেখে দেয়
+      → পরেরবার একই query হলে cache থেকেই পাবে</div></div></details></div>
+
+<div class="q"><p>ElastiCache-এর সুবিধা কী?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">Common query-গুলো cache-এ থাকে, তাই প্রতিবার query database-এ যায় না। ফলে database-এর চাপ কমে, আর response অনেক দ্রুত হয়।</div></details></div>
+
+<div class="q"><p>ElastiCache ব্যবহার করতে অ্যাপ্লিকেশন সাইডে কিছু করতে হয় কি?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">হ্যাঁ। Caching-এর জন্য অ্যাপ্লিকেশন সাইডে দরকারি <b>code পরিবর্তন</b> নিজেকেই করতে হয়।</div></details></div>
+
+<div class="q"><p>User session store করতে ElastiCache কীভাবে ব্যবহার হয়?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">ইউজার login করলে (যেমন Udemy-তে) তার session ElastiCache-এ রাখা হয়, ধরা যাক ১ ঘণ্টার জন্য। পরেরবার ঢুকলে অ্যাপ্লিকেশন চেক করে সময় শেষ হয়েছে কিনা। ১ ঘণ্টা না হলে ইউজার সরাসরি অ্যাপ্লিকেশন ব্যবহার করতে পারে। ১ ঘণ্টা পার হলে আবার login করতে বলে।</div></details></div>
+<a class="top" href="#toc">↑ সূচিপত্রে ফিরে যাও</a>
+
+<!-- ============ 20 ============ -->
+<h2 id="t20">২০. Redis বনাম Memcached</h2>
+<div class="concept">
+<b>মূল ধারণা:</b> <b>Redis</b> = high availability, replica, persistence, backup। <b>Memcached</b> = সহজ, multi-threaded, distributed cache, কোনো HA বা backup নেই।
+</div>
+
+<table>
+<tr><th>Redis</th><th>Memcached</th></tr>
+<tr><td>Multi-AZ, auto failover সহ</td><td>Multi-node, partitioning (sharding)-এর জন্য</td></tr>
+<tr><td>Read Replica রাখা যায়</td><td>High availability নেই</td></tr>
+<tr><td>Data durability: <b>AOF persistence</b></td><td>Data persistence নেই</td></tr>
+<tr><td>Backup ও restore করা যায়</td><td>Backup ও restore নেই</td></tr>
+<tr><td>Sets ও Sorted Sets সাপোর্ট করে</td><td>Multi-threaded architecture</td></tr>
+<tr><td>IAM Authentication আছে</td><td>Distributed architecture</td></tr>
+</table>
+
+<div class="q"><p>Redis-এর বৈশিষ্ট্যগুলো কী কী?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans"><ul>
+<li>Multi-AZ, auto failover সহ, তাই cache highly available রাখা যায়</li>
+<li>Read Replica রাখা যায়, RDS-এর মতো একটা master আর একাধিক read replica</li>
+<li>Data durability-র জন্য <b>AOF persistence</b></li>
+<li>Backup নেওয়া ও restore করা যায়</li>
+<li>Sets ও Sorted Sets সাপোর্ট করে</li>
+<li>IAM Authentication</li>
+</ul></div></details></div>
+
+<div class="q"><p>Redis data durability-র জন্য কোন ধরনের persistence ব্যবহার করে?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans"><b>AOF (Append Only File) persistence</b>।</div></details></div>
+<div class="exam">শিক্ষক বলেছেন: "এটা কি জানা লাগবে না, জাস্ট এডব্লিউএস ডকুমেন্টেশনে আছে, খেয়াল রাখা ভালো, <b>এক্সামে চলে আসতে পারে</b> যে রেডিস কি ধরনের পারসিস্টেন্স ইউজ করে।" উত্তর: <b>AOF</b>।</div>
+<div class="fix">ক্লাসে "এ অফ পারসিস্টেন্স" শোনা গেছে। সঠিক হলো <b>AOF = Append Only File</b>।</div>
+
+<div class="q"><p>Redis-এ IAM Authentication-এর সুবিধা কী?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">সাধারণত login করতে username আর password দিতে হয়। কিন্তু ইউজারকে IAM policy বা অ্যাপ্লিকেশনকে IAM role দেওয়া থাকলে username-password লাগে না। IAM দিয়েই Redis-এ authenticate করা যায়।</div></details></div>
+
+<div class="q"><p>Memcached-এর বৈশিষ্ট্যগুলো কী কী?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">Partitioning-এর জন্য multi-node, multi-threaded, distributed architecture। কোনো high availability নেই, data persistence নেই, backup ও restore নেই।</div></details></div>
+
+<div class="q"><p>পরীক্ষায় প্রশ্ন: "Caching solution highly available ও Multi-AZ রাখতে হবে।" কোনটা বেছে নেবে? আর যদি শুধু distributed architecture-এ একটা cache লাগে?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans"><ul><li>High availability বা Multi-AZ লাগলে: <b>Redis</b></li><li>এসব কিছু লাগবে না, শুধু distributed architecture-এ caching দরকার: <b>Memcached</b></li></ul></div></details></div>
+<div class="exam">শিক্ষক বলেছেন: "যদি আপনাদের কোশ্চেন আসে যে হাই এভেলেবিলিটি রাখবে, মাল্টি এজি রাখবে, তখন আপনারা বলবেন <b>রেডিস</b>। আর এরকম কিছুই প্রয়োজন নাই, ডিস্ট্রিবিউটেড আর্কিটেকচারে কেশিং সলিউশন প্রয়োজন, তখন <b>Memcached</b>।" তিনি আরও বলেছেন, পরীক্ষা মূলত থিওরি অংশ কভার করে, তাই এই ধরনের থিওরি মনে রাখলেই যথেষ্ট।</div>
+<a class="top" href="#toc">↑ সূচিপত্রে ফিরে যাও</a>
+
+<!-- ============ 21 ============ -->
+<h2 id="t21">২১. DNS কী ও কীভাবে কাজ করে</h2>
+<div class="concept">
+<b>মূল ধারণা:</b> <b>DNS = Domain Name System</b>। এটা মানুষের মনে রাখার মতো নাম (যেমন google.com)-কে IP address-এ রূপান্তর করে। IP মনে রাখা কঠিন, তাই নাম ব্যবহার করা হয়।
+</div>
+
+<div class="q"><p>DNS কী, আর এটা কেন দরকার?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">DNS = Domain Name System। এটা human-friendly নাম আর IP address-এর মধ্যে রূপান্তর করে। Google-এর IP কেউ মনে রাখতে চায় না, তাই DNS দিয়ে বলে দেওয়া হয় google.com কোন IP-তে আছে। ব্রাউজারে google.com লিখলে সেই IP-তে নিয়ে যায়।</div></details></div>
+
+<div class="q"><p>ব্রাউজারে <code>www.example.com</code> লিখলে DNS resolution-এর ধাপগুলো কী?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">
+<div class="flow">১. Request যায় Local DNS Server-এ (ISP-তে থাকে)
+   → সেখানে উত্তর (cache) থাকলে সরাসরি browser-এ যায়
+২. না থাকলে Local DNS → Root DNS Server:
+   "example.com চেনো?" → "চিনি না, .com-এর তথ্য আছে TLD DNS Server-এ"
+৩. Local DNS → TLD (Top Level Domain) DNS Server:
+   → "জানি না, তবে তথ্য আছে SLD DNS Server-এ"
+৪. Local DNS → SLD DNS Server:
+   → "হ্যাঁ, এই IP-তে যাও"
+৫. Local DNS এই IP আর domain নাম cache করে রাখে (পরেরবার নিজেই উত্তর দেবে)
+   এবং IP browser-কে পাঠায়
+৬. Browser সেই IP-তে web server-এর সাথে কথা বলে → example.com খোলে</div></div></details></div>
+
+<div class="q"><p>Local DNS Server উত্তর পাওয়ার পর সেটা cache করে কেন?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">যাতে পরেরবার একই request এলে root, TLD ও SLD-তে না গিয়ে নিজেই সরাসরি উত্তর দিতে পারে। কতক্ষণ cache রাখবে, সেটা ঠিক করে TTL (টপিক ২৫)।</div></details></div>
+<a class="top" href="#toc">↑ সূচিপত্রে ফিরে যাও</a>
+
+<!-- ============ 22 ============ -->
+<h2 id="t22">২২. Amazon Route 53</h2>
+<div class="concept">
+<b>মূল ধারণা:</b> Route 53 হলো AWS-এর <b>DNS service</b>। এতে domain কেনা বা register করা যায়, DNS record রাখা যায়, আর health check করা যায়। AWS <b>১০০% availability</b>-র গ্যারান্টি দেয়।
+</div>
+
+<div class="q"><p>Route 53 কী? এটা দিয়ে কী কী করা যায়?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">Route 53 হলো AWS-এর DNS service। এটা দিয়ে:
+<ul><li>Domain register বা কেনা যায় (এটা domain registrar-ও)</li><li>Domain-এর record রাখা যায়, অর্থাৎ এই domain-এ গেলে কোথায় যাবে</li><li>Health check করা যায়</li></ul></div></details></div>
+
+<div class="q"><p>Route 53-কে কেন "Fully Authoritative" DNS বলা হয়?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">কারণ আমরা, অর্থাৎ customer বা AWS admin, নিজেরাই DNS record update করতে পারি। Route 53 highly scalable ও highly available।</div></details></div>
+
+<div class="q"><p>Route 53-এর Health Check কী করে?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">যদি বলা থাকে example.com-এর জন্য একটা নির্দিষ্ট IP-তে যেতে হবে, Route 53 ক্রমাগত চেক করে সেই IP live আছে কিনা, ঠিক যেমন Load Balancer health check করে।</div></details></div>
+
+<div class="q"><p>Route 53-এর বিশেষ গ্যারান্টি কী?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">AWS গ্যারান্টি দেয় যে Route 53 সবসময় <b>১০০% সময়</b> available থাকবে, কখনো down হবে না।</div></details></div>
+
+<div class="q"><p>DNS resolution flow-তে Route 53 কোথায় বসে?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">TLD DNS Server দেখে যে domain-এর সব তথ্য Route 53-এ আছে, তখন বলে "Route 53-এর কাছে যাও"। অর্থাৎ Route 53 ওই domain-এর authoritative DNS server হিসেবে IP দিয়ে দেয়।</div></details></div>
+<a class="top" href="#toc">↑ সূচিপত্রে ফিরে যাও</a>
+
+<!-- ============ 23 ============ -->
+<h2 id="t23">২৩. Route 53 Record Types</h2>
+<div class="concept">
+<b>মূল ধারণা:</b> <b>A</b> মানে hostname থেকে IPv4, <b>AAAA</b> মানে hostname থেকে IPv6, <b>CNAME</b> মানে hostname থেকে আরেকটা hostname।
+</div>
+
+<div class="q"><p>A record কখন ব্যবহার করি?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">Domain বা hostname-এর সাথে <b>IPv4</b> address map করতে।</div></details></div>
+
+<div class="q"><p>IPv6 address map করতে কোন record লাগে?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans"><b>AAAA record</b> (চারটা A)।</div></details></div>
+<div class="fix">ক্লাসে "চারটা এ রেকর্ড" আর "সেকেন্ডটা" বলা হয়েছে। এর মানে <b>AAAA record</b> (Quad-A)।</div>
+
+<div class="q"><p>CNAME record কখন ব্যবহার করি? উদাহরণ দাও।</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">একটা hostname-এর সাথে <b>আরেকটা hostname</b> map করতে। যেমন Load Balancer একটা hostname (DNS name) দেয়। আমাদের domain-এর সাথে সেই hostname map করতে CNAME লাগে।</div></details></div>
+<div class="fix">ক্লাসে "লোড ব্যালেন্সারে একটা পোস্ট নেম দেয়" শোনা গেছে। সঠিক শব্দ <b>hostname</b> (Load Balancer-এর DNS name)।</div>
+<a class="top" href="#toc">↑ সূচিপত্রে ফিরে যাও</a>
+
+<!-- ============ 24 ============ -->
+<h2 id="t24">২৪. Hosted Zone (Public ও Private)</h2>
+<div class="concept">
+<b>মূল ধারণা:</b> Hosted Zone হলো record-এর একটা সংগ্রহ, যেখানে বলা থাকে কোনো domain-এ গেলে traffic কোথায় ও কীভাবে যাবে। এটা দুই ধরনের: <b>Public</b> (পুরো internet-এর জন্য) আর <b>Private</b> (শুধু AWS account বা VPC-র ভেতরে)।
+</div>
+
+<div class="q"><p>Hosted Zone কী?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">Record-এর এমন একটা সংগ্রহ, যেখানে বলা থাকে কোনো domain-এ গেলে traffic কোথায় এবং কীভাবে পাঠাতে হবে।</div></details></div>
+
+<div class="q"><p>Public আর Private Hosted Zone-এর পার্থক্য কী?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans"><ul><li><b>Public:</b> record internet-এর মাধ্যমে সারা বিশ্বে available, যেমন google.com</li><li><b>Private:</b> শুধু নিজের AWS account-এর ভেতরে, অর্থাৎ account-এর VPC-র ভেতরে available</li></ul></div></details></div>
+
+<div class="q"><p>কখন Private Hosted Zone তৈরি করব?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">যখন অ্যাপ্লিকেশন শুধু নিজের organization-এর ভেতরে ব্যবহার হবে এবং public-এ available রাখা হবে না।</div></details></div>
+
+<div class="q"><p>প্রতিটা Hosted Zone-এর খরচ কত?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">প্রতি hosted zone-এর জন্য <b>মাসে $0.50</b> (৫০ সেন্ট)।</div></details></div>
+<div class="fix">ক্লাসে বলা হয়েছে "প্রতিটা হোস্টেড জোনে <b>50 ডলার</b> করে পেমেন্ট"। সঠিক হলো <b>$0.50 (৫০ সেন্ট) প্রতি মাসে</b>, প্রতিটা hosted zone-এর জন্য।</div>
+<a class="top" href="#toc">↑ সূচিপত্রে ফিরে যাও</a>
+
+<!-- ============ 25 ============ -->
+<h2 id="t25">২৫. TTL (Time To Live)</h2>
+<div class="concept">
+<b>মূল ধারণা:</b> Local DNS server একটা record (যেমন example.com = 9.10.11.12) <b>কতক্ষণ cache করে রাখবে</b>, সেটা ঠিক করে TTL। TTL Route 53 থেকে সেট করা হয়।
+</div>
+
+<div class="q"><p>TTL কী? Route 53-এ এর ভূমিকা কী?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">TTL = Time To Live। Local DNS server খুঁজে পাওয়া record (যেমন example.com = 9.10.11.12) কতক্ষণ cache করে রাখবে, সেটা TTL ঠিক করে। আমরা Route 53 থেকে TTL সেট করে দিই, যেমন ৬০ সেকেন্ড বা ১০ দিন।</div></details></div>
+
+<div class="q"><p>TTL ৬০ সেকেন্ড আর ১০ দিন হলে কী পার্থক্য হবে?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans"><ul><li><b>৬০ সেকেন্ড:</b> ৬০ সেকেন্ড পর local DNS-এর record আর valid থাকে না। কেউ আবার request করলে আবার খুঁজে বের করতে হয়।</li><li><b>১০ দিন:</b> ১০ দিন পর্যন্ত যে কেউ domain ব্রাউজ করলে cache থেকেই উত্তর পায়।</li></ul></div></details></div>
+
+<div class="q"><p>Route 53-এর খরচ কোন কোন জিনিসের উপর হয়?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">Hosted zone-এর জন্য একটা খরচ, আর <b>query</b>-র জন্য একটা খরচ। নির্দিষ্ট পরিমাণ query-র জন্য নির্দিষ্ট চার্জ, তাই যত বেশি query Route 53-এ যাবে, তত বেশি চার্জ।</div></details></div>
+
+<div class="q"><p>High TTL (যেমন ৪৮ ঘণ্টা)-এর সুবিধা ও অসুবিধা কী?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans"><ul>
+<li><b>সুবিধা:</b> Route 53-এ traffic বা query কম যায়, বারবার কেউ জিজ্ঞেস করে না, তাই <b>খরচ কম</b>।</li>
+<li><b>অসুবিধা:</b> Record বদলালে (যেমন IP পরিবর্তন হলে) client ৪৮ ঘণ্টা পর্যন্ত জানবেই না, পুরোনো IP-তেই request করতে থাকবে। Cache invalidate হওয়ার পর Route 53 থেকে নতুন record পাবে।</li>
+</ul></div></details></div>
+
+<div class="q"><p>Low TTL-এর সুবিধা ও অসুবিধা কী?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans"><ul><li><b>সুবিধা:</b> Record বদলালে client দ্রুত নতুন record পায়, পুরোনো record-এ আটকে থাকার সমস্যা হয় না।</li><li><b>অসুবিধা:</b> বারবার Route 53-এ query যায়, তাই <b>অনেক বেশি চার্জ</b> হয়।</li></ul></div></details></div>
+<a class="top" href="#toc">↑ সূচিপত্রে ফিরে যাও</a>
+
+<!-- ============ 26 ============ -->
+<h2 id="t26">২৬. ক্লাসের শেষে প্রশ্নোত্তর ও পরীক্ষার তথ্য</h2>
+<div class="concept">
+<b>মূল ধারণা:</b> একজন ছাত্র জানতে চেয়েছিলেন Aurora-তে Oracle চলে কিনা, আর replication-এর জন্য আলাদা কিছু configure করতে হয় কিনা। পরীক্ষার সময় ও পদ্ধতি নিয়েও আলোচনা হয়েছে।
+</div>
+
+<div class="q"><p>Aurora কি Oracle সাপোর্ট করে? MySQL বা Postgres ছাড়া অন্য database হলে Aurora ব্যবহার করা যাবে?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">না। Aurora শুধু <b>MySQL</b> ও <b>PostgreSQL</b> সাপোর্ট করে। অন্য database হলে Aurora ব্যবহার করা সম্ভব না।</div></details></div>
+
+<div class="q"><p>Oracle-এ replication বা clustering-এর জন্য Data Guard-এর মতো আলাদা জিনিস configure করতে হয়। Aurora-তে কি এসব করতে হবে?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans">না। Aurora-তে Amazon-এর নিজস্ব replication technology দিয়ে সব replication <b>automatically</b> হয়। আলাদা করে কিছু configure করতে হয় না, latency নিয়েও ভাবতে হয় না।</div></details></div>
+
+<div class="q"><p>পরীক্ষা কখন ও কীভাবে হবে?</p>
+<details><summary>উত্তর দেখো</summary><div class="ans"><ul>
+<li><b>Route 53</b> module আর তারপর <b>S3</b> module শেষ হলে, এ পর্যন্ত যা পড়ানো হয়েছে সব মিলিয়ে পরীক্ষা। আশা করা হচ্ছে <b>দুই ক্লাস পর</b>।</li>
+<li>ক্লাস টাইমে হবে না, কারণ তাহলে content কভার করতে দেরি হবে। ক্লাস টাইমের বাইরে হবে।</li>
+<li>Google Form-এর মতো <b>MCQ</b> ফর্ম। একটা নির্দিষ্ট তারিখের মধ্যে available থাকবে, countdown timer থাকবে, আর <b>একবারই</b> দেওয়া যাবে।</li>
+<li>কোন দিন বা সময় সুবিধা হয়, শিক্ষক ছাত্রদের কাছ থেকে জেনে নিয়ে ঠিক করবেন।</li>
+</ul></div></details></div>
+<a class="top" href="#toc">↑ সূচিপত্রে ফিরে যাও</a>
+
+<!-- ============ 27 ============ -->
+<h2 id="t27">২৭. Quick Revision Cheat Sheet</h2>
+<table>
+<tr><th>বিষয়</th><th>মনে রাখার পয়েন্ট</th></tr>
+<tr><td>Load Balancer</td><td>ALB = Layer 7, NLB = Layer 4 (target-এ ALB রাখা যায়), GWLB = নিজের firewall বা appliance (GENEVE 6081), CLB</td></tr>
+<tr><td>SNI</td><td>একাধিক SSL certificate, একাধিক website</td></tr>
+<tr><td>Connection Draining</td><td>Unhealthy instance সরানোর আগে চলমান request শেষ করার সময়</td></tr>
+<tr><td>Auto Scaling</td><td>Vertical = size বাড়ে, Horizontal = সংখ্যা বাড়ে; Launch Template (আগে Launch Configuration); Predictive = AWS ML</td></tr>
+<tr><td>CloudWatch</td><td>AWS monitoring: logs + metrics</td></tr>
+<tr><td>RDS</td><td>Relational Database Service (managed); MySQL, PostgreSQL, MariaDB, Oracle, SQL Server, Aurora; SSH নেই</td></tr>
+<tr><td>PITR</td><td>Transaction log থেকে নির্দিষ্ট সময়ে restore; log backup প্রতি ৫ মিনিটে</td></tr>
+<tr><td>Storage Auto Scaling</td><td>Free &lt; ১০% + ৫ মিনিট ধরে + শেষ modification থেকে ৬ ঘণ্টা</td></tr>
+<tr><td>Read Replica</td><td>সর্বোচ্চ ১৫টা, <b>Async</b>, eventual consistency; same AZ, cross-AZ বা cross-region; same region-এ cross-AZ replication ফ্রি, cross-region-এ চার্জ</td></tr>
+<tr><td>Multi-AZ</td><td>Standby, <b>Sync</b>, endpoint নেই (read হয় না); failover-এ একই DNS; single থেকে multi-AZ zero downtime</td></tr>
+<tr><td>RDS Custom</td><td>EC2 বা OS access ও SSH; শুধু <b>Oracle ও SQL Server</b></td></tr>
+<tr><td>Aurora</td><td>Proprietary; MySQL (৫ গুণ) ও PostgreSQL (৩ গুণ); 10 GB থেকে 128 TB; ১৫ replica, ms lag; RDS-এর চেয়ে প্রায় ২০% বেশি খরচ</td></tr>
+<tr><td>Aurora HA</td><td>৬ কপি, ৩ AZ; write-এ ৪/৬, read-এ ৩/৬; self-healing; Backtrack</td></tr>
+<tr><td>Aurora Custom Endpoint</td><td>Read-এর ধরন অনুযায়ী ভিন্ন size-এর replica group-এ আলাদা endpoint</td></tr>
+<tr><td>Aurora Serverless</td><td>Unpredictable workload, capacity planning লাগে না, pay per use</td></tr>
+<tr><td>Global Aurora</td><td>১টা primary (read ও write) + সর্বোচ্চ ৫টা secondary (read-only); lag &lt; ১ সেকেন্ড; প্রতি region-এ ১৬ replica</td></tr>
+<tr><td>Aurora ML</td><td>SageMaker ও Comprehend: ad targeting, recommendation, fraud detection, sentiment analysis</td></tr>
+<tr><td>Backup</td><td>Automated ১ থেকে ৩৫ দিন (RDS-এ disable করা যায়, Aurora-তে যায় না); manual snapshot; দীর্ঘ বিরতিতে stop না করে snapshot নিয়ে delete করাই সস্তা</td></tr>
+<tr><td>Migration</td><td>On-prem MySQL থেকে S3 হয়ে RDS; Aurora-র জন্য <b>Percona XtraBackup</b> থেকে S3 হয়ে Aurora</td></tr>
+<tr><td>Aurora Cloning</td><td>Copy-on-Write, snapshot-এর চেয়ে দ্রুত, শুধু Aurora-তে</td></tr>
+<tr><td>Security</td><td>At-rest: ঐচ্ছিক, KMS, AES-256 (পরে encrypt করতে snapshot থেকে encrypted copy); In-flight: SSL/TLS; Security Group; audit log থেকে CloudWatch</td></tr>
+<tr><td>RDS Proxy</td><td>Shared connection; failover time ৬৬% কম; MySQL, PostgreSQL, MariaDB, SQL Server, Aurora</td></tr>
+<tr><td>ElastiCache</td><td>In-memory cache, Redis বা Memcached; DB-র চাপ কমায়; session store; অ্যাপ্লিকেশনে code বদলাতে হয়</td></tr>
+<tr><td>Redis</td><td>Multi-AZ, failover, replica, <b>AOF</b>, backup ও restore, sets ও sorted sets, IAM auth; HA লাগলে এটা</td></tr>
+<tr><td>Memcached</td><td>Multi-node partitioning, multi-threaded; HA, persistence, backup নেই</td></tr>
+<tr><td>DNS Flow</td><td>Local DNS (ISP), তারপর Root, তারপর TLD, তারপর SLD (Route 53), IP পাওয়ার পর cache</td></tr>
+<tr><td>Route 53</td><td>Authoritative DNS, domain registrar, health check, ১০০% availability SLA</td></tr>
+<tr><td>Records</td><td>A = IPv4, AAAA = IPv6, CNAME = hostname থেকে hostname (যেমন LB)</td></tr>
+<tr><td>Hosted Zone</td><td>Public (internet) বা Private (VPC-র ভেতরে); মাসে $0.50 প্রতি zone</td></tr>
+<tr><td>TTL</td><td>High: খরচ কম কিন্তু বদল দেরিতে পৌঁছায়; Low: বদল দ্রুত পৌঁছায় কিন্তু খরচ বেশি</td></tr>
+</table>
+<a class="top" href="#toc">↑ সূচিপত্রে ফিরে যাও</a>
+
+</div>
+
+<button class="btn" id="toggleAll" onclick="toggleAll()">সব উত্তর দেখো</button>
+<script>
+  let open = false;
+  function toggleAll(){
+    open = !open;
+    document.querySelectorAll('details').forEach(d => d.open = open);
+    document.getElementById('toggleAll').textContent = open ? 'সব উত্তর লুকাও' : 'সব উত্তর দেখো';
+  }
+</script>
+</body>
+</html>

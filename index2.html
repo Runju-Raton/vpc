@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Class 2 — IAM Policy, MFA, CLI, Roles ও EC2-এর শুরু</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--text:#1f2937;--muted:#6b7280;--blue:#e8f1ff;--blueb:#3b82f6;--yel:#fff8db;--yelb:#f59e0b;--red:#ffecec;--redb:#ef4444;--accent:#4f46e5}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Hind Siliguri","Noto Sans Bengali","Kalpurush","SolaimanLipi",system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.8;font-size:17px}
+.wrap{max-width:920px;margin:auto;padding:16px}
+header{background:linear-gradient(135deg,#7c3aed,#0ea5e9);color:#fff;padding:28px 22px;border-radius:16px;margin-bottom:16px}
+header h1{margin:0;font-size:1.6rem;line-height:1.4}
+header p{margin:.4rem 0 0;opacity:.92}
+.card{background:var(--card);border-radius:14px;padding:18px 22px;margin:18px 0;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.instr{border-left:6px solid var(--accent);font-weight:600}
+.legend p{margin:.3rem 0}
+.note{background:#eef2ff;border-left:6px solid var(--accent);padding:10px 16px;border-radius:10px}
+.note ul{margin:.3rem 0;padding-left:1.2rem}
+h2{margin-top:0;color:#1e3a8a;font-size:1.3rem;line-height:1.5}
+.concept{background:var(--blue);border-left:6px solid var(--blueb);padding:12px 18px;border-radius:10px;margin:10px 0 18px}
+.concept h3{margin:0 0 6px;font-size:1.05rem;color:#1d4ed8}
+.concept ul{margin:.2rem 0;padding-left:1.2rem}
+.q{border:1px solid #e5e7eb;border-radius:10px;padding:12px 16px;margin:12px 0;background:#fff}
+.q.hot{background:var(--yel);border:1.5px solid var(--yelb)}
+.fix{background:var(--red);border:1.5px solid var(--redb);border-radius:10px;padding:12px 16px;margin:12px 0}
+.fix .wrong{color:#991b1b}
+.fix .right{color:#065f46}
+details summary{cursor:pointer;color:var(--accent);font-weight:700;margin-top:6px;user-select:none}
+details[open] summary{margin-bottom:6px}
+details>div{background:#f8fafc;border-radius:8px;padding:8px 12px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.95rem;margin:8px 0}
+th,td{border:1px solid #cbd5e1;padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#dbeafe}
+code{background:#eef2f7;padding:1px 6px;border-radius:4px;font-family:Consolas,"Courier New",monospace;font-size:.88em}
+pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5}
+.top{display:inline-block;margin-top:12px;font-size:.92rem;color:var(--accent);text-decoration:none;font-weight:600}
+.toc ol{padding-left:1.5rem;margin:.3rem 0}
+.toc a{color:var(--accent);text-decoration:none}
+.toc a:hover{text-decoration:underline}
+.cheat ul{padding-left:1.2rem}
+.cheat li{margin:.25rem 0}
+@media(max-width:600px){body{font-size:16px}.card{padding:14px}header h1{font-size:1.25rem}h2{font-size:1.15rem}}
+</style>
+</head>
+<body>
+<div class="wrap" id="top">
+
+<header>
+  <h1>Class 2: IAM Policy, MFA, CLI/SDK/CloudShell, IAM Role ও EC2-এর শুরু</h1>
+  <p>AWS Certified Solutions Architect – Associate (SAA-C03) প্রস্তুতি · শিক্ষক: মোহাম্মদ আকিফ</p>
+</header>
+
+<div class="card instr">প্রতিটা topic-এ আগে ছোট করে মূল ধারণা, তারপর প্রশ্ন। প্রথমে নিজে উত্তর ভাবো, তারপর "উত্তর দেখো" তে ক্লিক করো।</div>
+
+<div class="card legend">
+  <p>🟨 হলুদ বক্স = পরীক্ষায় আসার সম্ভাবনা বেশি (শিক্ষক নিজে বলেছেন)।</p>
+  <p>🟥 লাল বক্স = ক্লাসে মুখে বলতে গিয়ে যেটা একটু উল্টাপাল্টা হয়েছিল, তার সঠিক রূপ।</p>
+</div>
+
+<div class="card note">
+  <b>📝 পরীক্ষা নিয়ে শিক্ষকের নির্দেশনা</b>
+  <ul>
+    <li>পরীক্ষায় JSON policy বা CLI command <b>লিখতে বলবে না</b>। পরীক্ষা MCQ। একটা JSON policy দেখিয়ে জিজ্ঞেস করবে কেন কাজ করছে না, policy পড়ে বুঝতে পারতে হবে।</li>
+    <li>IAM থেকে প্রশ্ন মূলত আসে <b>Policy</b> থেকে, তারপর <b>User বনাম Role</b> থেকে।</li>
+    <li><b>Role বনাম Policy</b> খুব গুরুত্বপূর্ণ, অনেকে এখানে গুলিয়ে ফেলে।</li>
+    <li>Keyword দেখে tool চেনা: "account-level, user credential report" মানে Credential Report। "user-এর access বা permission দেখা" মানে Access Advisor। Console-এ কোথায় পাওয়া যায় তা জিজ্ঞেস করবে না।</li>
+    <li>"Script দিয়ে instance প্রথমবার চালুর সময় কাজ অটোমেট করা" (EC2 User Data) ধরনের প্রশ্ন <b>অবশ্যই আসবে</b>।</li>
+    <li>EC2 storage-এর দুই ধরন (hardware-attached বনাম network-attached) খুব গুরুত্বপূর্ণ।</li>
+    <li>IAM-এর জন্য slide আর লেকচারই যথেষ্ট। বেশি পড়তে চাইলে AWS documentation দেখো।</li>
+  </ul>
+</div>
+
+<nav class="card toc">
+  <h2>📚 সূচিপত্র</h2>
+  <ol>
+    <li><a href="#t1">আগের ক্লাসের রিভিউ ও তিনটা সহজ terminology (EC2, S3, Policy)</a></li>
+    <li><a href="#t2">IAM User তৈরি ও Tagging</a></li>
+    <li><a href="#t3">Policy তৈরি (Visual Editor), Attach ও Group-এ Admin access</a></li>
+    <li><a href="#t4">Multi-Factor Authentication (MFA)</a></li>
+    <li><a href="#t5">JSON Policy পড়তে শেখা (৫টা উদাহরণ)</a></li>
+    <li><a href="#t6">AWS Access-এর উপায়: Console, CLI, SDK ও Access Key</a></li>
+    <li><a href="#t7">AWS CloudShell</a></li>
+    <li><a href="#t8">IAM Role</a></li>
+    <li><a href="#t9">IAM Security Tools: Credential Report ও Access Advisor</a></li>
+    <li><a href="#t10">EC2 পরিচিতি ও Storage Options</a></li>
+    <li><a href="#t11">Private IP, Public IP ও Elastic IP</a></li>
+    <li><a href="#t12">Security Group, User Data ও Launch Demo</a></li>
+    <li><a href="#t13">EC2 Instance Types ও Naming</a></li>
+    <li><a href="#t14">Career, Market ও পরীক্ষা নিয়ে প্রশ্নোত্তর</a></li>
+    <li><a href="#t15">Quick Revision Cheat Sheet</a></li>
+  </ol>
+</nav>
+
+<!-- ========== T1 ========== -->
+<section id="t1" class="card">
+  <h2>১. আগের ক্লাসের রিভিউ ও তিনটা সহজ terminology</h2>
+  <div class="concept">
+    <h3>মূল ধারণা</h3>
+    <ul>
+      <li>আগের ক্লাসে পড়া হয়েছে: AWS কী, account তৈরি, Global Infrastructure (Region, AZ, Data Center, Edge Location/PoP), Console overview, আর IAM (user, group, policy)।</li>
+      <li>IAM module-এ আছে User, Group, Policy (আর পরে Role ইত্যাদি)। User-কে একা permission দেওয়া যায়, অথবা Group-এ রেখে Group-কে দেওয়া যায়।</li>
+    </ul>
+    <div class="tw"><table>
+      <tr><th>শব্দ</th><th>আপাতত সহজ অর্থ</th></tr>
+      <tr><td><b>EC2</b></td><td>দূরে রাখা একটা কম্পিউটার বা VM। যেমন USA-তে রেখে আসা ল্যাপটপ, যা AWS দেখাশোনা করে আর আমরা internet দিয়ে ব্যবহার করি।</td></tr>
+      <tr><td><b>S3</b></td><td>AWS-এর storage সমাধান। ছবি, ভিডিও, ডকুমেন্ট রাখার জায়গা, internet দিয়ে access করা যায়।</td></tr>
+      <tr><td><b>Policy</b></td><td>Permission: user বা group কী করতে পারবে।</td></tr>
+    </table></div>
+  </div>
+
+  <div class="q"><b>প্রশ্ন ১:</b> আগের ক্লাসে Global Infrastructure-এ কী কী বিষয় পড়া হয়েছিল?
+    <details><summary>উত্তর দেখো</summary><div>AWS Region, Availability Zone, Data Center, আর Edge Location বা Points of Presence। এরপর Console overview আর IAM।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ২:</b> অনেক user-কে একসাথে permission দেওয়ার সবচেয়ে সহজ উপায় কী, আর permission দেওয়ার জিনিসটাকে কী বলে?
+    <details><summary>উত্তর দেখো</summary><div>একটা <b>Group</b> বানিয়ে সব user যোগ করে Group-কে permission দেওয়া। Permission দেওয়ার এই জিনিসটাকে বলে <b>IAM Policy</b>।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৩:</b> শিক্ষকের সহজ উপমায় EC2 আর S3 কী?
+    <details><summary>উত্তর দেখো</summary><div>EC2 হলো দূরে রাখা কম্পিউটার বা VM, যেমন USA-তে রেখে আসা ল্যাপটপ যা AWS manage করে আর তুমি বাংলাদেশ থেকে internet দিয়ে ব্যবহার করো। S3 হলো storage, যেখানে ছবি, ভিডিও আর ডকুমেন্ট রাখা যায়। এটা তোমার ল্যাপটপে লাগানো না, AWS কোথাও রেখেছে, internet দিয়ে access হয়।</div></details></div>
+
+  <div class="fix"><b>🟥 সংশোধন (শিক্ষক নিজেও বলেছেন উপমাগুলো "একদম accurate না"):</b><br>
+    <span class="wrong">❌ উপমা:</span> "S3 মানে একটা হার্ডডিস্ক ভাবুন।" "S3 bucket মানে ফোল্ডার।"<br>
+    <span class="right">✅ সঠিক:</span> S3 হলো <b>Object Storage</b>। এটাকে hard disk-এর মতো EC2-তে লাগিয়ে OS চালানো যায় না, সেটার জন্য আছে EBS (Block storage)। <b>Bucket</b> হলো object রাখার একটা container, অনেকটা ফোল্ডারের মতো দেখায়, কিন্তু ভেতরে আসলে কোনো আসল ফোল্ডার নেই। path-এর মতো অংশগুলোকে বলে "prefix"।
+  </div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ========== T2 ========== -->
+<section id="t2" class="card">
+  <h2>২. IAM User তৈরি ও Tagging</h2>
+  <div class="concept">
+    <h3>মূল ধারণা</h3>
+    <ul>
+      <li>IAM → Users → <b>Create user</b> → username (যেমন test-001)।</li>
+      <li>"Provide user access to the AWS Management Console" না দিলে user তৈরি থাকবে, কিন্তু console-এ ঢুকতে পারবে না।</li>
+      <li>"I want to create an IAM user" → Autogenerated password → "Must create new password at next sign-in" (ডেমোতে বন্ধ)।</li>
+      <li><b>Tag</b> = Key-Value লেবেল, যেমন <code>role = intern</code>। খুঁজতে আর চিনতে সুবিধা দেয়।</li>
+      <li>Password শুধু একবারই দেখায়, তাই <b>.csv ডাউনলোড</b> করে রাখতে হয়।</li>
+    </ul>
+  </div>
+
+  <div class="q"><b>প্রশ্ন ১:</b> User বানানোর সময় "Provide user access to the AWS Management Console" টিক না দিলে কী হবে?
+    <details><summary>উত্তর দেখো</summary><div>User তৈরি হবে, কিন্তু console-এ login করতে পারবে না। web UI দিয়ে কিছুই করতে পারবে না।</div></details></div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ২:</b> ১০০ জন user-এর মধ্যে শুধু intern-দের আলাদা করে list করতে কী ব্যবহার করবে?
+    <details><summary>উত্তর দেখো</summary><div><b>Tag</b> (Key-Value pair), যেমন <code>role = intern</code>। পরে "role = intern" দিয়ে filter করলেই তাদের পাওয়া যাবে। Tag রাখা বাধ্যতামূলক না, তবে ভালো অভ্যাস।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৩:</b> User তৈরির পর password কতবার দেখা যায়? কী করা উচিত?
+    <details><summary>উত্তর দেখো</summary><div>শুধু <b>একবার</b>। পেজ থেকে বের হলে আর দেখা যায় না। তাই <b>.csv ফাইল ডাউনলোড</b> করে রাখা উচিত, যাতে sign-in URL, username আর password থাকে।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৪:</b> User-কে permission দেওয়ার দুই উপায় কী?
+    <details><summary>উত্তর দেখো</summary><div>১) User-কে সরাসরি policy attach করা। ২) User-কে এমন Group-এ যোগ করা যেখানে policy attach করা আছে। (Existing user থেকে permission copy করার option-ও আছে)</div></details></div>
+
+  <div class="fix"><b>🟥 সংশোধন:</b><br>
+    <span class="wrong">❌ ক্লাসে বলা হয়েছে:</span> "Tag আমার পারমিশনের ক্ষেত্রে কোনো কিছু ইফেক্ট ফেলবে না।"<br>
+    <span class="right">✅ সঠিক:</span> সাধারণভাবে tag শুধু চেনার আর organize করার জন্য, এটা ঠিক। তবে চাইলে policy-র <b>Condition</b>-এ tag ব্যবহার করে permission নিয়ন্ত্রণ করা যায়, যাকে বলে ABAC (Attribute-Based Access Control)। যেমন "শুধু যেসব EC2-তে <code>team=dev</code> tag আছে সেগুলোই চালু করা যাবে।" Tag ব্যবহার করে খরচ আলাদা করে দেখাও যায় (cost allocation)।
+  </div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ========== T3 ========== -->
+<section id="t3" class="card">
+  <h2>৩. Policy তৈরি (Visual Editor), Attach ও Group-এ Admin access</h2>
+  <div class="concept">
+    <h3>মূল ধারণা</h3>
+    <ul>
+      <li>IAM → Policies → <b>Create policy</b> → Visual editor বা JSON।</li>
+      <li>Visual-এ: Service বাছো (EC2) → <b>Effect</b>: Allow/Deny → <b>Actions</b>: All EC2 actions, বা List/Read/Write/Permissions management/Tagging আলাদা আলাদা → <b>Resources</b>: All বা নির্দিষ্ট → (ঐচ্ছিক) <b>Request conditions</b>, যেমন শুধু Mumbai Region বা MFA থাকলে।</li>
+      <li>নাম দেওয়া (যেমন <code>dipti-ec2-all</code>), বিবরণ, tag → Create। এটা হয় <b>Customer managed</b>।</li>
+      <li>Users → user → Permissions → <b>Add permissions</b> → policy attach করা। অথবা "Create inline policy"।</li>
+      <li><b>নিয়ম:</b> একই action-এ Allow আর Deny দুটো থাকলে <b>Deny জেতে</b> (explicit deny সবসময় আগে)।</li>
+    </ul>
+  </div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ১:</b> একটা policy-তে EC2-র সব action Allow করা হলো, আরেকটা অংশে EC2-র সব Write action Deny করা হলো। ফলাফল কী?
+    <details><summary>উত্তর দেখো</summary><div>User <b>Write ছাড়া বাকি সব</b> (List, Read, Tagging ইত্যাদি) করতে পারবে। কারণ AWS-এ <b>explicit Deny সবসময় Allow-কে হারায়</b>।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ২:</b> Visual editor-এ "Actions" ভাগে কোন কোন ধরনের permission level দেখা যায়?
+    <details><summary>উত্তর দেখো</summary><div>List, Read, Write, Permissions management, Tagging। CRUD (Create, Read, Update, Delete)-এর মতো করে আলাদা আলাদা বাছা যায়, অথবা "All actions" নেওয়া যায়।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৩:</b> Policy-তে "Resources" কী? Intern-কে শুধু QA-র server-এ permission দিতে চাইলে কী করবে?
+    <details><summary>উত্তর দেখো</summary><div>EC2 service-এর ভেতরের নির্দিষ্ট জিনিস (প্রতিটা VM বা instance) হলো resource। "All" দিলে সব VM-এ permission যায়। Intern-এর ক্ষেত্রে Resources-এ নির্দিষ্টভাবে শুধু QA server-গুলো দিতে হবে, production-এরগুলো না।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৪:</b> Policy-র "Request conditions" দিয়ে কী কী শর্ত দেওয়া যায় (শিক্ষকের উদাহরণ)?
+    <details><summary>উত্তর দেখো</summary><div>যেমন: শুধু India (Mumbai) Region-এর EC2-তে কাজ করা যাবে, অথবা user MFA দিয়ে login করে থাকলেই কাজ করতে পারবে। শিক্ষক পরে বিস্তারিত দেখাবেন।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৫:</b> নিজের বানানো policy আর AWS-এর আগে থেকে বানানো policy list-এ কী নামে দেখায়?
+    <details><summary>উত্তর দেখো</summary><div>নিজের বানানো = <b>Customer managed</b>। AWS-এর বানানো (যেমন AdministratorAccess) = <b>AWS managed</b>।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৬:</b> শুধু EC2 policy থাকা user console-এ কী দেখে? তাকে AdministratorAccess থাকা Group-এ যোগ করলে কী বদলায়?
+    <details><summary>উত্তর দেখো</summary><div>শুধু EC2 permission থাকলে অন্য dashboard-এ "Access denied" দেখায়। EC2 dashboard-এও কিছু API error আসে, কারণ পাশে চলা সম্পর্কিত service (যেমন Load Balancer, Auto Scaling) আলাদা service, ওগুলোর permission নেই। AdministratorAccess Group-এ যোগ হলে সব error চলে যায়, খরচ বা billing পর্যন্ত দেখা যায়। পুরো admin হয়ে যায় (admin-এর মধ্যে EC2 permission তো আছেই)।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৭:</b> ডেমো শেষে শিক্ষক Region কেন Sydney থেকে Mumbai করলেন? Account পেজে কী দেখালেন?
+    <details><summary>উত্তর দেখো</summary><div>Mumbai আমাদের কাছে, তাই request-response দ্রুত হয়। Account পেজে Bills, Payments, Credits, <b>Budgets</b> দেখালেন। একটা বাজেট বানানো আছে যাতে খরচ $1 হলেই warning আসে। খরচের সীমা ঠিক করে notification পাওয়া যায়, এটা পরে দেখাবেন।</div></details></div>
+
+  <div class="fix"><b>🟥 সংশোধন:</b><br>
+    <span class="wrong">❌ ক্লাসে বলা হয়েছে:</span> "ভিজুয়ালি ড্র্যাগ এন্ড ড্রপের মাধ্যমে পলিসি ক্রিয়েট করা যায়।"<br>
+    <span class="right">✅ সঠিক:</span> Visual editor-এ drag-and-drop নেই। Dropdown আর checkbox দিয়ে service, action, resource বাছতে হয়, আর AWS পেছনে JSON বানিয়ে দেয়।
+  </div>
+  <div class="fix"><b>🟥 সংশোধন:</b><br>
+    <span class="wrong">❌ ক্লাসে বলা হয়েছে:</span> "Request conditions আপনাদের এক্সামের সাথে এলাইন না।"<br>
+    <span class="right">✅ সঠিক:</span> Condition লেখা বা মুখস্থ করতে হবে না, কিন্তু SAA-C03-এ policy পড়ার প্রশ্নে condition থাকতে পারে। যেমন <code>aws:MultiFactorAuthPresent</code> (MFA থাকলেই অনুমতি), <code>aws:SourceIp</code> (নির্দিষ্ট IP থেকে), <code>aws:RequestedRegion</code> (নির্দিষ্ট Region-এ)। দেখে মানে বুঝতে পারাটা দরকার।
+  </div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ========== T4 ========== -->
+<section id="t4" class="card">
+  <h2>৪. Multi-Factor Authentication (MFA)</h2>
+  <div class="concept">
+    <h3>মূল ধারণা</h3>
+    <ul>
+      <li>MFA = username আর password-এর পরে আরেকটা code বা device দিয়ে নিশ্চিত করা। এতে বাড়তি নিরাপত্তা আসে।</li>
+      <li>IAM → user → Security credentials → <b>Assign MFA device</b> → device-এর নাম দিয়ে ধরন বাছতে হয়।</li>
+    </ul>
+    <div class="tw"><table>
+      <tr><th>MFA ধরন</th><th>কী</th></tr>
+      <tr><td>Authenticator App</td><td>ফোনের app (Google Authenticator, Authy, Microsoft Authenticator)। <b>সবচেয়ে সহজ ও ফ্রি</b></td></tr>
+      <tr><td>Security Key (Passkey)</td><td>Pen drive-এর মতো হার্ডওয়্যার, যেমন YubiKey (third-party physical device)। কিনতে হয়</td></tr>
+      <tr><td>Hardware TOTP Token</td><td>ছোট screen-ওয়ালা যন্ত্র, যেখানে code ভাসে। কিনতে হয়</td></tr>
+    </table></div>
+  </div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ১:</b> AWS-এ MFA-র জন্য কোন ৩ ধরনের device ব্যবহার করা যায়? সবচেয়ে সহজ আর ফ্রি কোনটা?
+    <details><summary>উত্তর দেখো</summary><div>১) <b>Authenticator app</b> (ফোনে), ২) <b>Security key</b> (যেমন YubiKey), ৩) <b>Hardware TOTP token</b>। সবচেয়ে সহজ আর ফ্রি হলো Authenticator app।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ২:</b> Authenticator app দিয়ে MFA সেটআপের ধাপ কী?
+    <details><summary>উত্তর দেখো</summary><div>Assign MFA → device-এর নাম → Authenticator app → Next → স্ক্রিনে <b>QR code</b> আসে → ফোনের app দিয়ে scan → app পর পর <b>দুটো code</b> দেখায় → দুটো বসিয়ে "Add MFA"। এরপর app-এ AWS-এর নামে একটা entry তৈরি হয়, যেখানে code নিয়মিত বদলায়। পরের login-এ password দেওয়ার পর app থেকে code দিতে হয়।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৩:</b> ক্লাসে Google Authenticator আর Authy-র পার্থক্য কী বলা হয়েছিল?
+    <details><summary>উত্তর দেখো</summary><div>শিক্ষক বলেছিলেন Google Authenticator শুধু এক ফোনে থাকে, আর Authy একসাথে ফোন আর কম্পিউটারে রাখা যায়, তাই ফোন না থাকলেও login করা যায়। (এই তথ্য এখন পুরোনো, নিচের লাল বক্স দেখো)</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৪:</b> Security key দিয়ে MFA কীভাবে কাজ করে?
+    <details><summary>উত্তর দেখো</summary><div>Pen drive-এর মতো একটা হার্ডওয়্যারে key রাখা থাকে। username আর password দেওয়ার পর device-টা লাগিয়ে বা touch করে নিশ্চিত করতে হয়। এটা আলাদা করে কিনতে হয়।</div></details></div>
+
+  <div class="fix"><b>🟥 সংশোধন:</b><br>
+    <span class="wrong">❌ ক্লাসে বলা হয়েছে:</span> "অথি মোস্ট প্রবাবলি মাইক্রোসফট।" "Google Authenticator শুধু ফোনে থাকে, Authy দিয়ে কম্পিউটারেও রাখা যায়।" "প্রতি ১০ সেকেন্ড পর পর কোড চেঞ্জ হয়।"<br>
+    <span class="right">✅ সঠিক:</span> <b>Authy-র মালিক Twilio</b>, Microsoft না। Microsoft-এর app হলো <b>Microsoft Authenticator</b>। Twilio ২০২৪-এ Authy-র desktop app বন্ধ করে দিয়েছে, তাই "কম্পিউটারেও Authy" এখন আর সঠিক না। অন্যদিকে Google Authenticator এখন Google account দিয়ে একাধিক device-এ code sync করতে পারে। আর TOTP code সাধারণত প্রতি <b>৩০ সেকেন্ডে</b> বদলায়। বাড়তি তথ্য: একজন IAM user-এ সর্বোচ্চ ৮টা MFA device যুক্ত করা যায়।
+  </div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ========== T5 ========== -->
+<section id="t5" class="card">
+  <h2>৫. JSON Policy পড়তে শেখা (৫টা উদাহরণ)</h2>
+  <div class="concept">
+    <h3>মূল ধারণা: JSON policy-র কাঠামো</h3>
+    <ul>
+      <li><b>Version</b>: policy ভাষার version, সবসময় <code>"2012-10-17"</code>।</li>
+      <li><b>Statement</b>: এক বা একাধিক নিয়মের ব্লক। প্রতিটায় থাকে:
+        <ul>
+          <li><b>Effect</b>: <code>Allow</code> (করতে পারবে) বা <code>Deny</code> (পারবে না)</li>
+          <li><b>Action</b>: কী কাজ, যেমন <code>ec2:*</code> (* = সব, regex-এর মতো), <code>s3:GetObject</code></li>
+          <li><b>Resource</b>: কোন জিনিসে, যেমন <code>*</code> বা নির্দিষ্ট <b>ARN</b></li>
+        </ul></li>
+      <li><b>ARN = Amazon Resource Name</b>: AWS-এর প্রতিটা জিনিসের ইউনিক নাম।</li>
+    </ul>
+  </div>
+
+  <p><b>Policy ১:</b> EC2-তে সব কিছু</p>
+<pre>{
+  "Version": "2012-10-17",
+  "Statement": [
+    { "Effect": "Allow", "Action": "ec2:*", "Resource": "*" }
+  ]
+}</pre>
+  <p><b>Policy ২:</b> চালু করা যাবে, মোছা যাবে না</p>
+<pre>{
+  "Version": "2012-10-17",
+  "Statement": [
+    { "Effect": "Allow", "Action": "ec2:RunInstances",       "Resource": "*" },
+    { "Effect": "Deny",  "Action": "ec2:TerminateInstances", "Resource": "*" }
+  ]
+}</pre>
+  <p><b>Policy ৩:</b> নির্দিষ্ট ৩টা instance (ARN দিয়ে)</p>
+<pre>{
+  "Version": "2012-10-17",
+  "Statement": [
+    { "Effect": "Allow", "Action": "ec2:RunInstances",
+      "Resource": ["arn:aws:ec2:ap-south-1:111122223333:instance/i-aaa",
+                   "arn:aws:ec2:ap-south-1:111122223333:instance/i-bbb",
+                   "arn:aws:ec2:ap-south-1:111122223333:instance/i-ccc"] },
+    { "Effect": "Deny", "Action": "ec2:TerminateInstances",
+      "Resource": ["...একই ৩টা ARN..."] }
+  ]
+}</pre>
+  <p><b>Policy ৪:</b> একটা S3 bucket</p>
+<pre>{
+  "Version": "2012-10-17",
+  "Statement": [
+    { "Effect": "Allow",
+      "Action": ["s3:ListBucket", "s3:GetBucketLocation"],
+      "Resource": "arn:aws:s3:::my-bucket" },
+    { "Effect": "Allow", "Action": "s3:*",
+      "Resource": "arn:aws:s3:::my-bucket/*" }
+  ]
+}</pre>
+  <p><b>Policy ৫:</b> মিশ্র (EC2 describe + দুটো bucket-এ S3)</p>
+<pre>{
+  "Version": "2012-10-17",
+  "Statement": [
+    { "Effect": "Allow",
+      "Action": ["ec2:DescribeInstances", "ec2:DescribeRegions", "ec2:DescribeTags"],
+      "Resource": "*" },
+    { "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject", "s3:ListBucket"],
+      "Resource": ["arn:aws:s3:::bucket-a", "arn:aws:s3:::bucket-a/*",
+                   "arn:aws:s3:::bucket-b", "arn:aws:s3:::bucket-b/*"] }
+  ]
+}</pre>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ১:</b> JSON policy-র Statement-এর তিনটা মূল অংশ কী কী?
+    <details><summary>উত্তর দেখো</summary><div><b>Effect</b> (Allow/Deny), <b>Action</b> (কোন কাজ), <b>Resource</b> (কোন জিনিসের উপর)। উপরে থাকে <b>Version</b>।</div></details></div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ২:</b> ARN-এর পূর্ণরূপ কী, আর এটা কেন দরকার?
+    <details><summary>উত্তর দেখো</summary><div><b>Amazon Resource Name।</b> AWS-এ যা-ই বানাও (instance, bucket, user), প্রতিটা একটা ইউনিক ARN পায়। Policy-তে নির্দিষ্ট resource ধরতে ARN লাগে। গঠন: <code>arn:aws:service:region:account-id:resource</code>।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৩:</b> <code>"Action": "ec2:*"</code> আর <code>"Resource": "*"</code> একসাথে মানে কী (Policy ১)?
+    <details><summary>উত্তর দেখো</summary><div>এই user সব EC2 resource-এ EC2-র <b>সব কাজ</b> করতে পারবে। <code>*</code> মানে regex-এর মতো "সবকিছু"।</div></details></div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ৪:</b> Policy ২-এর মতো permission পাওয়া user কী পারবে, কী পারবে না?
+    <details><summary>উত্তর দেখো</summary><div>VM (instance) <b>চালু করতে পারবে</b> (RunInstances), কিন্তু <b>Terminate করতে (মুছতে) পারবে না</b>, কারণ সেটা Deny।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৫:</b> Policy ৩-এ আগের policy-র তুলনায় নতুন কী?
+    <details><summary>উত্তর দেখো</summary><div>Resource-এ <code>*</code> না দিয়ে <b>নির্দিষ্ট ৩টা instance-এর ARN</b> দেওয়া হয়েছে। Allow আর Deny শুধু ওই ৩টা instance-এ প্রযোজ্য। ক্লাসের ARN-গুলো ছিল ডেমো নাম, আসল instance বানালে আসল ARN পাওয়া যায়।</div></details></div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ৬ (পরীক্ষার ধরন):</b> একজন user-কে একটা S3 bucket-এর ছবি দেখার permission দেওয়া হলো, কিন্তু সে দেখতে পাচ্ছে না। policy-তে <code>s3:GetObject</code> আছে। কী কী কারণে হতে পারে?
+    <details><summary>উত্তর দেখো</summary><div>শিক্ষকের উদাহরণ: <b>Resource-এ অন্য bucket-এর নাম</b> দেওয়া আছে, তাই action ঠিক থাকলেও ভুল bucket-এ permission গেছে। আরও সাধারণ কারণ: GetObject object-এর উপর কাজ করে, তাই Resource-এ <code>arn:aws:s3:::bucket/*</code> লাগবে, শুধু <code>arn:aws:s3:::bucket</code> দিলে হবে না। অথবা কোথাও explicit Deny আছে।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৭:</b> Policy ৪-এ প্রথম আর দ্বিতীয় statement-এর Resource আলাদা কেন?
+    <details><summary>উত্তর দেখো</summary><div>প্রথমটা <b>bucket</b>-এর উপর (<code>arn:aws:s3:::my-bucket</code>): bucket-এর ভেতরের জিনিস list করা আর bucket-এর location জানা। দ্বিতীয়টা bucket-এর ভেতরের <b>সব object</b>-এর উপর (<code>my-bucket/*</code>): ভেতরের ফাইলে সব কাজ (create, read, update, delete)। মানে "শুধু এই bucket-এর ভেতরে সব করতে পারবে"।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৮:</b> JSON policy paste করে Visual tab-এ গেলে কী দেখা যায়?
+    <details><summary>উত্তর দেখো</summary><div>JSON-এ যা লেখা, Visual editor-এ সেটাই UI আকারে দেখা যায়। যেমন Policy ৫ paste করলে List থেকে ৩টা action (DescribeInstances, DescribeRegions, DescribeTags) টিক দেওয়া দেখায়। এরপর Next → নাম → Create করলেই policy তৈরি, তারপর user বা group-এ attach।</div></details></div>
+
+  <div class="fix"><b>🟥 সংশোধন:</b><br>
+    <span class="wrong">❌ ক্লাসে বলা হয়েছে:</span> "Version এডবএস প্রোভাইডেড, কনস্ট্যান্ট, কখনো চেঞ্জ হয় না।"<br>
+    <span class="right">✅ সঠিক:</span> Version মানে policy লেখার ভাষার version, তারিখ না। সবসময় <code>"2012-10-17"</code> লিখবে (এটাই বর্তমান)। পুরোনো একটা <code>"2008-10-17"</code> আছে, কিন্তু সেটা ব্যবহার না করাই নিয়ম।
+  </div>
+  <div class="fix"><b>🟥 সংশোধন:</b><br>
+    <span class="wrong">❌ ক্লাসে বলা হয়েছে:</span> "লিস্ট করার পারমিশন দিলে লেখা থাকত <code>ec2:ListInstance</code>।"<br>
+    <span class="right">✅ সঠিক:</span> EC2-তে instance দেখার action-এর নাম <code>ec2:DescribeInstances</code>। EC2-তে "List" নামের action খুব কম, বেশিরভাগই "Describe..."।
+  </div>
+  <div class="fix"><b>🟥 সংশোধন:</b><br>
+    <span class="wrong">❌ ক্লাসে বলা হয়েছে:</span> "VM স্টপ হয়ে গেছে, তো <code>RunInstances</code> পারমিশন দিয়ে শুধু এই তিনটা VM রান করতে পারব।"<br>
+    <span class="right">✅ সঠিক:</span> <code>ec2:RunInstances</code> মানে <b>নতুন instance launch করা</b>। থেমে থাকা (stopped) instance আবার চালু করার action হলো <code>ec2:StartInstances</code>, আর থামানো <code>ec2:StopInstances</code>। মোছা হলো <code>ec2:TerminateInstances</code>।
+  </div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ========== T6 ========== -->
+<section id="t6" class="card">
+  <h2>৬. AWS Access-এর উপায়: Console, CLI, SDK ও Access Key</h2>
+  <div class="concept">
+    <h3>মূল ধারণা</h3>
+    <div class="tw"><table>
+      <tr><th>উপায়</th><th>কীভাবে</th><th>কী লাগে</th></tr>
+      <tr><td>Management Console</td><td>Browser-এর ওয়েবসাইট (UI)</td><td>Username + Password (+MFA)</td></tr>
+      <tr><td>AWS CLI</td><td>নিজের কম্পিউটারের terminal থেকে command</td><td>Access Key ID + Secret Access Key</td></tr>
+      <tr><td>AWS SDK</td><td>Program-এর code থেকে (Python, Java ইত্যাদি)</td><td>Access Key ID + Secret Access Key</td></tr>
+    </table></div>
+    <ul>
+      <li>Access key বানানো: IAM → user → <b>Security credentials</b> → Access keys → Create → use case "CLI" → Create। Secret <b>শুধু একবার</b> দেখায়, তাই .csv ডাউনলোড করে রাখো।</li>
+      <li>CLI install: AWS documentation থেকে (এখন <b>Version 2</b>)। Windows-এ installer, Linux-এ এক command। Terminal-এ <code>aws</code> লিখলে option দেখালে install ঠিক আছে।</li>
+      <li><code>aws configure</code> → Access Key ID → Secret Access Key → Default region (<code>ap-south-1</code>) → Default output format।</li>
+    </ul>
+  </div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ১:</b> AWS ব্যবহারের ৩টা প্রধান উপায় কী, আর প্রতিটায় কী লাগে?
+    <details><summary>উত্তর দেখো</summary><div>১) <b>Management Console</b>: username + password। ২) <b>AWS CLI</b>: Access Key ID + Secret Access Key। ৩) <b>AWS SDK</b> (code থেকে): Access Key দিয়েই authenticate।</div></details></div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ২:</b> CLI কনফিগার করার command কী, আর এটা কী কী জিজ্ঞেস করে?
+    <details><summary>উত্তর দেখো</summary><div><code>aws configure</code>। এটা জিজ্ঞেস করে: <b>Access Key ID, Secret Access Key, Default region name</b> (যেমন Mumbai = <code>ap-south-1</code>), আর <b>Default output format</b>। Region না বললে CLI এই default Region-এ কাজ করে।</div></details></div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ৩:</b> Access Key-তে কোন দুটো অংশ থাকে? এগুলো কি সব user-এর জন্য এক?
+    <details><summary>উত্তর দেখো</summary><div><b>Access Key ID</b> আর <b>Secret Access Key</b>, দুটোই দরকার। প্রতিটা user-এর access key আলাদা। Secret key শুধু তৈরির সময় একবার দেখায়।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৪:</b> CLI ঠিকমতো install হয়েছে কিনা কীভাবে বুঝবে?
+    <details><summary>উত্তর দেখো</summary><div>Terminal-এ <code>aws</code> লিখলে option বা help দেখাবে। install না থাকলে command চিনবে না, যেমন <code>azure</code> লিখলে চেনে না। install-এর পর terminal বন্ধ করে আবার খুলতে হতে পারে।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৫:</b> CLI-তে login ঠিক হয়েছে কিনা পরীক্ষার জন্য ডেমোতে কোন command চালানো হয়েছিল?
+    <details><summary>উত্তর দেখো</summary><div><code>aws iam list-users</code>: user-এর নাম, User ID, ARN, তৈরির তারিখ, PasswordLastUsed দেখায়। <code>aws s3 ls</code>: কোন কোন bucket আছে দেখায়। পরীক্ষায় command জিজ্ঞেস করবে না, এটা শুধু বোঝার জন্য।</div></details></div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ৬:</b> তুমি এমন একটা app বানাচ্ছ যেখানে user ছবি upload করলে code নিজে থেকেই S3-তে রাখবে। কোডের ভেতর থেকে AWS ব্যবহার করতে কী লাগবে?
+    <details><summary>উত্তর দেখো</summary><div><b>AWS SDK</b> (Software Development Kit)। Python, Java সহ অনেক ভাষার জন্য আছে। SDK-ও Access Key দিয়ে authenticate করে। পরীক্ষার জন্য এটুকু ধারণাই যথেষ্ট, code লেখা জানতে হবে না।</div></details></div>
+
+  <div class="fix"><b>🟥 সংশোধন:</b><br>
+    <span class="wrong">❌ ক্লাসে বলা হয়েছে:</span> "এডবএস সফটওয়ার ডেভেলপমেন্ট <b>কিজ</b>।" আর output format-এ "নাম দিলেই হবে"।<br>
+    <span class="right">✅ সঠিক:</span> SDK = Software Development <b>Kit</b>। Output format-এ কিছু না লিখে Enter চাপলে (None) default হয় <code>json</code>। অন্য option: <code>text</code>, <code>table</code>, <code>yaml</code>।
+  </div>
+  <div class="fix"><b>🟥 অসম্পূর্ণ তথ্যের পূর্ণ রূপ:</b><br>
+    <span class="right">✅</span> একজন IAM user-এর সর্বোচ্চ <b>২টা</b> access key থাকতে পারে (rotate করার সুবিধার জন্য)। <b>Root user-এর access key বানানো উচিত না।</b> Access key কখনো code-এ বা GitHub-এ রাখবে না। আর EC2-র ভেতরে চলা app-এর জন্য access key না, <b>IAM Role</b> ব্যবহার করতে হয় (টপিক ৮)।
+  </div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ========== T7 ========== -->
+<section id="t7" class="card">
+  <h2>৭. AWS CloudShell</h2>
+  <div class="concept">
+    <h3>মূল ধারণা</h3>
+    <ul>
+      <li>Console-এর উপরে ডানদিকে terminal-এর মতো আইকনে click করলে browser-এর ভেতরেই একটা Linux terminal খোলে, যেখানে AWS CLI আগে থেকেই আছে।</li>
+      <li><b>Access key লাগে না</b>: console-এ যে user login করা, তার permission দিয়েই চলে। কোনো চার্জ নেই।</li>
+      <li>উদাহরণ: <code>whoami</code> → cloudshell-user, <code>cat /etc/os-release</code> → কোন Linux, <code>aws s3 ls</code> → bucket list।</li>
+      <li>সব Region-এ পাওয়া যায় না। AWS-এর supported Region-এর একটা list আছে।</li>
+    </ul>
+  </div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ১:</b> তোমার কাছে Access Key নেই, local-এ CLI-ও নেই, শুধু console-এর username আর password আছে। তবু command line দিয়ে AWS-এ কাজ করতে চাও। কী ব্যবহার করবে?
+    <details><summary>উত্তর দেখো</summary><div><b>AWS CloudShell।</b> Console থেকেই browser-এ terminal খোলে, CLI আগে থেকে configure করা থাকে, আর login করা user-এর permission দিয়েই চলে।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ২:</b> Local CLI আর CloudShell-এর মিল ও পার্থক্য কী?
+    <details><summary>উত্তর দেখো</summary><div>দুটোতেই একই <code>aws ...</code> command চলে। Local CLI-তে access key দিয়ে <code>aws configure</code> করতে হয়। CloudShell সরাসরি account থেকে চলে, access key লাগে না।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৩:</b> যে Region-এ CloudShell সাপোর্ট নেই বা account-এ চালু নেই (যেমন Hyderabad), সেখানে কী হয়? (ছাত্রের প্রশ্ন)
+    <details><summary>উত্তর দেখো</summary><div>সাধারণত CloudShell আইকনটাই দেখা যায় না, অথবা "not supported" error আসে। Hyderabad-এর মতো কিছু Region "Region not enabled for this account" দেখায়। ওগুলো আলাদা করে enable করতে হয়।</div></details></div>
+
+  <div class="fix"><b>🟥 সংশোধন:</b><br>
+    <span class="wrong">❌ ক্লাসে বলা হয়েছে:</span> "CloudShell ফেডরা ইউজ করছে।" "একটা সার্ভারের মতো আপনার জন্য ডেডিকেটেড, যেকোনো কিছু করতে পারবেন।"<br>
+    <span class="right">✅ সঠিক:</span> CloudShell চলে <b>Amazon Linux 2023</b>-এ, যেটা Fedora-ভিত্তিক, তাই Fedora মনে হয়েছে। প্রতি Region-এ মাত্র <b>১ GB</b> স্থায়ী storage (home directory) পাওয়া যায়, আর কিছুক্ষণ ব্যবহার না করলে session বন্ধ হয়ে যায়। এটা পুরো একটা server না, আর যা করা যায় তা login করা user-এর IAM permission পর্যন্ত। Hyderabad-এর মতো নতুন Region হলো "opt-in Region", ব্যবহারের আগে account settings থেকে enable করতে হয়।
+  </div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ========== T8 ========== -->
+<section id="t8" class="card">
+  <h2>৮. IAM Role</h2>
+  <div class="concept">
+    <h3>মূল ধারণা</h3>
+    <ul>
+      <li>উদাহরণ: EC2-তে একটা app চলছে, user-এর ছবি <b>S3</b>-তে রাখবে। মানে একটা AWS service আরেকটা AWS service ব্যবহার করবে।</li>
+      <li>নিরাপত্তার জন্য AWS এটা <b>ডিফল্টভাবে বন্ধ</b> রাখে, যাতে কোনো VM hack হলেও অন্য service মুছে না দিতে পারে বা bitcoin mining চালাতে না পারে।</li>
+      <li>অনুমতি দিতে <b>IAM Role</b> বানাতে হয়: Role-এ policy (যেমন AmazonS3FullAccess) attach করে Role-টা EC2-কে দেওয়া হয়।</li>
+      <li>শিক্ষকের সহজ নিয়ম: <b>মানুষকে → Policy (User/Group-এ), মেশিন বা AWS service-কে → Role।</b></li>
+      <li>তৈরি: IAM → Roles → Create role → Trusted entity: <b>AWS service</b> → <b>EC2</b> → AmazonS3FullAccess → নাম → Create। EC2-তে attach করা পরে দেখানো হবে।</li>
+    </ul>
+  </div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ১:</b> একটা EC2 instance-এর app-কে S3 bucket-এ ছবি রাখার অনুমতি দিতে সবচেয়ে সঠিক উপায় কী?
+    <details><summary>উত্তর দেখো</summary><div>S3 permission-ওয়ালা একটা <b>IAM Role</b> বানিয়ে EC2 instance-এ attach করা। Access key instance-এর ভেতরে রাখা ভুল পদ্ধতি।</div></details></div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ২:</b> শিক্ষকের নিয়মে IAM Policy আর IAM Role-এর পার্থক্য কী?
+    <details><summary>উত্তর দেখো</summary><div>মানুষকে (IAM User বা Group) permission দেওয়া হয় <b>Policy</b> দিয়ে। AWS service বা মেশিনকে (যেমন EC2) দেওয়া হয় <b>Role</b> দিয়ে, আর সেই Role-এর ভেতরেও policy থাকে। "Role attach to machines, policies attach to humans"।</div></details></div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ৩:</b> AWS কেন ডিফল্টভাবে এক service-কে আরেক service ব্যবহার করতে দেয় না?
+    <details><summary>উত্তর দেখো</summary><div>নিরাপত্তার জন্য। কোনো VM hack হলে যেন অন্য service-এ API call করে সব মুছে দিতে বা নতুন resource চালু করে bitcoin mining করতে না পারে। তাই permission আলাদা করে (Role দিয়ে) দিতে হয়।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৪:</b> Role বানানোর সময় "Trusted entity" হিসেবে কী কী option আছে?
+    <details><summary>উত্তর দেখো</summary><div>AWS service (যেমন EC2, Lambda), অন্য AWS account, Web identity, SAML 2.0 federation, Custom trust policy। ডেমোতে বাছা হয়েছিল AWS service → EC2।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৫:</b> Roles পেজে "Trusted entities" কলামে কী দেখা যায়?
+    <details><summary>উত্তর দেখো</summary><div>প্রতিটা Role কোন AWS service (বা কাদের) জন্য বানানো, অর্থাৎ কে এই Role ব্যবহার করতে পারবে।</div></details></div>
+
+  <div class="fix"><b>🟥 সংশোধন (পরীক্ষার জন্য জরুরি সূক্ষ্মতা):</b><br>
+    <span class="wrong">❌ ক্লাসে বলা হয়েছে:</span> "রোল তো ইউজারকে দেওয়া যায় না, রোল দেওয়া যায় মেশিনগুলাকে।"<br>
+    <span class="right">✅ সঠিক:</span> শুরুতে বোঝার জন্য নিয়মটা ঠিক আছে, কিন্তু পুরো সত্য না। <b>Policy</b> attach করা যায় User, Group <b>এবং Role</b>, তিনটাতেই। Role সরাসরি user-এর সাথে "attach" হয় না, কিন্তু IAM user (বা অন্য account-এর user, বা SSO user) Role <b>"assume"</b> করে সাময়িকভাবে Role-এর permission নিতে পারে। এটা cross-account access-এ খুব ব্যবহৃত, আর পরীক্ষায় আসে। Role কোনো স্থায়ী password বা key দেয় না, দেয় <b>অস্থায়ী (temporary) credential</b>। EC2-তে Role আসলে লাগে একটা "Instance Profile"-এর মাধ্যমে, যা Console নিজে থেকে বানিয়ে দেয়।
+  </div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ========== T9 ========== -->
+<section id="t9" class="card">
+  <h2>৯. IAM Security Tools: Credential Report ও Access Advisor</h2>
+  <div class="concept">
+    <h3>মূল ধারণা</h3>
+    <div class="tw"><table>
+      <tr><th></th><th>IAM Credential Report</th><th>IAM Access Advisor</th></tr>
+      <tr><td>স্তর</td><td><b>Account-level</b> (সব user)</td><td><b>User-level</b> (একজন user)</td></tr>
+      <tr><td>কী দেখায়</td><td>প্রতিটা user-এর credential-এর অবস্থা: তৈরির তারিখ, password চালু কিনা, password last used, MFA active কিনা, access key আছে কিনা</td><td>User-কে কোন service-এর permission দেওয়া আছে, আর সে কোন service শেষ কবে ব্যবহার করেছে (Last accessed)</td></tr>
+      <tr><td>কোথায়</td><td>IAM-এর বাম মেনুতে নিচে → Download (CSV)</td><td>IAM → Users → user → "Access Advisor" tab</td></tr>
+    </table></div>
+  </div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ১:</b> Account-এর ১০০ জন user-এর মধ্যে কার MFA চালু, কে কবে শেষ password ব্যবহার বা rotate করেছে, এক রিপোর্টে দেখতে চাও। কোন tool?
+    <details><summary>উত্তর দেখো</summary><div><b>IAM Credential Report।</b> Keyword: "account-level", "সব user-এর credential"। এটা CSV আকারে ডাউনলোড হয়।</div></details></div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ২:</b> ১০ দিন আগে আসা একজন intern আসলে কোন কোন service ব্যবহার করেছে আর তার কী কী permission আছে দেখতে চাও। কোন tool?
+    <details><summary>উত্তর দেখো</summary><div><b>IAM Access Advisor</b>, একটা access evaluation tool। এখান থেকে অব্যবহৃত permission সরিয়ে least privilege বজায় রাখা যায়।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৩:</b> ডেমোর Credential Report-এ root account সম্পর্কে কী দেখা গিয়েছিল?
+    <details><summary>উত্তর দেখো</summary><div>User type, ARN, তৈরির তারিখ, password enabled, password last used, <b>MFA active = true</b>, আর <b>access key নেই</b> (root-এ access key রাখা হয়নি)।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৪:</b> ডেমোর Access Advisor-এ কোন কোন service দেখা গিয়েছিল, আর কেন?
+    <details><summary>উত্তর দেখো</summary><div>S3, EC2, IAM, Notifications ইত্যাদি, আর সবগুলোয় "last accessed: today", কারণ user আজই বানানো আর AdministratorAccess দিয়ে এগুলো ব্যবহার হয়েছে। Notification-এর মতো কিছু service এসেছে কারণ ওগুলো dashboard-এ widget হিসেবে ছিল।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৫:</b> পরীক্ষায় এই tool-গুলো নিয়ে কোন ধরনের প্রশ্ন আসবে বলে শিক্ষক বললেন?
+    <details><summary>উত্তর দেখো</summary><div>কোথায় পাওয়া যায় বা কীভাবে বানাতে হয় জিজ্ঞেস করবে না। Keyword দিয়ে পরিস্থিতি বলবে, যেমন "account-level observation, user credential report চাই" হলে Credential Report। "user-এর access বা permission দেখতে চাই" হলে Access Advisor।</div></details></div>
+
+  <div class="fix"><b>🟥 অসম্পূর্ণ তথ্যের পূর্ণ রূপ:</b><br>
+    <span class="right">✅</span> Credential Report সর্বোচ্চ প্রতি <b>৪ ঘণ্টায় একবার</b> নতুন করে তৈরি হয়। এর মধ্যে আবার চাইলে আগেরটাই দেয়। Access Advisor শুধু user না, Group, Role আর Policy-র জন্যও "last accessed" দেখাতে পারে।
+  </div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ========== T10 ========== -->
+<section id="t10" class="card">
+  <h2>১০. EC2 পরিচিতি ও Storage Options</h2>
+  <div class="concept">
+    <h3>মূল ধারণা</h3>
+    <ul>
+      <li><b>EC2 = Elastic Compute Cloud।</b> AWS-এর সবচেয়ে জনপ্রিয় আর মৌলিক service, ধরন <b>IaaS (Infrastructure as a Service)</b>। অন্য সব cloud-এও অন্য নামে এই জিনিস আছে।</li>
+      <li>AWS-এর ভাষায় প্রতিটা virtual server = <b>EC2 Instance</b>। পরীক্ষাতেও এই শব্দ।</li>
+      <li>Data center-এ মনিটর, মাউস, কিবোর্ড ছাড়া শুধু CPU-ওয়ালা অনেক machine থাকে।</li>
+      <li>নিজের PC কেনার মতো বাছাই করা যায়: OS (Windows/Mac/Linux), RAM, CPU, Storage, Network, Firewall, Public IP, Bootstrap script।</li>
+    </ul>
+    <div class="tw"><table>
+      <tr><th>Storage ধরন</th><th>উদাহরণ</th><th>সহজ মানে</th></tr>
+      <tr><td><b>Hardware-attached</b></td><td>EC2 Instance Store</td><td>Instance-এর host machine-এ physically লাগানো disk, ল্যাপটপের ভেতরের SSD-র মতো</td></tr>
+      <tr><td><b>Network-attached</b></td><td>EBS, EFS</td><td>Network দিয়ে যুক্ত storage, physically দূরে থাকতে পারে</td></tr>
+    </table></div>
+  </div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ১:</b> EC2-এর জন্য storage দুই ধরনের। কোনটা hardware-attached, কোনগুলো network-attached?
+    <details><summary>উত্তর দেখো</summary><div>Hardware-attached = <b>EC2 Instance Store</b>। Network-attached = <b>EBS</b> আর <b>EFS</b>। শিক্ষক বলেছেন এই তথ্যটা খুব গুরুত্বপূর্ণ।</div></details></div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ২:</b> EC2 কোন ধরনের cloud service model?
+    <details><summary>উত্তর দেখো</summary><div><b>IaaS (Infrastructure as a Service)।</b> AWS hardware বা virtual machine দেয়, OS থেকে উপরের সব আমরা সামলাই।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৩:</b> S3-তে কি EC2-র OS রাখা যায়?
+    <details><summary>উত্তর দেখো</summary><div>না। S3 আলাদা ধরনের storage, EC2-র সাথে hard disk বা SSD-র মতো লাগানো যায় না। OS রাখার জন্য Instance Store বা EBS লাগে।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৪:</b> নিজের PC কেনার সাথে তুলনা করে EC2 launch-এ কী কী বাছাই করা যায়?
+    <details><summary>উত্তর দেখো</summary><div>OS (Windows, Mac, Linux), RAM, vCPU, storage-এর ধরন ও সাইজ, network ও firewall (Security Group), Public IP, আর বুটের সময় চলার script (User Data)।</div></details></div>
+
+  <div class="fix"><b>🟥 সংশোধন:</b><br>
+    <span class="wrong">❌ ক্লাসে বলা হয়েছে:</span> "Network-attached মানে <b>ওভার ইন্টারনেট</b> স্টোরেজের সাথে কানেক্টেড, অনেক দূরে থাকতে পারে।"<br>
+    <span class="right">✅ সঠিক:</span> EBS আর EFS public internet দিয়ে না, <b>AWS-এর নিজস্ব network</b> দিয়ে যুক্ত। <b>EBS volume আর instance একই AZ-তে থাকতে হয়।</b> EFS একাধিক AZ থেকে একসাথে ব্যবহার করা যায় (Linux, NFS)।
+  </div>
+  <div class="fix"><b>🟥 অসম্পূর্ণ তথ্য (পরীক্ষায় খুব আসে):</b><br>
+    <span class="right">✅</span> <b>Instance Store হলো ephemeral (অস্থায়ী)।</b> Instance stop বা terminate হলে, বা underlying hardware নষ্ট হলে data মুছে যায়। তবে খুব দ্রুত (high IOPS), তাই cache বা buffer-এর মতো অস্থায়ী data-র জন্য ভালো। স্থায়ী data-র জন্য EBS।
+  </div>
+  <div class="fix"><b>🟥 সংশোধন (ট্রান্সক্রিপশন):</b><br>
+    <span class="wrong">❌ শোনা গেছে:</span> "ইলাস্টিক কমপ্লিট ক্লাউড।"<br>
+    <span class="right">✅ সঠিক:</span> <b>Elastic Compute Cloud</b>।
+  </div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ========== T11 ========== -->
+<section id="t11" class="card">
+  <h2>১১. Private IP, Public IP ও Elastic IP</h2>
+  <div class="concept">
+    <h3>মূল ধারণা</h3>
+    <div class="tw"><table>
+      <tr><th>IP</th><th>কী</th><th>Stop → Start করলে</th></tr>
+      <tr><td>Private IP</td><td>AWS-এর private network-এর ভেতরের ঠিকানা</td><td><b>একই থাকে</b></td></tr>
+      <tr><td>Public IP (auto-assign)</td><td>Internet থেকে instance-এ ঢোকার ঠিকানা</td><td><b>বদলে যায়</b> (ডেমোতে 65.x থেকে 15.x)</td></tr>
+      <tr><td>Elastic IP</td><td>স্থির (static) public IP</td><td><b>একই থাকে</b>। চার্জ আছে</td></tr>
+    </table></div>
+    <ul>
+      <li>কোথায়: EC2 dashboard → Network &amp; Security → <b>Elastic IPs</b> → Allocate Elastic IP address।</li>
+    </ul>
+  </div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ১:</b> একটা EC2 instance stop করে আবার start করলে কোন IP বদলায়, কোনটা বদলায় না?
+    <details><summary>উত্তর দেখো</summary><div><b>Public IP বদলে যায়</b> (stop করলে সরিয়ে নেয়, start করলে নতুন দেয়)। <b>Private IP একই থাকে।</b></div></details></div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ২:</b> তোমার domain (DNS) instance-এর public IP-তে point করা। instance restart বা stop-start হলে কী সমস্যা হবে, আর সমাধান কী?
+    <details><summary>উত্তর দেখো</summary><div>Public IP বদলে যাওয়ায় domain পুরোনো IP-তে যাবে, app পাওয়া যাবে না। সমাধান হলো <b>Elastic IP</b>: একটা স্থির public IP, instance চালু, বন্ধ বা stop যা-ই হোক একই থাকে। এর জন্য টাকা দিতে হয়।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৩:</b> Elastic IP কোথা থেকে নেওয়া যায়?
+    <details><summary>উত্তর দেখো</summary><div>EC2 dashboard → <b>Network &amp; Security</b> → <b>Elastic IPs</b> → "Allocate Elastic IP address", তারপর instance-এর সাথে associate। শিক্ষক পরে বিস্তারিত দেখাবেন।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৪:</b> Public IP কী কাজে লাগে?
+    <details><summary>উত্তর দেখো</summary><div>এর মাধ্যমে বাসা থেকে internet দিয়ে AWS-এর instance ব্যবহার করা যায়, আর সেখানে চলা ওয়েবসাইট browser-এ খোলা যায়।</div></details></div>
+
+  <div class="fix"><b>🟥 সংশোধন:</b><br>
+    <span class="wrong">❌ ক্লাসে বলা হয়েছে:</span> "Public IP সবসময় চেঞ্জ হয়ে যায়, <b>রিস্টার্ট</b> করলেও।" "Private IP কখনোই চেঞ্জ হবে না।"<br>
+    <span class="right">✅ সঠিক:</span> Public IP বদলায় <b>Stop → Start</b> করলে। কিন্তু instance-এর ভেতর থেকে বা console থেকে <b>Reboot</b> করলে public IP <b>একই থাকে</b>। Private IP instance-এর পুরো জীবন জুড়ে একই থাকে, তবে instance <b>terminate</b> হলে সেটা চলে যায়।
+  </div>
+  <div class="fix"><b>🟥 সংশোধন (খরচ):</b><br>
+    <span class="wrong">❌ ক্লাসে বলা হয়েছে:</span> শুধু Elastic IP-র জন্য বাড়তি টাকা দিতে হয়।<br>
+    <span class="right">✅ সঠিক:</span> ফেব্রুয়ারি ২০২৪ থেকে AWS <b>সব public IPv4 address</b>-এর জন্য চার্জ নেয় (প্রায় ঘণ্টায় $0.005)। এর মধ্যে auto-assign হওয়া public IP-ও আছে, আর Elastic IP attach করা থাকুক বা না থাকুক। Free tier-এ কিছু ঘণ্টা ফ্রি থাকে। তাই কাজ শেষে অব্যবহৃত Elastic IP release করে দিও।
+  </div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ========== T12 ========== -->
+<section id="t12" class="card">
+  <h2>১২. Security Group, User Data ও Launch Demo</h2>
+  <div class="concept">
+    <h3>মূল ধারণা</h3>
+    <ul>
+      <li><b>Security Group</b> = EC2-র virtual firewall। Linux-এর <code>ufw</code>-এর মতো, কিন্তু OS-এর ভেতরে না, instance-এর <b>বাইরে</b> থেকে তাকে ঘিরে রাখে।</li>
+      <li><b>EC2 User Data (Bootstrap script)</b>: instance <b>জীবনে প্রথমবার</b> চালু হওয়ার সময় একবার চলে, <b>root privilege</b>-এ। পরে restart বা stop-start হলে আর চলে না।</li>
+      <li><b>AMI = Amazon Machine Image</b>, মানে OS image (Amazon Linux (Fedora-ভিত্তিক), Ubuntu, Windows, macOS ইত্যাদি)। <b>IAM</b> (permission) আর <b>AMI</b> (image) গুলিয়ে ফেলো না।</li>
+      <li>Launch-এর ধাপ: নাম → AMI (Ubuntu) → Architecture (64-bit x86) → Instance type (<code>t2.micro</code>, free tier) → Key pair (ডেমোতে ছাড়া) → Network: Auto-assign public IP চালু, Security Group-এ HTTP (port 80) খোলা → Storage → Advanced details-এর একদম নিচে <b>User data</b> → Launch।</li>
+    </ul>
+  </div>
+  <p><b>ডেমোর User Data script (Ubuntu):</b></p>
+<pre>#!/bin/bash
+apt update -y
+apt install -y apache2
+systemctl start apache2
+systemctl enable apache2
+echo "Deployed via AWS EC2 User Data - Dipti" > /var/www/html/index.html</pre>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ১:</b> তুমি চাও EC2 instance প্রথমবার চালু হওয়ার সাথে সাথে নিজে থেকে system update আর Apache install হোক, হাতে কিছু না করে। কী ব্যবহার করবে?
+    <details><summary>উত্তর দেখো</summary><div><b>EC2 User Data</b> (bootstrap script)। শিক্ষক বলেছেন এই ধরনের প্রশ্ন পরীক্ষায় <b>অবশ্যই আসবে</b>।</div></details></div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ২:</b> User Data script কখন আর কোন privilege-এ চলে?
+    <details><summary>উত্তর দেখো</summary><div>Instance-এর জীবনে <b>প্রথমবার boot-এর সময় একবারই</b>। পরে যতবার restart বা stop-start হোক, আর চলে না। চলে <b>root privilege</b>-এ।</div></details></div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ৩:</b> Security Group কী, আর এটা OS-এর firewall (যেমন ufw) থেকে কীভাবে আলাদা?
+    <details><summary>উত্তর দেখো</summary><div>EC2-র <b>virtual firewall</b>: কোথা থেকে request ঢুকতে পারবে আর কোথায় যেতে পারবে তা ঠিক করে। ufw চলে OS-এর ভেতরে, আর Security Group instance, OS বা VM-এর <b>বাইরে</b> আলাদা জিনিস হিসেবে থাকে আর instance-কে ঘিরে রাখে।</div></details></div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ৪:</b> AMI-র পূর্ণরূপ কী, আর এটা কী?
+    <details><summary>উত্তর দেখো</summary><div><b>Amazon Machine Image।</b> সহজভাবে, instance যে OS দিয়ে চালু হবে তার image, যেমন Ubuntu, Amazon Linux, Windows।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৫:</b> ডেমোতে User Data ঠিকমতো চলেছে কিনা কীভাবে বোঝা গেল?
+    <details><summary>উত্তর দেখো</summary><div>Instance "Running" হওয়ার প্রায় ১ মিনিট পর browser-এ <b>public IP</b> খোলা হলো। প্রথমে Apache-র default page দেখাল, কারণ শেষ লাইন তখনও চলেনি। একটু পরে script-এর লেখা ("Deployed via AWS EC2 User Data – Dipti") দেখা গেল। মানে হাতে কিছু না করেই সব অটোমেটেড হয়েছে। পরে instance terminate করা হলো।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৬:</b> ডেমোর Security Group-এ কী খোলা রাখা হয়েছিল, কেন?
+    <details><summary>উত্তর দেখো</summary><div><b>HTTP, port 80</b>: যেকোনো জায়গা থেকে web request আসতে পারবে, যাতে browser-এ Apache-র পেজ দেখা যায়। বিস্তারিত পরে পড়ানো হবে।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৭:</b> ডেমোতে কোন instance type, কেন? এর spec কী?
+    <details><summary>উত্তর দেখো</summary><div><code>t2.micro</code>, যা "Free tier eligible" (ফ্রি সীমার মধ্যে খরচ নেই)। Spec: <b>1 vCPU, 1 GiB memory</b>, EBS-only storage, network "Low to Moderate"। Dropdown-এ বড় type-ও আছে, যেমন 4 vCPU/16 GiB, দাম সহ।</div></details></div>
+
+  <div class="fix"><b>🟥 সংশোধন:</b><br>
+    <span class="wrong">❌ ক্লাসে শোনা গেছে:</span> "t2.micro-তে ওজিবি মেমোরি।" "Storage ২০ জিবি না, মিনিমাম আজিবি।" "একটা টু ওয়েব সার্ভার।" "এসটিটিপি।" "ইস্ট ইন্স্যুরেন্সকে কভার করে।"<br>
+    <span class="right">✅ সঠিক:</span> t2.micro = <b>1 GiB</b> memory। Ubuntu বা Amazon Linux AMI-র root volume ডিফল্ট আর ন্যূনতম <b>৮ GiB</b> (free tier-এ মোট ৩০ GB পর্যন্ত EBS)। Web server হলো <b>Apache2</b>, protocol <b>HTTP</b>, আর Security Group ঘিরে রাখে <b>EC2 instance</b>-কে।
+  </div>
+  <div class="fix"><b>🟥 অসম্পূর্ণ তথ্যের পূর্ণ রূপ:</b><br>
+    <span class="right">✅</span> User Data ডিফল্টভাবে প্রথম boot-এ একবার চলে, তবে cloud-init কনফিগার করে প্রতি boot-এ চালানোও সম্ভব। এর সাইজ সর্বোচ্চ <b>১৬ KB</b>। Script ঠিকমতো চলেছে কিনা দেখতে log: <code>/var/log/cloud-init-output.log</code>। Security Group <b>stateful</b>: ভেতরে ঢোকার অনুমতি থাকলে উত্তর ফেরত যাওয়ার অনুমতি নিজে থেকেই থাকে। এতে শুধু <b>Allow</b> rule থাকে, Deny rule নেই। Key pair ছাড়া launch করলে SSH দিয়ে ঢোকা যাবে না (তবে EC2 Instance Connect বা Session Manager-এর মতো বিকল্প আছে)। Key pair শিক্ষক পরে পড়াবেন।
+  </div>
+  <div class="fix"><b>🟥 আপডেট তথ্য:</b><br>
+    <span class="right">✅</span> ১৫ জুলাই ২০২৫-এর পর খোলা নতুন account-এ free tier credit-ভিত্তিক। "Free tier eligible" type-এর মধ্যে এখন <code>t3.micro</code>, <code>t4g.small</code> ইত্যাদিও আছে। তাই তোমার account-এ ডিফল্টে <code>t2.micro</code> না-ও দেখাতে পারে। Console-এ "Free tier eligible" লেবেল দেখে বাছো।
+  </div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ========== T13 ========== -->
+<section id="t13" class="card">
+  <h2>১৩. EC2 Instance Types ও Naming</h2>
+  <div class="concept">
+    <h3>মূল ধারণা: নামের মানে (উদাহরণ <code>t2.micro</code>)</h3>
+    <div class="tw"><table>
+      <tr><th>অংশ</th><th>মানে</th></tr>
+      <tr><td><b>t</b></td><td>Instance class / family (কী কাজের জন্য)</td></tr>
+      <tr><td><b>2</b></td><td>Generation (১ থেকে শুরু, বাড়তে থাকে)</td></tr>
+      <tr><td><b>micro</b></td><td>Size: nano &lt; micro &lt; small &lt; medium &lt; large &lt; xlarge &lt; 2xlarge … 16xlarge, 24xlarge, 32xlarge</td></tr>
+    </table></div>
+    <div class="tw"><table>
+      <tr><th>Category</th><th>প্রথম অক্ষর</th><th>কখন</th></tr>
+      <tr><td>General Purpose</td><td>t, m (mac, a)</td><td>ভারসাম্যপূর্ণ (ওয়েব সার্ভার, সাধারণ app)</td></tr>
+      <tr><td>Compute Optimized</td><td>c</td><td>বেশি CPU (batch, gaming server, ML inference, বৈজ্ঞানিক হিসাব)</td></tr>
+      <tr><td>Memory Optimized</td><td>r, x (u, z)</td><td>বেশি RAM (in-memory DB, cache, বড় data)</td></tr>
+      <tr><td>Accelerated Computing</td><td>p, g, inf, trn, f</td><td>GPU বা accelerator (ML training, graphics)</td></tr>
+      <tr><td>Storage Optimized</td><td>i, d, h</td><td>বেশি disk I/O (database, data warehouse)</td></tr>
+      <tr><td>HPC Optimized</td><td>hpc</td><td>বড় পরিসরের High Performance Computing</td></tr>
+    </table></div>
+  </div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ১:</b> <code>t2.micro</code> নামের তিনটা অংশের মানে কী?
+    <details><summary>উত্তর দেখো</summary><div><b>t</b> = instance class (General purpose), <b>2</b> = generation, <b>micro</b> = size।</div></details></div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ২:</b> <code>r5.large</code> কোন ধরনের কাজের জন্য?
+    <details><summary>উত্তর দেখো</summary><div><b>Memory Optimized</b> (r দিয়ে শুরু)। RAM-নির্ভর workload-এর জন্য।</div></details></div>
+
+  <div class="q hot"><b>🟨 প্রশ্ন ৩:</b> তোমার workload-এ খুব উচ্চ computing performance লাগবে। কোন family?
+    <details><summary>উত্তর দেখো</summary><div>শিক্ষক বলেছেন <b>HPC Optimized</b> (hpc)। তবে সূক্ষ্মতা আছে, নিচের লাল বক্স দেখো। সাধারণ "CPU-heavy" কাজে <b>c</b> (Compute Optimized)।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৪:</b> General purpose-এর জন্য কোন অক্ষরের instance, আর Compute Optimized-এর জন্য কোনটা?
+    <details><summary>উত্তর দেখো</summary><div>General purpose: <b>t</b> বা <b>m</b>। Compute Optimized: <b>c</b>। প্রতিটা category-র অক্ষর আলাদা, একটার সাথে আরেকটা overlap করে না।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৫:</b> Instance type-এর বিস্তারিত (vCPU, RAM, network) কোথায় দেখা যায়?
+    <details><summary>উত্তর দেখো</summary><div>AWS-এর <b>"Amazon EC2 Instance Types"</b> documentation পেজে। এছাড়া একটা third-party ওয়েবসাইট (যেমন instances.vantage.sh) দিয়ে সব type তুলনা করে দেখা যায়। নাম মুখস্থের দরকার নেই, নিয়মটা বুঝলেই হবে।</div></details></div>
+
+  <div class="fix"><b>🟥 সংশোধন:</b><br>
+    <span class="wrong">❌ ক্লাসে বলা হয়েছে:</span> "হাই কম্পিউটিং পারফরমেন্স লাগলে HPC ইউজ করতে হবে।"<br>
+    <span class="right">✅ সঠিক (পরীক্ষার দৃষ্টিতে):</span> প্রশ্নে "compute-intensive, high CPU performance" বললে সাধারণত উত্তর <b>Compute Optimized (C family)</b>। <b>HPC Optimized (Hpc family)</b> হলো অনেক node মিলে চলা বড় পরিসরের HPC-র জন্য, যেমন আবহাওয়ার মডেল বা জটিল simulation। প্রশ্নে "HPC" বা "tightly coupled" দেখলে Hpc family, আর সাথে Cluster Placement Group বা EFA-র মতো ধারণা আসতে পারে।
+  </div>
+  <div class="fix"><b>🟥 সংশোধন (ট্রান্সক্রিপশন):</b><br>
+    <span class="wrong">❌ শোনা গেছে:</span> "পিফডি ২৪ এক্স লার্জ", "টিট মাইক্রো"।<br>
+    <span class="right">✅ সঠিক:</span> <code>p4d.24xlarge</code> (Accelerated computing, GPU) আর <code>t2.micro</code>। নামের পরের অতিরিক্ত অক্ষরের মানে আছে: <b>g</b> = AWS Graviton (ARM) processor, <b>d</b> = local NVMe instance store আছে, <b>n</b> = বেশি network, ইত্যাদি।
+  </div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ========== T14 ========== -->
+<section id="t14" class="card">
+  <h2>১৪. Career, Market ও পরীক্ষা নিয়ে প্রশ্নোত্তর</h2>
+  <div class="concept">
+    <h3>মূল ধারণা</h3>
+    <ul>
+      <li>এই সার্টিফিকেশন একা চাকরি নিশ্চিত করে না, কিন্তু cloud-এ একটা <b>গুরুত্বপূর্ণ দক্ষতা</b> যোগ করে।</li>
+      <li>শিক্ষকের মত: AWS একটু দামি কিন্তু support ভালো, আর service অনেক বেশি। সস্তা ও সাধারণ চাহিদার কোম্পানি DigitalOcean-এ যায়। Azure-ও আছে, তবে ক্লাউডে যাওয়া কোম্পানি বেশি নিচ্ছে AWS।</li>
+      <li>Test center-এর list রেজিস্ট্রেশনের সময় দেখা যায়, বাড়তি চার্জ নেই।</li>
+    </ul>
+  </div>
+
+  <div class="q"><b>প্রশ্ন ১:</b> Solutions Architect Associate শেষ করার পর career path কেমন? (ছাত্রের প্রশ্ন)
+    <details><summary>উত্তর দেখো</summary><div>যেকোনো কোম্পানিতে Solutions Architect বা cloud-সংশ্লিষ্ট কাজে লাগে: Cloud Engineer, DevOps Engineer, Cloud Architect, এমনকি Software Engineer হলেও বাড়তি skill। কোর্স এমনভাবে বানানো যাতে কোন সার্ভিস কখন লাগবে, কীভাবে deploy করতে হয়, storage, load balancing, auto scaling আর high availability কীভাবে সাজাতে হয় তা বোঝা যায়। আর কিছু না জানলে কোথা থেকে খুঁজে বের করবে, সেটাও।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ২:</b> বাংলাদেশের বাজারে AWS-এর চাহিদা কেমন? (ছাত্রের প্রশ্ন, শিক্ষকের মতামত)
+    <details><summary>উত্তর দেখো</summary><div>শিক্ষকের অভিজ্ঞতায় AWS তুলনামূলক দামি, কিন্তু support অন্যদের চেয়ে ভালো আর service এত বেশি যে একজন মানুষ জীবনে সব শেষ করতে পারবে না (ML, satellite, game development ইত্যাদি)। কম চাহিদার, সস্তা খুঁজতে থাকা কোম্পানি DigitalOcean-এ যায়। ক্লাউডে যাওয়া কোম্পানি বেশি নিচ্ছে AWS, Azure-ও আছে। অনেক কোম্পানি ইতিমধ্যে ক্লাউডে চলে গেছে। (এটা শিক্ষকের মত, বাজারের নিখুঁত পরিসংখ্যান না)</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৩:</b> Physical পরীক্ষা কোথায় দেওয়া যায়, list কোথায় পাবো? বাড়তি খরচ আছে?
+    <details><summary>উত্তর দেখো</summary><div>AWS-এর certification account থেকে exam register করার সময় "test center" বাছলে AWS-অনুমোদিত কেন্দ্রগুলোর list চলে আসে, সেখান থেকে বেছে নিতে হয়। এর জন্য <b>বাড়তি কোনো চার্জ নেই</b>।</div></details></div>
+
+  <div class="q"><b>প্রশ্ন ৪:</b> AWS documentation পড়তে কি registration লাগে? কোর্সের account কবে পাওয়া যাবে?
+    <details><summary>উত্তর দেখো</summary><div>Documentation ফ্রি, Google-এ search করলেই পাওয়া যায়। কোর্সের account খুব শীঘ্রই দেওয়া হবে, শিক্ষক কথা বলে জানাবেন। Slide-এর অনলাইন link গ্রুপে দেওয়া হবে।</div></details></div>
+
+  <div class="fix"><b>🟥 সংশোধন:</b><br>
+    <span class="wrong">❌ ক্লাসে বলা হয়েছে:</span> "AWS সার্ট মেট্রিক্স (CertMetrics) একাউন্ট থেকে রেজিস্টার।"<br>
+    <span class="right">✅ সঠিক:</span> AWS এখন <b>AWS Certification Account</b> (AWS Skill Builder বা aws.training-এর মাধ্যমে) থেকে exam schedule করায়। পরীক্ষা নেয় <b>Pearson VUE</b>: test center-এ অথবা বাসা থেকে online (OnVUE)। আগের CertMetrics portal আর ব্যবহার হয় না।
+  </div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ========== T15 CHEAT ========== -->
+<section id="t15" class="card cheat">
+  <h2>১৫. Quick Revision Cheat Sheet</h2>
+  <h3>🔐 IAM User, Group, Policy</h3>
+  <ul>
+    <li>Console access না দিলে user console-এ ঢুকতে পারে না। Password আর Secret key শুধু একবার দেখায়, তাই .csv রাখো।</li>
+    <li>Tag = Key-Value (<code>role=intern</code>) খুঁজে পেতে। ABAC-তে condition হিসেবেও কাজে লাগে।</li>
+    <li>Policy: Visual editor বা JSON। AWS managed / Customer managed / Inline।</li>
+    <li><b>Explicit Deny সবসময় Allow-কে হারায়।</b></li>
+    <li>JSON: <code>Version "2012-10-17"</code> → Statement → Effect / Action / Resource (/ Condition)।</li>
+    <li>ARN = Amazon Resource Name। S3-তে bucket-এর ARN আর <code>bucket/*</code> (objects) আলাদা।</li>
+    <li><code>RunInstances</code> = নতুন launch, <code>StartInstances</code> = চালু, <code>TerminateInstances</code> = মোছা, <code>DescribeInstances</code> = দেখা।</li>
+  </ul>
+  <h3>🔑 MFA</h3>
+  <ul>
+    <li>৩ ধরন: Authenticator app (ফ্রি, সহজ) · Security key (YubiKey) · Hardware TOTP token।</li>
+    <li>TOTP প্রতি ৩০ সেকেন্ডে বদলায়। Authy = Twilio। প্রতি user-এ সর্বোচ্চ ৮টা MFA device।</li>
+  </ul>
+  <h3>💻 Access-এর উপায়</h3>
+  <ul>
+    <li>Console = username + password। CLI ও SDK = Access Key ID + Secret Access Key।</li>
+    <li><code>aws configure</code> → Key ID, Secret, Region (<code>ap-south-1</code>), Output (json)।</li>
+    <li>CloudShell = browser-এ ফ্রি terminal, access key লাগে না, Amazon Linux 2023, ১ GB storage, সব Region-এ নেই।</li>
+    <li>Code থেকে AWS = SDK (Python, Java …)।</li>
+  </ul>
+  <h3>🤖 Role ও Security Tools</h3>
+  <ul>
+    <li>মানুষ → Policy (User/Group)। AWS service বা মেশিন → <b>Role</b> (ভেতরে policy থাকে)। User-ও Role "assume" করতে পারে।</li>
+    <li>EC2 থেকে S3 = IAM Role (instance-এ access key রাখবে না)।</li>
+    <li>Credential Report = account-level, সব user-এর credential, CSV (প্রতি ৪ ঘণ্টায়)।</li>
+    <li>Access Advisor = user-level, কোন service কবে শেষ ব্যবহার হয়েছে।</li>
+  </ul>
+  <h3>🖥️ EC2</h3>
+  <ul>
+    <li>EC2 = Elastic Compute Cloud, IaaS। Virtual server = EC2 Instance। AMI = Amazon Machine Image (OS)।</li>
+    <li>Storage: Hardware-attached = Instance Store (ephemeral)। Network-attached = EBS (same AZ), EFS।</li>
+    <li>Stop → Start: Public IP বদলায়, Private IP থাকে। Reboot-এ কোনোটা বদলায় না। স্থির IP = Elastic IP। সব public IPv4-এ চার্জ আছে।</li>
+    <li>Security Group = instance-এর বাইরের virtual firewall, stateful, শুধু Allow rule।</li>
+    <li>User Data = প্রথম boot-এ একবার, root হিসেবে চলা script (Apache install, update ইত্যাদি)।</li>
+    <li>t2.micro = 1 vCPU, 1 GiB। Root volume ডিফল্ট ৮ GiB।</li>
+    <li>নাম: class + generation + size (<code>m5.2xlarge</code>)। t/m = General · c = Compute · r/x = Memory · p/g = Accelerated (GPU) · i/d/h = Storage · hpc = HPC।</li>
+  </ul>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+</div>
+</body>
+</html>

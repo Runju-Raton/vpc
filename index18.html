@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS Networking (Advanced), Disaster Recovery, Migration ও অন্যান্য Service + SAA Exam Preparation</title>
+<style>
+  :root{
+    --bg:#f3f6fb; --card:#ffffff; --text:#1f2937; --muted:#5b6474;
+    --blue-bg:#e8f1ff; --blue-b:#2f6fe4;
+    --yel-bg:#fff8d9; --yel-b:#d9a400;
+    --red-bg:#ffecec; --red-b:#d93b3b;
+    --note-bg:#eefbf1; --note-b:#2e9e57;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:'Hind Siliguri','Noto Sans Bengali','SolaimanLipi','Kalpurush',system-ui,-apple-system,'Segoe UI',sans-serif;
+    font-size:17px; line-height:1.8;
+  }
+  .wrap{max-width:920px; margin:0 auto; padding:18px}
+  header{
+    background:linear-gradient(135deg,#1e3a8a,#2563eb); color:#fff;
+    border-radius:16px; padding:26px 22px; box-shadow:0 6px 18px rgba(30,58,138,.25);
+  }
+  header h1{margin:0 0 6px; font-size:1.55em; line-height:1.4}
+  header p{margin:0; opacity:.92}
+  section, .box-card{
+    background:var(--card); border-radius:16px; padding:20px 22px; margin:20px 0;
+    box-shadow:0 2px 10px rgba(0,0,0,.06); scroll-margin-top:12px;
+  }
+  h2{margin-top:0; color:#1e3a8a; font-size:1.3em; line-height:1.45; border-bottom:2px solid #e5e9f2; padding-bottom:8px}
+  h3{color:#1e3a8a; font-size:1.08em; margin:18px 0 8px}
+  .instr{background:var(--blue-bg); border-left:5px solid var(--blue-b); border-radius:10px; padding:12px 16px; margin:16px 0}
+  .legend{background:#fff; border-radius:10px; padding:12px 16px; margin:12px 0; border:1px dashed #c9d2e3}
+  .note{background:var(--note-bg); border-left:5px solid var(--note-b); border-radius:10px; padding:12px 16px; margin:12px 0}
+  .concept{background:var(--blue-bg); border-left:5px solid var(--blue-b); border-radius:10px; padding:12px 16px; margin:12px 0 16px}
+  .concept b.t{display:block; color:var(--blue-b); margin-bottom:4px}
+  .q{border:1px solid #e3e8f1; border-radius:12px; padding:12px 14px; margin:12px 0; background:#fbfcff}
+  .q.hot{background:var(--yel-bg); border:1px solid #f1d77a; border-left:5px solid var(--yel-b)}
+  .q p.qt{margin:0 0 6px; font-weight:600}
+  .fix{background:var(--red-bg); border-left:5px solid var(--red-b); border-radius:10px; padding:12px 16px; margin:14px 0}
+  .fix .w{color:#a32020}
+  .fix .r{color:#14532d}
+  details{margin-top:4px}
+  summary{cursor:pointer; color:var(--blue-b); font-weight:600; user-select:none; display:inline-block; padding:2px 10px; border:1px solid #bcd0f7; border-radius:20px; background:#fff}
+  summary:hover{background:#eef4ff}
+  details[open] summary{margin-bottom:8px}
+  .ans{background:#fff; border-radius:8px; padding:10px 12px; border:1px solid #e6ebf3}
+  .tbl{overflow-x:auto; margin:8px 0}
+  table{width:100%; border-collapse:collapse; font-size:.93em; background:#fff}
+  th,td{border:1px solid #d7deea; padding:7px 9px; text-align:left; vertical-align:top}
+  th{background:#eaf0fb}
+  ol.toc{padding-left:24px; columns:2; column-gap:30px}
+  ol.toc li{margin:3px 0; break-inside:avoid}
+  a{color:#1d4ed8; text-decoration:none}
+  a:hover{text-decoration:underline}
+  .top{display:inline-block; margin-top:10px; font-size:.92em}
+  ul{padding-left:22px}
+  code{background:#eef1f6; padding:1px 6px; border-radius:5px; font-size:.92em}
+  .cheat ul li{margin:3px 0}
+  .cheat h3{border-left:4px solid var(--blue-b); padding-left:8px}
+  footer{text-align:center; color:var(--muted); font-size:.9em; padding:10px 0 30px}
+  @media (max-width:640px){
+    body{font-size:16px}
+    .wrap{padding:10px}
+    section,.box-card{padding:16px 14px}
+    header h1{font-size:1.3em}
+    ol.toc{columns:1}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>AWS Advanced Networking, Disaster Recovery ও Migration, অন্যান্য Service এবং SAA-C03 Exam Preparation</h1>
+  <p>শেষ ক্লাস (Solutions Architect Associate কোর্স): আগের ক্লাসের রিভিউ, নতুন সার্ভিস, এক্সামের নিয়মকানুন ও প্রস্তুতির পরামর্শ</p>
+</header>
+
+<div class="instr">
+  প্রতিটা topic-এ আগে ছোট করে মূল ধারণা, তারপর প্রশ্ন। প্রথমে নিজে উত্তর ভাবো, তারপর "উত্তর দেখো" তে ক্লিক করো।
+</div>
+
+<div class="legend">
+  🟨 হলুদ বক্স = পরীক্ষায় আসার সম্ভাবনা বেশি (শিক্ষক নিজে বলেছেন)। 🟥 লাল বক্স = ক্লাসে মুখে বলতে গিয়ে যেটা একটু উল্টাপাল্টা হয়েছিল, তার সঠিক রূপ।
+</div>
+
+<div class="note">
+  <b>📝 পরীক্ষা নিয়ে শিক্ষকের নির্দেশনা:</b>
+  <ul>
+    <li>NACL নতুন বানালে সব deny করে: এটা "কমন এক্সাম কোশ্চেন"।</li>
+    <li>VPC Endpoint-এর দুই ধরন এত ডিটেলে জানার দরকার নেই। শুধু মনে রাখো কোনটা কখন লাগে আর কোনটা free।</li>
+    <li>Site-to-Site VPN সম্পর্কে "VPN লাগলে Site-to-Site VPN", এর বেশি exam-এর জন্য জানার দরকার নেই।</li>
+    <li>RPO/RTO আর DR strategy-গুলোর নাম (Backup &amp; Restore, Pilot Light, Warm Standby, Multi-Site) "এক্সামের কোশ্চেনে প্রায় আসে"।</li>
+    <li>CloudFormation মূলত Developer Associate exam-এর টপিক। SAA-তে বেসিক ধারণা যথেষ্ট।</li>
+    <li>শিক্ষকের slide আর practice test মিলিয়ে পড়লেই exam-এর জন্য যথেষ্ট। Practice test-এর ওপর তিনি সবচেয়ে বেশি জোর দিয়েছেন।</li>
+    <li><b>পরের বুধবার পুরো সিলেবাসের ওপর ক্লাসের Final Exam হবে।</b> সময় ১৩০ মিনিটের চেয়ে একটু কম থাকবে। শুক্রবার ক্লাস হবে না।</li>
+  </ul>
+</div>
+
+<section id="toc" class="box-card" style="scroll-margin-top:0">
+  <h2>📚 সূচিপত্র</h2>
+  <ol class="toc">
+    <li><a href="#t1">আগের ক্লাসের রিভিউ: Security Group ও NACL</a></li>
+    <li><a href="#t2">VPC Peering</a></li>
+    <li><a href="#t3">VPC Endpoint (Gateway ও Interface)</a></li>
+    <li><a href="#t4">VPC Flow Logs</a></li>
+    <li><a href="#t5">AWS Site-to-Site VPN</a></li>
+    <li><a href="#t6">AWS VPN CloudHub</a></li>
+    <li><a href="#t7">AWS Direct Connect (DX)</a></li>
+    <li><a href="#t8">Direct Connect Resiliency ও VPN Backup</a></li>
+    <li><a href="#t9">AWS Transit Gateway</a></li>
+    <li><a href="#t10">Egress-only Internet Gateway</a></li>
+    <li><a href="#t11">AWS Networking Cost</a></li>
+    <li><a href="#t12">Disaster Recovery: RPO ও RTO</a></li>
+    <li><a href="#t13">DR Strategy: Backup &amp; Restore থেকে Multi-Site</a></li>
+    <li><a href="#t14">AWS DMS ও SCT</a></li>
+    <li><a href="#t15">AWS Backup</a></li>
+    <li><a href="#t16">AWS CloudFormation (Infrastructure as Code)</a></li>
+    <li><a href="#t17">Amazon SES</a></li>
+    <li><a href="#t18">Amazon Pinpoint</a></li>
+    <li><a href="#t19">SSM Session Manager</a></li>
+    <li><a href="#t20">Billing ও AWS Cost Explorer</a></li>
+    <li><a href="#t21">AWS Batch</a></li>
+    <li><a href="#t22">Amazon AppFlow</a></li>
+    <li><a href="#t23">SAA-C03 Exam Format ও তথ্য</a></li>
+    <li><a href="#t24">Exam Registration ও Accommodation (+৩০ মিনিট)</a></li>
+    <li><a href="#t25">Test Center বনাম Online (OnVUE) ও Payment</a></li>
+    <li><a href="#t26">প্রস্তুতি: Practice Test, Dumps, সময়</a></li>
+    <li><a href="#t27">Certification-এর পরে: Career ও Project Idea</a></li>
+    <li><a href="#t28">কোর্সের পরবর্তী পরিকল্পনা</a></li>
+    <li><a href="#t29">Quick Revision Cheat Sheet</a></li>
+  </ol>
+</section>
+
+<!-- ============ T1 ============ -->
+<section id="t1">
+  <h2>১. আগের ক্লাসের রিভিউ: Security Group ও NACL</h2>
+  <div class="concept">
+    <b class="t">মূল ধারণা</b>
+    <b>Security Group (SG)</b> একটা EC2 instance-এর চারপাশে থাকা firewall। এটা ওই instance-এর inbound আর outbound traffic নিয়ন্ত্রণ করে।
+    <b>NACL (Network Access Control List)</b> থাকে আরও বাইরে, <b>Subnet level</b>-এ। একটা Subnet-এর ভেতরের সব EC2 আর সব Security Group-এর জন্য একসাথে একটা firewall বসাতে চাইলে NACL ব্যবহার করি।
+    Subnet দুই রকম। <b>Public Subnet</b>-এর instance-কে public IP দেওয়া হয়, যেন internet থেকে মানুষ access করতে পারে। <b>Private Subnet</b>-এ public IP দেওয়া হয় না।
+    <div class="tbl"><table>
+      <tr><th>বিষয়</th><th>Security Group</th><th>NACL</th></tr>
+      <tr><td>কোথায় থাকে</td><td>Instance (ENI) level</td><td>Subnet level</td></tr>
+      <tr><td>Rule-এর ধরন</td><td>শুধু Allow</td><td>Allow ও Deny দুটোই</td></tr>
+      <tr><td>State</td><td>Stateful (ফিরতি traffic নিজে থেকেই allow)</td><td>Stateless (ফিরতি traffic-এর জন্য আলাদা rule লাগে)</td></tr>
+      <tr><td>Rule evaluation</td><td>সব rule একসাথে দেখে</td><td>ছোট নম্বর থেকে ক্রমানুসারে; প্রথম যে rule মিলবে সেটাই খাটবে</td></tr>
+    </table></div>
+  </div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ১: NACL-এ rule number কত থেকে কত পর্যন্ত হতে পারে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">১ থেকে <b>32766</b> পর্যন্ত। শেষে একটা <code>*</code> rule থাকে, যেটা কোনো rule না মিললে traffic deny করে।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ২: একটা rule (নম্বর 100) বলছে একটা IP deny করো, আরেকটা rule (নম্বর 200) বলছে ওই IP allow করো। কোনটা খাটবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">যার নম্বর <b>কম</b> সে প্রাধান্য পাবে, তাই 100 নম্বর rule খাটবে এবং IP-টা deny হবে। NACL ছোট নম্বর থেকে rule দেখা শুরু করে। প্রথম যে rule মেলে সেটা প্রয়োগ করে, বাকিগুলো আর দেখে না।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ৩: নতুন একটা NACL তৈরি করলে default অবস্থায় কী হয়? (শিক্ষক বলেছেন "কমন এক্সাম কোশ্চেন")</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">নিজে বানানো (custom) নতুন NACL শুরুতে <b>সব inbound আর outbound traffic deny</b> করে। তুমি allow rule যোগ না করা পর্যন্ত কিছুই ঢুকবে বা বেরোবে না।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৪: Security Group আর NACL-এর মধ্যে কোনটা বেশি বাইরে থাকে, আর কেন NACL দরকার?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">NACL বেশি বাইরে, Subnet level-এ থাকে। একটা Subnet-এ অনেক EC2 আর অনেক Security Group থাকতে পারে। সবার জন্য একটা common firewall rule দিতে চাইলে প্রতিটা SG আলাদা করে না বদলে NACL-এ একবার rule দিলেই হয়।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৫: Public Subnet আর Private Subnet-এর মূল পার্থক্য কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Public Subnet-এর instance-কে public IP দেওয়া হয়, তাই internet থেকে access করা যায়। Private Subnet-এর instance-এ public IP থাকে না, তাই internet থেকে সরাসরি access করা যায় না।</div></details></div>
+
+  <div class="fix">🟥 <b>ঠিক করে নাও:</b><br>
+    <span class="w">ক্লাসে বলা হয়েছে: "NACL যখন তৈরি করা হয় নতুন তখন সবকিছু ডিনাই করে।"</span><br>
+    <span class="r">সঠিক তথ্য: কথাটা শুধু <b>custom</b> (নিজে বানানো) NACL-এর জন্য সত্যি। VPC তৈরির সময় যে <b>Default NACL</b> নিজে থেকে আসে, সেটা <b>সব inbound ও outbound allow</b> করে। Exam-এ "default NACL" আর "newly created custom NACL" আলাদা করে খেয়াল করবে।</span><br>
+    <span class="r">আরেকটা দরকারি কথা: NACL stateless। তাই response traffic যাওয়ার জন্য outbound-এ ephemeral port (সাধারণত 1024–65535) allow করতে হয়। Security Group stateful, ওখানে এটা লাগে না।</span>
+  </div>
+  <a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- ============ T2 ============ -->
+<section id="t2">
+  <h2>২. VPC Peering</h2>
+  <div class="concept">
+    <b class="t">মূল ধারণা</b>
+    <b>VPC</b> হলো AWS account-এর ভেতরে একটা isolated private network। তুমি এর জন্য একটা private CIDR range ঠিক করে দাও। এক VPC-র resource অন্য VPC-র resource-কে স্বাভাবিকভাবে access করতে পারে না।
+    দুই VPC-র মধ্যে কথা বলার জন্য যে private connection বানানো হয়, তার নাম <b>VPC Peering</b>। Traffic যায় AWS-এর private network দিয়ে, internet দিয়ে নয়, তাই নিরাপদ।
+    দুটো নিয়ম মনে রাখো: <b>Non-transitive</b> (A–B আর B–C থাকলেও A–C হয় না), আর <b>CIDR overlap করা যাবে না</b>।
+  </div>
+
+  <div class="q"><p class="qt">প্রশ্ন ১: শিক্ষকের উদাহরণে VPC Peering কেন লাগলো?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">একটা VPC-তে একটা application আর আরেকটা VPC-তে আরেকটা application ছিল। ১০ দিন পর requirement এলো যে দুটো application-কে একে অপরের API ব্যবহার করতে হবে। কিন্তু VPC দুটো isolated, তাই তাদের মধ্যে connection লাগবে। সেই connection-টাই VPC Peering।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ২: A–B peering আর B–C peering করা আছে। A কি C-এর সাথে কথা বলতে পারবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>না।</b> VPC Peering one-to-one, transitive নয়। A আর C-এর মধ্যে আলাদা একটা peering connection লাগবে। যাদের মধ্যে কথা বলা দরকার, তাদের প্রতিটা জোড়ায় আলাদা connection দিতে হয়।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ৩: VPC Peering করার জন্য বাধ্যতামূলক শর্ত কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">দুই VPC-র <b>CIDR (IP range) overlap করা যাবে না</b>। Overlap করলে peering তৈরি করতে গেলে error আসবে।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৪: Peering-এর traffic কোন পথে যায়? এটা কি internet-এ দেখা যায়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">AWS-এর private network দিয়ে যায়, internet দিয়ে নয়। তাই application নিরাপদ থাকে।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৫ (বাড়তি): ৫টা VPC-র প্রতিটা যেন বাকি সবার সাথে কথা বলতে পারে, তার জন্য কয়টা peering লাগবে? এতে সমস্যা কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">সূত্র হলো N(N−1)/2, তাই ৫×৪/২ = <b>১০টা</b>। VPC বাড়লে connection-এর সংখ্যা খুব দ্রুত বাড়ে, আর manage করা কঠিন হয়ে যায়। এই সমস্যার সমাধান Transit Gateway (টপিক ৯)।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৬ (বাড়তি): অন্য account বা অন্য region-এর VPC-র সাথে peering করা যায়? Peering বানালেই কি traffic চলবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">হ্যাঁ, cross-account আর cross-region (inter-region) দুই রকম peering-ই করা যায়। তবে peering বানানোর পর দুই VPC-রই <b>Route Table-এ route যোগ</b> করতে হয়, আর SG/NACL-এ traffic allow করতে হয়।</div></details></div>
+
+  <div class="fix">🟥 <b>ঠিক করে নাও:</b><br>
+    <span class="w">ক্লাসে বলা হয়েছে: "সেম নেটওয়ার্কে দুইটা ভিপিসি থাকতে পারে না।"</span><br>
+    <span class="r">সঠিক তথ্য: একই বা overlapping CIDR দিয়ে দুটো VPC <b>তৈরি করা যায়</b>, AWS তাতে বাধা দেয় না। শুধু ওই দুটোর মধ্যে <b>peering করা যায় না</b>। তাই শুরু থেকেই আলাদা CIDR পরিকল্পনা করা ভালো অভ্যাস।</span>
+  </div>
+  <a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- ============ T3 ============ -->
+<section id="t3">
+  <h2>৩. VPC Endpoint (Gateway ও Interface)</h2>
+  <div class="concept">
+    <b class="t">মূল ধারণা</b>
+    Endpoint না থাকলে EC2 থেকে S3 বা DynamoDB-তে যেতে হয় এই পথে: Router → Internet Gateway → public internet। এতে কয়েকটা সমস্যা আছে: EC2-এর internet লাগে, অনেকগুলো hop পার হতে হয়, আর security risk থাকে।
+    <b>VPC Endpoint</b> থাকলে VPC থেকে AWS service-এ যাওয়া যায় <b>AWS-এর private network দিয়েই</b>।
+    <div class="tbl"><table>
+      <tr><th></th><th>Gateway Endpoint</th><th>Interface Endpoint (PrivateLink)</th></tr>
+      <tr><td>কোন service</td><td><b>শুধু S3 আর DynamoDB</b></td><td>বেশিরভাগ AWS service (S3-ও আছে)</td></tr>
+      <tr><td>খরচ</td><td><b>Free</b></td><td>টাকা লাগে (প্রতি ঘণ্টা + প্রতি GB data)</td></tr>
+      <tr><td>কীভাবে কাজ করে</td><td>Route Table-এ target হিসেবে বসে</td><td>Subnet-এ private IP সহ একটা ENI তৈরি হয়</td></tr>
+      <tr><td>On-prem বা অন্য VPC থেকে ব্যবহার</td><td>করা যায় না</td><td>করা যায় (VPN/DX/peering দিয়ে)</td></tr>
+    </table></div>
+  </div>
+
+  <div class="q"><p class="qt">প্রশ্ন ১: VPC Endpoint না থাকলে EC2 থেকে DynamoDB-তে request কোন পথে যায়, আর তাতে সমস্যা কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">EC2 → Router → Internet Gateway → public internet → DynamoDB। সমস্যা তিনটা: EC2-এর internet connection লাগে, request আর response অনেক hop পার হয়, আর public internet-এ যাওয়ায় security-র ঝুঁকি থাকে।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ২: AWS service আর VPC-র মধ্যে private connection চাইলে কী ব্যবহার করবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">VPC Endpoint। এটা তৈরি করলে VPC-র সাথে attach হয়ে যায়, আর traffic internet-এ না গিয়ে AWS-এর private network দিয়েই যায়।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ৩: শুধু S3 বা DynamoDB-কে VPC-র সাথে private ভাবে যুক্ত করতে চাও, সবচেয়ে কম খরচে। কোন endpoint নেবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>Gateway Endpoint।</b> এটা free, AWS এর জন্য কোনো charge নেয় না।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ৪: Interface Endpoint কি free?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">না। Interface Endpoint-এর জন্য প্রতি ঘণ্টা (প্রতি AZ) আর যত GB data যায় তার ওপর টাকা দিতে হয়।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ৫: On-premises data center থেকে VPN বা Direct Connect দিয়ে S3-কে private ভাবে access করতে চাও। কোন endpoint কাজ করবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>Interface Endpoint।</b> Gateway Endpoint শুধু ওই VPC-র ভেতর থেকেই ব্যবহার করা যায়। On-prem বা peered VPC থেকে এটা পৌঁছানো যায় না।</div></details></div>
+
+  <div class="fix">🟥 <b>ঠিক করে নাও:</b><br>
+    <span class="w">ক্লাসে বলা হয়েছে: "on-premises-এর সাথে কানেকশন, ডিফারেন্ট VPC-র মধ্যে কানেকশন বা ডিফারেন্ট রিজিয়নের মধ্যে কানেকশন দরকার হলে Interface Endpoint।"</span><br>
+    <span class="r">সঠিক তথ্য: Endpoint দিয়ে দুটো network জোড়া লাগানো হয় না। এর কাজ VPC থেকে কোনো <b>AWS service</b> (বা PrivateLink দিয়ে share করা service) private ভাবে access করা। VPC-তে VPC জোড়া লাগাতে Peering বা Transit Gateway লাগে, আর on-prem জোড়া লাগাতে VPN বা Direct Connect। কথাটার আসল অর্থ হলো, Interface Endpoint-কে on-prem বা অন্য VPC থেকে <b>ব্যবহার করা যায়</b>, Gateway Endpoint-কে যায় না।</span><br>
+    <span class="r">আর transcript-এ "ইন্টারনেট নেটওয়ার্কেই সব রিসোর্স" লেখা আছে। এটা হবে <b>internal / private network</b>।</span>
+  </div>
+  <a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- ============ T4 ============ -->
+<section id="t4">
+  <h2>৪. VPC Flow Logs</h2>
+  <div class="concept">
+    <b class="t">মূল ধারণা</b>
+    VPC দিয়ে যত traffic আসে আর যায়, তার তথ্য log হিসেবে রাখে <b>VPC Flow Logs</b>। এটা তিনটা level-এ চালু করা যায়: <b>VPC, Subnet আর ENI (network interface)</b>।
+    Log পাঠানো যায় <b>CloudWatch Logs, S3 বা Kinesis Data Firehose</b>-এ।
+    ELB, RDS, ElastiCache, Redshift-এর মতো অনেক AWS service-এর network interface-এর traffic-ও এতে ধরা পড়ে। ফলে সব log এক জায়গা থেকে দেখা যায়।
+  </div>
+
+  <div class="q"><p class="qt">প্রশ্ন ১: VPC Flow Logs কী কাজ করে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">VPC-র মধ্য দিয়ে আসা-যাওয়া করা traffic-এর log তৈরি করে। যেমন কোন IP থেকে কোন IP-তে, কোন port-এ গেছে, আর traffic ACCEPT নাকি REJECT হয়েছে।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ২: Flow Logs কোন কোন level-এ চালু করা যায়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">VPC level, Subnet level আর ENI (Elastic Network Interface) level।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ৩: Flow Logs কোথায় কোথায় পাঠানো যায়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">CloudWatch Logs, Amazon S3 আর Kinesis Data Firehose। Firehose দিয়ে data transform করে অন্য জায়গায় পাঠানো যায়।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৪: Flow Logs কি শুধু EC2-এর জন্য?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">না। ELB, RDS, ElastiCache, Redshift-সহ অনেক service-এর network interface-এর traffic-ও এতে আসে। এক জায়গায় সব জমা হয় বলে centrally দেখা সহজ।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৫ (বাড়তি): S3-এ রাখা Flow Logs কীভাবে analyze করবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">S3-এর log-এ Amazon Athena দিয়ে SQL query চালানো যায়। CloudWatch-এ রাখা log-এ CloudWatch Logs Insights ব্যবহার করা যায়।</div></details></div>
+
+  <div class="fix">🟥 <b>ঠিক করে নাও:</b><br>
+    <span class="w">ক্লাসে (transcript-এ) আছে: "পিসিট লেভেলে", "লকগুলো", আর "সবগুলো AWS সার্ভিসের লগ এগ্রিগেট"।</span><br>
+    <span class="r">সঠিক তথ্য: "পিসিট লেভেল" হবে <b>ENI level</b>, আর "লক" মানে <b>log</b>। Flow Logs শুধু <b>network traffic-এর metadata</b> রাখে (IP, port, protocol, accept/reject)। Packet-এর ভেতরের content এতে থাকে না। এটা সব AWS service-এর সব ধরনের log-ও নয়। Application log বা API log (যেমন CloudTrail) আলাদা জিনিস।</span>
+  </div>
+  <a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- ============ T5 ============ -->
+<section id="t5">
+  <h2>৫. AWS Site-to-Site VPN</h2>
+  <div class="concept">
+    <b class="t">মূল ধারণা</b>
+    Corporate data center, অফিস বা on-premises server-কে AWS VPC-র সাথে VPN দিয়ে যুক্ত করার সমাধান হলো <b>AWS Site-to-Site VPN</b>।
+    Connection যায় <b>public internet দিয়ে</b>, AWS-এর private network দিয়ে নয়। তবে data <b>IPsec দিয়ে encrypted</b> থাকে।
+    AWS-এর দিকে থাকে <b>Virtual Private Gateway (VGW)</b> বা Transit Gateway, আর অফিসের দিকে থাকে <b>Customer Gateway (CGW)</b>।
+  </div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ১: অফিস বা on-prem data center থেকে AWS-এ VPN connection লাগলে কোন service?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">AWS Site-to-Site VPN। শিক্ষকের কথায়, exam-এর জন্য এর বেশি জানার দরকার নেই।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ২: Site-to-Site VPN কি AWS-এর private network দিয়ে যায়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">না। এটা <b>public internet</b> দিয়ে যায়। Private dedicated connection চাইলে Direct Connect লাগে।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৩ (বাড়তি): Site-to-Site VPN-এর data কি encrypted? দুই প্রান্তে কী থাকে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">হ্যাঁ, IPsec দিয়ে encrypted থাকে। AWS-এর দিকে Virtual Private Gateway (বা Transit Gateway), on-prem-এর দিকে Customer Gateway device।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৪ (বাড়তি): দ্রুত setup দরকার হলে VPN নাকি Direct Connect?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">VPN, কারণ এটা কয়েক মিনিট থেকে কয়েক ঘণ্টায় চালু করা যায়। Direct Connect চালু হতে এক মাসের বেশি লাগে।</div></details></div>
+
+  <div class="fix">🟥 <b>ঠিক করে নাও:</b><br>
+    <span class="w">ক্লাসে/transcript-এ আছে: "সাইড টু সাইড ভিপিএন"। Encryption-এর কথা বলা হয়নি।</span><br>
+    <span class="r">সঠিক তথ্য: নামটা হবে <b>Site-to-Site VPN</b>। Internet দিয়ে গেলেও এর data <b>IPsec encrypted</b>, এটা exam-এ কাজে লাগে।</span>
+  </div>
+  <a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- ============ T6 ============ -->
+<section id="t6">
+  <h2>৬. AWS VPN CloudHub</h2>
+  <div class="concept">
+    <b class="t">মূল ধারণা</b>
+    একাধিক অফিস বা data center যদি প্রত্যেকে আলাদা VPN দিয়ে একই VGW-তে যুক্ত থাকে, তাহলে <b>VPN CloudHub</b> ব্যবহার করে সেগুলো একে অপরের সাথেও কথা বলতে পারে।
+    এতে একটা <b>Hub-and-Spoke model</b> তৈরি হয়: VGW মাঝখানে hub, আর প্রতিটা site একটা spoke। Connection transitive হয়ে যায়, আর traffic যায় public internet দিয়ে (encrypted)।
+  </div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ১: তোমার ৩টা data center আছে, তিনটাই VPN দিয়ে AWS-এ যুক্ত। Data center ১ কি data center ৩-এর সাথে কথা বলতে পারবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">VPN CloudHub ব্যবহার করলে পারবে। সব data center একে অপরের সাথে যুক্ত হয়, আর প্রত্যেকে VPC-র সাথেও কথা বলতে পারে।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ২: CloudHub কোন model-এ কাজ করে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Hub-and-Spoke model।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৩: CloudHub-এর traffic কোন পথে যায়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">VPN-এর মতোই public internet দিয়ে, encrypted অবস্থায়। এটা সস্তা একটা সমাধান।</div></details></div>
+
+  <div class="fix">🟥 <b>ঠিক করে নাও:</b><br>
+    <span class="w">ক্লাসে বলা হয়েছে: CloudHub আনা হয়েছে VPC Peering-এর non-transitive সমস্যা (তিনটা VPC সিরিয়ালে) মেটাতে।</span><br>
+    <span class="r">সঠিক তথ্য: CloudHub একাধিক <b>on-premises site</b> (অফিস বা data center) VPN দিয়ে জোড়ার জন্য। অনেকগুলো <b>VPC</b>-কে transitive ভাবে জোড়ার সমাধান হলো <b>Transit Gateway</b>। Exam-এ "multiple branch offices over VPN talk to each other" দেখলে CloudHub, আর "many VPCs + on-prem, central hub" দেখলে Transit Gateway।</span>
+  </div>
+  <a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- ============ T7 ============ -->
+<section id="t7">
+  <h2>৭. AWS Direct Connect (DX)</h2>
+  <div class="concept">
+    <b class="t">মূল ধারণা</b>
+    <b>Direct Connect</b> তোমার data center বা on-prem server আর AWS-এর মধ্যে একটা <b>dedicated private physical connection</b> দেয়।
+    কাজ হয় দুই ধাপে। প্রথমে কাছের একটা <b>Direct Connect Location</b>-এর সাথে তোমার device-এর physical connection হয়। তারপর সেখান থেকে AWS-এর private backbone দিয়ে যেকোনো AWS region-এ যুক্ত হয়।
+    Setup করতে <b>এক মাসের বেশি</b> লাগে। Data <b>private কিন্তু default-এ encrypted নয়</b>।
+  </div>
+
+  <div class="q"><p class="qt">প্রশ্ন ১: Direct Connect কী দেয়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">তোমার data center বা on-prem server থেকে AWS পর্যন্ত একটা dedicated private connection, যা public internet দিয়ে যায় না।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ২: Direct Connect চালু করার ধাপগুলো কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">১) তোমার কাছাকাছি কোথায় AWS Direct Connect Location আছে খুঁজে বের করো।<br>২) তোমার server বা router থেকে ওই location-এর device পর্যন্ত physical connection তৈরি করো।<br>৩) এরপর DX location থেকে AWS-এর private network দিয়ে AWS cloud (যেকোনো region) পর্যন্ত connection হয়ে যায়।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ৩: Direct Connect setup করতে কত সময় লাগে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">সাধারণত <b>এক মাসের বেশি</b>। তাই exam-এ "দ্রুত connection লাগবে" থাকলে DX উত্তর নয়, VPN উত্তর।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ৪: Direct Connect-এর data কি encrypted থাকে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Default-এ <b>না</b>, তবে AWS-এর private network-এ থাকায় private থাকে। Encryption দরকার হলে DX-এর ওপর <b>IPsec VPN</b> চালাতে হবে, অথবা (সাপোর্ট থাকলে) MACsec।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৫: Direct Connect Gateway-এর কাজ কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">একটা DX connection দিয়ে <b>একাধিক region-এর একাধিক VPC</b>-তে যুক্ত হওয়া যায়। এটা AWS-এর একটা global resource। চিত্রে: Customer Network → DX Location → DX Gateway → AWS-এর VPC-গুলো।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৬: বাংলাদেশ আর ভারতের দুটো data center দুটো আলাদা DX location-এ যুক্ত। AWS region-এ না গিয়েই কি data center দুটো নিজেদের মধ্যে যুক্ত হতে পারে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">হ্যাঁ। দুটো DX location-কে জুড়ে দিয়ে নিজের দুটো আলাদা data center যুক্ত করা যায়। AWS-এ এই feature-এর নাম <b>Direct Connect SiteLink</b>।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৭: বাংলাদেশে কি Direct Connect পাওয়া যায়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">শিক্ষক নিজেও নিশ্চিত ছিলেন না। AWS-এর "Direct Connect Locations" পেজে বর্তমান তালিকা দেখে নিতে হবে। নিজের দেশে location না থাকলে AWS Direct Connect Partner-এর মাধ্যমে কাছের location-এ যুক্ত হওয়া যায়।</div></details></div>
+
+  <div class="fix">🟥 <b>ঠিক করে নাও:</b><br>
+    <span class="w">ক্লাসে বলা হয়েছে: "ডাইরেক্ট কানেক্ট গেটওয়ে থাকে ডাইরেক্ট কানেক্ট লোকেশনে" আর "ওভার এডবএস প্রাইভেট ইন্টারনেট"।</span><br>
+    <span class="r">সঠিক তথ্য: DX Location-এ থাকে তোমার বা partner-এর router আর AWS-এর router। <b>Direct Connect Gateway</b> কোনো physical device নয়, এটা AWS-এর একটা global logical resource। এর কাজ একাধিক region বা account-এর VPC-তে যুক্ত হওয়া। আর DX যায় AWS-এর <b>private network (backbone)</b> দিয়ে, কোনো "internet" দিয়ে নয়।</span>
+  </div>
+  <a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- ============ T8 ============ -->
+<section id="t8">
+  <h2>৮. Direct Connect Resiliency ও VPN Backup</h2>
+  <div class="concept">
+    <b class="t">মূল ধারণা</b>
+    একটাই DX connection থাকলে সেটা <b>single point of failure</b>। DX location বা gateway device বন্ধ হলে on-prem আর AWS-এর যোগাযোগ কেটে যায়, application-এ downtime আসে।
+    <div class="tbl"><table>
+      <tr><th>লেভেল</th><th>ব্যবস্থা</th><th>কী থেকে বাঁচায়</th></tr>
+      <tr><td>High Resiliency</td><td>দুটো <b>আলাদা DX location</b>, প্রতিটায় একটা connection</td><td>পুরো একটা location বন্ধ হয়ে যাওয়া</td></tr>
+      <tr><td>Maximum Resiliency</td><td>দুটো আলাদা location, আর প্রতিটা location-এ <b>আলাদা device-এ দুটো করে</b> connection</td><td>Location আর device, দুই ধরনের failure</td></tr>
+      <tr><td>সস্তা backup</td><td>DX + <b>Site-to-Site VPN</b></td><td>DX বন্ধ হলে VPN দিয়ে চলে (internet দিয়ে)</td></tr>
+    </table></div>
+  </div>
+
+  <div class="q"><p class="qt">প্রশ্ন ১: একটাই DX location ব্যবহার করছো, আর সেটা বন্ধ হয়ে গেল। কী হবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">On-prem server আর AWS resource-এর connection কেটে যাবে, application-এ downtime আসবে। কখন আবার চালু হবে তার কোনো গ্যারান্টি নেই।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ২: দুটো data center আছে। একটা DX location বন্ধ হলেও যেন connection থাকে, তার জন্য কী করবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">দুটো data center-এর জন্য একই DX location ব্যবহার না করে <b>আলাদা আলাদা DX location</b> ব্যবহার করবে। একটা বন্ধ হলে অন্যটা দিয়ে চলবে। এটা <b>High Resiliency</b>।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ৩: Maximum resiliency পেতে কী করতে হয়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">একাধিক DX location ব্যবহার করবে, আর প্রতিটা location-এ <b>দুটো connection, আলাদা আলাদা device-এ</b>। তাহলে একটা gateway device নষ্ট হলে অন্যটা চালু থাকবে, আবার পুরো location বন্ধ হলেও অন্য location দিয়ে চলবে।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ৪: একটাই data center আর একটাই gateway device। DX বন্ধ হলে downtime এড়াতে সস্তা উপায় কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">একটা <b>Site-to-Site VPN</b> connection backup হিসেবে রাখো। DX বন্ধ হলে traffic VPN দিয়ে চলবে। এটা public internet দিয়ে যায়, তবু downtime হয় না। DX আবার চালু হলে traffic আবার DX-এ ফেরত যাবে।</div></details></div>
+
+  <div class="fix">🟥 <b>ঠিক করে নাও:</b><br>
+    <span class="w">ক্লাসে বলা হয়েছে: "সেম কর্পোরেট ডেটা সেন্টারের সাথে দুইটা DX কানেকশন, আলাদা গেটওয়ে ডিভাইস দিয়ে, এতে ম্যাক্সিমাম রেজিলিয়েন্সি।"</span><br>
+    <span class="r">সঠিক তথ্য: একই location-এ দুটো আলাদা device শুধু <b>device failure</b> থেকে বাঁচায়, পুরো location বন্ধ হলে বাঁচায় না। AWS-এর সংজ্ঞায় <b>Maximum Resiliency</b> মানে <b>একাধিক DX location</b>, আর প্রতিটায় আলাদা device-এ connection (সাধারণত ২ location × ২ connection)।</span>
+  </div>
+  <a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- ============ T9 ============ -->
+<section id="t9">
+  <h2>৯. AWS Transit Gateway</h2>
+  <div class="concept">
+    <b class="t">মূল ধারণা</b>
+    Direct Connect, VPN, VPC Peering মিলে architecture বড় হলে connection manage করা খুব কঠিন হয়ে যায়।
+    <b>Transit Gateway (TGW)</b> একটা central hub (Hub-and-Spoke)। অনেকগুলো VPC, Site-to-Site VPN আর Direct Connect Gateway সবাই এর সাথে যুক্ত হয়, আর সবাই একে অপরের সাথে কথা বলতে পারে, অর্থাৎ <b>transitive</b>।
+    <b>Cross-account</b> আর <b>cross-region</b> connection-ও সম্ভব।
+  </div>
+
+  <div class="q"><p class="qt">প্রশ্ন ১: Transit Gateway কেন দরকার?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">অনেক VPC, VPN আর DX মিলে connection-এর সংখ্যা এত বেড়ে যায় যে manage করা যায় না। TGW একটা central connection point দেয়। সবাই একটা জায়গায় যুক্ত হয়, আর সেখান থেকেই সবাই সবার সাথে কথা বলে।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ২: Transit Gateway-এর connection কি transitive?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">হ্যাঁ। VPC Peering transitive নয়, কিন্তু TGW-তে যুক্ত সবাই TGW-র মাধ্যমে একে অপরের সাথে কথা বলতে পারে (Route Table দিয়ে নিয়ন্ত্রণ করা যায়)।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ৩: TGW দিয়ে কি অন্য account বা অন্য region-এর VPC যুক্ত করা যায়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">হ্যাঁ। Cross-account-এর জন্য AWS RAM (Resource Access Manager) দিয়ে TGW share করা হয়। Cross-region-এর জন্য দুই region-এর TGW-র মধ্যে peering করা হয়।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৪: Transit Gateway-এর সাথে কী কী attach করা যায়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">VPC, Site-to-Site VPN, Direct Connect Gateway, আর অন্য region-এর Transit Gateway (peering)।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৫ (বাড়তি, exam-এ প্রায়ই আসে): AWS-এ IP Multicast কোন service সাপোর্ট করে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Transit Gateway।</div></details></div>
+
+  <div class="fix">🟥 <b>ঠিক করে নাও:</b><br>
+    <span class="w">ক্লাসে বলা হয়েছে: Transit Gateway "ভিপিসি পিয়ারিং" কানেকশনগুলোকে নিজের সাথে কানেক্ট করে।</span><br>
+    <span class="r">সঠিক তথ্য: TGW-তে VPC সরাসরি যুক্ত হয় (<b>VPC attachment</b>)। আলাদা peering connection লাগে না। আসলে TGW অনেকগুলো peering-এর জটিল জালের <b>বদলে</b> ব্যবহার করা হয়।</span>
+  </div>
+  <a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- ============ T10 ============ -->
+<section id="t10">
+  <h2>১০. Egress-only Internet Gateway</h2>
+  <div class="concept">
+    <b class="t">মূল ধারণা</b>
+    আগে দেখেছি: Private subnet-এর EC2 (যেমন update download করতে) internet-এ request পাঠাতে পারে <b>NAT Gateway</b> দিয়ে, কিন্তু internet থেকে কেউ তাকে access করতে পারে না। এটা <b>IPv4</b>-এর জন্য।
+    <b>IPv6</b>-এর জন্য একই কাজ করে <b>Egress-only Internet Gateway</b>: ভেতর থেকে বাইরে request যায় আর response ফিরে আসে, কিন্তু বাইরে থেকে কেউ নতুন connection (যেমন SSH) শুরু করতে পারে না।
+    <b>Egress</b> মানে বাইরে যাওয়া, <b>Ingress</b> মানে ভেতরে ঢোকা।
+  </div>
+
+  <div class="q"><p class="qt">প্রশ্ন ১: NAT Gateway কী কাজ করে? (আগের ক্লাসের রিভিউ)</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Private subnet-এর EC2 যেন internet-এর দিকে request শুরু করতে পারে (যেমন update download), কিন্তু internet থেকে কেউ তাকে request পাঠাতে না পারে। এটা IPv4-এর জন্য।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ২: IPv6 ব্যবহার করা instance শুধু outbound internet access পাবে, inbound নয়। কী ব্যবহার করবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>Egress-only Internet Gateway।</b> (IPv4 হলে NAT Gateway।)</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৩: Egress-only IGW থাকলে internet থেকে কেউ কি ওই instance-এ SSH করতে পারবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">না। এটা egress-only, তাই বাইরে থেকে কোনো request শুরু হতে পারে না। শুধু ভেতর থেকে শুরু হওয়া request-এর response ফিরে আসে।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৪: Egress আর Ingress-এর পার্থক্য কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Egress = বাইরে যাওয়া traffic (outbound)। Ingress = ভেতরে আসা traffic (inbound)।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৫ (বাড়তি): IPv6-এর জন্য NAT Gateway না দিয়ে আলাদা gateway কেন?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">AWS-এ IPv6 address সাধারণত globally unique বা public, তাই এখানে NAT-এর দরকার হয় না। শুধু inbound আটকাতে হয়, সেই কাজটাই Egress-only IGW করে।</div></details></div>
+
+  <div class="fix">🟥 <b>ঠিক করে নাও:</b><br>
+    <span class="w">Transcript-এ আছে: "নেট গেটওয়ে", "আইপিভি6ক্স", "আইপিভিফ", "ইেস"।</span><br>
+    <span class="r">সঠিক তথ্য: এগুলো হবে <b>NAT Gateway</b>, <b>IPv6</b>, <b>IPv4</b>, <b>Egress</b>। মনে রাখো: IPv4 private outbound-এর জন্য NAT Gateway, IPv6 outbound-only-র জন্য Egress-only IGW।</span>
+  </div>
+  <a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- ============ T11 ============ -->
+<section id="t11">
+  <h2>১১. AWS Networking Cost</h2>
+  <div class="concept">
+    <b class="t">মূল ধারণা</b>
+    AWS-এ data transfer-এর দাম হিসাব হয় <b>প্রতি GB</b>-তে। মূল নিয়ম: যে traffic AWS-এ <b>ঢোকে</b> (inbound/ingress), সেটা সাধারণত free। যে traffic AWS থেকে internet-এ <b>বেরোয়</b> (outbound), তার জন্য সাধারণত টাকা দিতে হয়।
+    <div class="tbl"><table>
+      <tr><th>পরিস্থিতি</th><th>খরচ (উদাহরণ, প্রতি GB)</th></tr>
+      <tr><td>Inbound (AWS-এ ঢোকা traffic)</td><td>Free</td></tr>
+      <tr><td>একই AZ, private IP দিয়ে</td><td>Free</td></tr>
+      <tr><td>আলাদা AZ, private IP দিয়ে</td><td>$0.01</td></tr>
+      <tr><td>আলাদা AZ, public বা Elastic IP দিয়ে</td><td>$0.02</td></tr>
+      <tr><td>আলাদা Region (inter-region)</td><td>$0.02</td></tr>
+      <tr><td>Internet-এ outbound</td><td>টাকা লাগে (region আর পরিমাণ অনুযায়ী)</td></tr>
+    </table></div>
+  </div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ১: Inbound (ingress) traffic-এর জন্য কি টাকা দিতে হয়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">সাধারণত না, inbound traffic free। Outbound (AWS থেকে internet-এ) traffic-এর জন্য বেশিরভাগ সময় টাকা দিতে হয়।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ২: একই AZ-এর দুটো EC2 private IP দিয়ে কথা বললে খরচ কত?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Free।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ৩: আলাদা AZ-এর দুটো EC2 private IP দিয়ে কথা বললে খরচ কত?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">প্রতি GB-তে $0.01।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ৪: আলাদা AZ-এর দুটো EC2 public বা Elastic IP দিয়ে কথা বললে খরচ কত?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">প্রতি GB-তে $0.02, private IP-র দ্বিগুণ।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ৫: আলাদা Region-এর মধ্যে (inter-region) data transfer-এ খরচ কত?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">উদাহরণ হিসেবে প্রতি GB-তে $0.02 (region অনুযায়ী কম-বেশি হয়)।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৬: খরচ কমানোর জন্য কী কী মনে রাখবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">১) Instance-এর মধ্যে public IP না দিয়ে <b>private IP</b> ব্যবহার করো।<br>২) একই AZ-এ রাখলে খরচ সবচেয়ে কম। তবে সব এক AZ-এ রাখলে availability কমে, তাই এটা একটা trade-off।</div></details></div>
+
+  <div class="fix">🟥 <b>ঠিক করে নাও:</b><br>
+    <span class="w">ক্লাসে বলা হয়েছে: (ক) "একটা EC2 অন্য EC2-এর সাথে private IP দিয়ে কথা বললে $0.01", AZ-এর কথা না বলে। (খ) "আলাদা AZ অথবা আলাদা রিজিয়নে $0.02"। (গ) "৯০% সময় inbound free"।</span><br>
+    <span class="r">সঠিক তথ্য: (ক) $0.01 শুধু <b>আলাদা AZ</b>-এ private IP-র জন্য। একই AZ-এ private IP হলে free। (খ) আলাদা AZ-এ <b>private IP হলে $0.01</b>, <b>public বা Elastic IP হলে $0.02</b>। Inter-region সাধারণত $0.02। (গ) "৯০%" কোনো official সংখ্যা নয়। সাধারণ নিয়ম হলো inbound free।</span><br>
+    <span class="r">আরও কিছু কথা: এই দামগুলো উদাহরণ (যেমন us-east-1), region অনুযায়ী আলাদা হয়। Cross-AZ-এর $0.01 সাধারণত দুই দিকেই (in ও out) charge হয়। ফেব্রুয়ারি ২০২৪ থেকে প্রতিটা public IPv4 address-এর জন্যও ঘণ্টা হিসেবে charge আছে (প্রায় $0.005/ঘণ্টা)।</span>
+  </div>
+  <a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- ============ T12 ============ -->
+<section id="t12">
+  <h2>১২. Disaster Recovery: RPO ও RTO</h2>
+  <div class="concept">
+    <b class="t">মূল ধারণা</b>
+    <b>Disaster</b> মানে যেকোনো কারণে server বা application বন্ধ হয়ে যাওয়া। আবার চালু করে আনাকে বলে <b>Disaster Recovery (DR)</b>।
+    <b>RTO (Recovery Time Objective)</b> = disaster হওয়া থেকে আবার live হওয়া পর্যন্ত সময়, অর্থাৎ <b>downtime</b>।
+    <b>RPO (Recovery Point Objective)</b> = disaster-এর কতক্ষণ আগের data পর্যন্ত ফেরত পাবে, অর্থাৎ কতটুকু <b>data loss</b> হবে।
+    <div class="tbl"><table>
+      <tr><th></th><th>RPO</th><th>RTO</th></tr>
+      <tr><td>প্রশ্নটা কী</td><td>কতটুকু data হারাবো?</td><td>কতক্ষণ বন্ধ থাকবো?</td></tr>
+      <tr><td>Timeline-এ</td><td>শেষ backup থেকে disaster পর্যন্ত</td><td>Disaster থেকে আবার live হওয়া পর্যন্ত</td></tr>
+    </table></div>
+  </div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ১: RPO আর RTO-র full form কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">RPO = Recovery Point Objective। RTO = Recovery Time Objective।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ২: Disaster-এর পর application ১০ মিনিটের মধ্যে আবার live হলো। এই ১০ মিনিট কোনটা?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>RTO</b>, মানে downtime। শিক্ষকের timeline-এ দুটো সবুজ বলের মাঝের দূরত্বটাই RTO। এটা ১ ঘণ্টা, ১০ মিনিট, যা-ই হতে পারে।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ৩: MySQL database-এর প্রতি ১ ঘণ্টা পর পর backup নিচ্ছো। সবচেয়ে খারাপ ক্ষেত্রে কতটুকু data হারাবে? এটা কোন term?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">সবচেয়ে খারাপ ক্ষেত্রে <b>১ ঘণ্টার data</b> হারাবে (backup নেওয়ার ঠিক ১ ঘণ্টা পরে disaster হলে)। এটা <b>RPO</b>।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৪: Backup নেওয়ার ১ মিনিট পরেই disaster হলো। কত data হারাবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">মাত্র ১ মিনিটের data। ১ মিনিট আগের অবস্থা পর্যন্ত সব ফেরত পাবে।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৫: Disaster Recovery কাকে বলে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">যেকোনো কারণে server বা application বন্ধ হয়ে গেলে, সেটা থেকে উদ্ধার করে আবার চালু করার প্রক্রিয়া।</div></details></div>
+
+  <div class="fix">🟥 <b>ঠিক করে নাও:</b><br>
+    <span class="w">ক্লাসে বলা হয়েছে: RPO-র উদাহরণ (১ ঘণ্টার data loss) শেষ করে বলা হয়েছে "এটা হলো আরটিও"। আর RTO ব্যাখ্যার শেষে transcript-এ আছে "এটা হল আপনার আরএফ"।</span><br>
+    <span class="r">সঠিক তথ্য: Data loss-এর উদাহরণটা <b>RPO</b>। Downtime-এর উদাহরণটা <b>RTO</b>। মনে রাখার কৌশল: RP<b>O</b>-তে <b>P</b> = <b>Point</b>, মানে data-র একটা সময়বিন্দু। RT<b>O</b>-তে <b>T</b> = <b>Time</b>, মানে চালু হতে কত সময়।</span>
+  </div>
+  <a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- ============ T13 ============ -->
+<section id="t13">
+  <h2>১৩. DR Strategy: Backup &amp; Restore থেকে Multi-Site</h2>
+  <div class="concept">
+    <b class="t">মূল ধারণা</b>
+    চারটা strategy আছে। যত ডানে যাবে, RTO তত কম (দ্রুত recovery) কিন্তু <b>খরচ তত বেশি</b>।
+    <div class="tbl"><table>
+      <tr><th>Strategy</th><th>আগে থেকে কী চালু থাকে</th><th>RTO / RPO</th><th>খরচ</th></tr>
+      <tr><td>1. Backup &amp; Restore</td><td>শুধু backup বা snapshot</td><td>সবচেয়ে বেশি (ঘণ্টা)</td><td>সবচেয়ে কম</td></tr>
+      <tr><td>2. Pilot Light</td><td>শুধু core অংশ (যেমন database) live, replicate হচ্ছে</td><td>কম</td><td>কম–মাঝারি</td></tr>
+      <tr><td>3. Warm Standby</td><td>পুরো system চালু, কিন্তু minimum size-এ</td><td>আরও কম</td><td>মাঝারি–বেশি</td></tr>
+      <tr><td>4. Multi-Site / Hot Site</td><td>পুরো production size দুই জায়গায় চালু</td><td>সবচেয়ে কম (seconds থেকে minutes)</td><td>সবচেয়ে বেশি</td></tr>
+    </table></div>
+  </div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ১: DR strategy-গুলো ধীর থেকে দ্রুত RTO-র ক্রমে সাজাও।</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Backup &amp; Restore → Pilot Light → Warm Standby → Multi-Site (Hot Site)। খরচও এই ক্রমে বাড়ে।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ২: Backup &amp; Restore strategy কীভাবে কাজ করে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">On-prem-এর data <b>AWS Storage Gateway</b> দিয়ে নির্দিষ্ট সময় পর পর (যেমন প্রতি ঘণ্টায়) S3-এ যায়। S3 Lifecycle rule দিয়ে, যেমন ১ মাস access না হলে, data সস্তা <b>Glacier</b>-এ চলে যায়। অনেক বড় data হলে Snowball-এর মতো physical device দিয়ে পাঠানো যেত।<br>
+    Cloud-এ EBS volume, RDS, Redshift, DynamoDB-র নিয়মিত <b>snapshot</b> নেওয়া হয়।<br>
+    Disaster হলে হাতে থাকে শুধু backup। সেখান থেকে restore করো: RDS snapshot থেকে database, তারপর নতুন EC2 বানিয়ে database-এর সাথে যুক্ত করো। RTO আর RPO দুটোই বেশি, খরচ সবচেয়ে কম।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ৩: Pilot Light strategy-র মূল কথা কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Application-এর সবচেয়ে <b>core আর crucial অংশ</b> (সাধারণত database) cloud-এ সবসময় live রাখা হয়। On-prem database থেকে এটা লাগাতার <b>replicate</b> হতে থাকে (যেমন RDS-এ)। EC2 আগে থেকে চালু থাকে না। Disaster হলে manually বা automation দিয়ে EC2 বানানো হয়, RDS-এর সাথে যুক্ত করা হয়, আর <b>Route 53</b>-এ traffic cloud-এর দিকে ঘুরিয়ে দেওয়া হয়।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৪: Pilot Light আর Backup &amp; Restore-এর মূল পার্থক্য কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Backup &amp; Restore-এ database live থাকে না, শুধু snapshot থাকে। Pilot Light-এ database সবসময় live থাকে আর replicate হয়। তাই Pilot Light-এ RTO কম, আর data loss প্রায় নেই।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ৫: Warm Standby কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Database replicate হয়, আর সাথে <b>frontend ও backend server-ও চালু থাকে, কিন্তু minimum size-এ</b> (যেমন Auto Scaling Group-এ মাত্র ১টা instance)। সামনে একটা Load Balancer থাকে। Disaster হলে Route 53 traffic on-prem থেকে সরিয়ে AWS-এর Load Balancer-এ পাঠায়। Request বাড়লে Auto Scaling Group instance বাড়িয়ে দেয়। সব আগে থেকে চালু থাকায় Pilot Light-এর চেয়েও দ্রুত recovery হয়।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ৬: Multi-Site (Hot Site) কী, আর এর সুবিধা ও অসুবিধা কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">পুরো production-size system <b>দুই জায়গায়</b> একসাথে চালানো হয়। দুই জায়গা হতে পারে on-prem আর cloud, দুটো আলাদা data center, বা দুটো cloud বা region। উদাহরণ: ASG-তে minimum ১০, maximum ২০ server, সামনে Load Balancer, database replicate হচ্ছে। Disaster হলে Route 53 শুধু route বদলায়। RTO মাত্র কয়েক সেকেন্ড থেকে কয়েক মিনিট। কিন্তু এটা <b>সবচেয়ে ব্যয়বহুল</b>।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৭: শিক্ষকের দেখানো graph-এ ডানে বা বামে গেলে খরচ কেমন বদলায়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">যত ডানে (Multi-Site-এর দিকে), খরচ তত বেশি। যত বামে (Backup &amp; Restore-এর দিকে), খরচ তত কম।</div></details></div>
+
+  <div class="fix">🟥 <b>ঠিক করে নাও (Backup &amp; Restore):</b><br>
+    <span class="w">ক্লাসে বলা হয়েছে: "আমাদের এখানে ডেটা কোন লস হয়নি, স্নপশট আগেরই ছিল", আবার পরে "আরপিও অনেক বেশি… ডেটা লস আছে"। দুটো কথা পরস্পরবিরোধী। "ম্যাক্সিমাম আরপিও… সরি ম্যাক্সিমাম আরটিও" বলেও কথা গুলিয়েছে।</span><br>
+    <span class="r">সঠিক তথ্য: শেষ snapshot-এর <b>পরে</b> যা লেখা হয়েছিল তা <b>হারিয়ে যায়</b>। তাই Backup &amp; Restore-এ <b>RPO বেশি</b> (data loss আছে), আর <b>RTO-ও বেশি</b> (সব নতুন করে বানাতে সময় লাগে)।</span>
+  </div>
+
+  <div class="fix">🟥 <b>ঠিক করে নাও (Pilot Light):</b><br>
+    <span class="w">ক্লাসে বলা হয়েছে: Route 53 redirect করতে যে সময় লাগে, তার মাঝে "ডেটা লস" হবে, "একটা সার্টেন লেভেল অফ আরপিও"।</span><br>
+    <span class="r">সঠিক তথ্য: Redirect হওয়ার আগ পর্যন্ত request fail করে, এটা <b>downtime (RTO)</b>। Data loss (RPO) হয় শুধু <b>replication lag</b>-এর কারণে, অর্থাৎ disaster-এর মুহূর্তে যে data তখনও replicate হয়নি। Continuous replication-এ এটা খুব কম।</span>
+  </div>
+
+  <div class="fix">🟥 <b>ঠিক করে নাও (Warm Standby):</b><br>
+    <span class="w">ক্লাসে বলা হয়েছে: "রিকোয়েস্ট বেশি আসা শুরু করলে লোড ব্যালেন্সার স্কেল করা শুরু করবে।" Transcript-এ "রুপি সিতে" আছে।</span><br>
+    <span class="r">সঠিক তথ্য: Instance বাড়ায় বা কমায় <b>Auto Scaling Group</b>। Load Balancer শুধু instance-গুলোর মধ্যে traffic ভাগ করে দেয়। "রুপি সি" হবে <b>Route 53</b>।</span>
+  </div>
+
+  <div class="fix">🟥 <b>ঠিক করে নাও (Snow device, AWS-এর বর্তমান অবস্থা):</b><br>
+    <span class="w">ক্লাসে বলা হয়েছে: বড় data "স্নোল বা স্নো মোবিল" (Snowball বা Snowmobile) দিয়ে cloud-এ পাঠাও।</span><br>
+    <span class="r">সঠিক তথ্য: <b>Snowmobile ২০২৪ সালেই বন্ধ</b> হয়ে গেছে। <b>Snowball Edge</b> ৭ নভেম্বর ২০২৫ থেকে নতুন customer-দের জন্য আর পাওয়া যায় না। পুরনো customer-দের জন্যও ২০২৬-এর শেষে Snow console বন্ধ হওয়ার কথা। বিকল্প হলো <b>AWS DataSync</b> (online transfer) আর <b>AWS Data Transfer Terminal</b> (physical)। তবে exam-এর প্রশ্ন অনেক সময় পুরনো থাকে, তাই "অনেক TB data, network ধীর" দেখলে উত্তরে Snowball আসতে পারে।</span>
+  </div>
+  <a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- ============ T14 ============ -->
+<section id="t14">
+  <h2>১৪. AWS DMS (Database Migration Service) ও SCT</h2>
+  <div class="concept">
+    <b class="t">মূল ধারণা</b>
+    <b>DMS</b> দিয়ে on-prem database AWS-এ migrate করা যায়। Migration চলার সময় source database চালু থাকে, আর DMS লাগাতার <b>replication</b>-ও দিতে পারে (DR-এর Pilot Light-এর মতো কাজে লাগে)।
+    <div class="tbl"><table>
+      <tr><th>Homogeneous</th><th>Heterogeneous</th></tr>
+      <tr><td>একই engine থেকে একই engine-এ (Oracle → Oracle)</td><td>আলাদা engine-এ (SQL Server → Aurora)</td></tr>
+      <tr><td>Schema convert করতে হয় না</td><td>Schema convert করতে <b>AWS SCT (Schema Conversion Tool)</b> লাগে</td></tr>
+    </table></div>
+  </div>
+
+  <div class="q"><p class="qt">প্রশ্ন ১: DMS দিয়ে কী কী migration করা যায়? শিক্ষকের উদাহরণগুলো বলো।</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">On-prem PostgreSQL থেকে AWS RDS। On-prem Oracle থেকে AWS-এ Oracle। Microsoft SQL Server থেকে Aurora। Schema বদলে migrate করাও সম্ভব।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ২: Homogeneous আর Heterogeneous migration-এর পার্থক্য কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Homogeneous: source আর target একই database engine (Oracle → Oracle)। Heterogeneous: আলাদা engine (SQL Server → Aurora)।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ৩: Source আর target-এর schema আলাদা হলে কোন tool লাগবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>AWS SCT (Schema Conversion Tool)</b>। এটা এক ধরনের schema-কে আরেক ধরনের schema-তে convert করে।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৪: DMS কি শুধু একবারের migration করে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">না। এটা লাগাতার replication-ও দেয় (Change Data Capture, CDC)। তাই source-এর নতুন পরিবর্তনগুলোও target-এ যেতে থাকে। DR-এর জন্য database replicate রাখতে DMS ব্যবহার করা যায়।</div></details></div>
+
+  <div class="fix">🟥 <b>ঠিক করে নাও:</b><br>
+    <span class="w">ক্লাসে/transcript-এ আছে: "ডিএমএস ডেটা মাইগ্রেশন সার্ভিস", "পোস্টপে", "মাসক সার্ভার", "অররা"।</span><br>
+    <span class="r">সঠিক তথ্য: DMS = <b>Database</b> Migration Service। বাকিগুলো হবে <b>PostgreSQL</b>, <b>MS SQL Server</b>, <b>Aurora</b>। Homogeneous migration-এ SCT লাগে না, শুধু engine আলাদা হলে লাগে। AWS এখন DMS-এর ভেতরেই "DMS Schema Conversion" নামে managed schema conversion-ও দেয়।</span>
+  </div>
+  <a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- ============ T15 ============ -->
+<section id="t15">
+  <h2>১৫. AWS Backup</h2>
+  <div class="concept">
+    <b class="t">মূল ধারণা</b>
+    প্রতিটা service-এর নিজের backup সুবিধা আছে। কিন্তু অনেকগুলো service-এর backup <b>এক জায়গা থেকে centrally</b> manage করতে চাইলে <b>AWS Backup</b> ব্যবহার করা হয়।
+    কোনো custom script লিখতে হয় না। এটা fully managed, serverless, অনেকটা plug-and-play।
+  </div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ১: অনেকগুলো AWS service-এর backup এক জায়গা থেকে, script ছাড়াই manage করতে কোন service?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">AWS Backup।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ২: AWS Backup কোন কোন service সাপোর্ট করে? (শিক্ষকের তালিকা)</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">EC2, EBS, EFS, FSx, Neptune, DocumentDB। এছাড়াও RDS, Aurora, DynamoDB, S3, Storage Gateway ইত্যাদি।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৩: AWS Backup ব্যবহারে কি custom script লিখতে হয়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">না। Backup Plan-এ কত সময় পর পর backup হবে আর কতদিন রাখা হবে সেটা ঠিক করে দিলেই হয়। বাকি সব AWS নিজে manage করে।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৪ (বাড়তি): অন্য region বা অন্য account-এ backup copy রাখা যায়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">হ্যাঁ, cross-region আর cross-account backup copy করা যায়। Backup যেন কেউ মুছতে না পারে, তার জন্য Backup Vault Lock আছে।</div></details></div>
+
+  <div class="fix">🟥 <b>ঠিক করে নাও:</b><br>
+    <span class="w">Transcript-এ আছে: "এফএসএ", আর তালিকায় EFS দুবার এসেছে।</span><br>
+    <span class="r">সঠিক তথ্য: "এফএসএ" হবে <b>Amazon FSx</b>। EFS একবারই।</span>
+  </div>
+  <a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- ============ T16 ============ -->
+<section id="t16">
+  <h2>১৬. AWS CloudFormation (Infrastructure as Code)</h2>
+  <div class="concept">
+    <b class="t">মূল ধারণা</b>
+    UI-তে click করে করে infrastructure বানালে সময় লাগে আর human error-এর সুযোগ থাকে। Disaster হলে বা account block হলে আবার সব বানাতে অনেক সময় যায়।
+    <b>Infrastructure as Code (IaC)</b> মানে infrastructure-এর পুরো configuration কোড হিসেবে একটা ফাইলে লিখে রাখা। AWS-এর IaC service হলো <b>CloudFormation</b>।
+    <b>Template</b> (YAML বা JSON) run করলে CloudFormation সব resource বানিয়ে দেয়। একসাথে বানানো resource-গুলোকে বলে একটা <b>Stack</b>।
+    এটা মূলত Developer Associate exam-এর বিস্তারিত টপিক।
+  </div>
+
+  <div class="q"><p class="qt">প্রশ্ন ১: শিক্ষকের উদাহরণে কোন architecture হাতে (UI দিয়ে) বানানো হয়েছিল?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Frontend-এর জন্য EC2 + Auto Scaling Group (request কম থাকলে ১টা, বেশি হলে সর্বোচ্চ ১০টা instance) + Load Balancer। Backend-এর জন্যও একই রকম LB + ASG + আলাদা size-এর EC2। Database হিসেবে RDS, আর ছবি রাখার জন্য S3।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ২: Disaster হলে CloudFormation কীভাবে সাহায্য করে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Template আগে থেকেই আছে, তাই শুধু আবার apply বা run করলেই পুরো architecture অল্প সময়ে আবার তৈরি হয়ে যায়। Click-click করার সময় আর human error, দুটোই বাঁচে।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৩: IaC-এর আর কী সুবিধা?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Application code-এর মতো infrastructure-এর পরিবর্তনও track করা যায়: কে কী বদলালো, আগে কী ছিল (Git-এ version control)।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ৪: Development environment-এ খরচ কমাতে CloudFormation কীভাবে কাজে লাগে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">প্রতিদিন সকাল ৯টায় automation দিয়ে পুরো stack তৈরি করো, অফিস শেষে পুরো stack delete করো। পুরো infrastructure একবারে তৈরি হয় আর একবারে মুছে যায়, তাই অফিসের বাইরের সময়ের খরচ বাঁচে।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৫: CloudFormation template কোন format-এ লেখা হয়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">YAML বা JSON। CloudFormation নিজে free, শুধু যে resource বানায় তার জন্য টাকা দিতে হয়।</div></details></div>
+
+  <div class="fix">🟥 <b>ঠিক করে নাও:</b><br>
+    <span class="w">ক্লাসে বলা হয়েছে: "একটা অটো স্কেলিং গ্রুপ রাখবো যে মাল্টিপল ইন্সট্যান্স হয়ে গেলে… সরি একটা লোড ব্যালেন্সার রাখবো"। Transcript-এ "প্লটফর্মেশন" আছে, আর বলা হয়েছে CloudFormation নিজেই সকাল ৯টায় বানাবে।</span><br>
+    <span class="r">সঠিক তথ্য: <b>ASG</b> instance-এর সংখ্যা বাড়ায় বা কমায়। <b>Load Balancer</b> সেই instance-গুলোর মধ্যে traffic সমানভাবে ভাগ করে। "প্লটফর্মেশন" হবে <b>CloudFormation</b>। CloudFormation-এর নিজের কোনো scheduler নেই। সময় ধরে stack বানাতে বা মুছতে <b>EventBridge Scheduler + Lambda</b> বা CI/CD pipeline ব্যবহার করতে হয়।</span>
+  </div>
+  <a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- ============ T17 ============ -->
+<section id="t17">
+  <h2>১৭. Amazon SES (Simple Email Service)</h2>
+  <div class="concept">
+    <b class="t">মূল ধারণা</b>
+    SNS দিয়েও email পাঠানো যায়। কিন্তু হাজার বা লাখ customer-কে <b>bulk বা marketing email</b> পাঠাতে <b>SES</b> বেশি উপযোগী।
+    এতে বাড়তি পাওয়া যায়: dashboard, anti-spam feedback, কয়টা email <b>bounce</b> হলো, কয়টা <b>open</b> হলো, performance কেমন। এগুলো SNS দেয় না।
+  </div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ১: লাখ লাখ customer-কে marketing বা bulk email পাঠাতে কোন service?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Amazon SES।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ২: SES-এ SNS-এর তুলনায় বাড়তি কী পাওয়া যায়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Dashboard, anti-spam feedback, bounce আর open-এর হিসাব, sending reputation আর performance-এর তথ্য। একটা পূর্ণাঙ্গ email server-এর মতো সুবিধা।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৩: SNS আর SES-এর মূল পার্থক্য কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">SNS = notification বা pub-sub service, email তার একটা channel মাত্র। SES = email-এর জন্য বিশেষভাবে বানানো service, bulk email আর analytics-এর জন্য optimized।</div></details></div>
+
+  <div class="fix">🟥 <b>ঠিক করে নাও:</b><br>
+    <span class="w">ক্লাসে/transcript-এ আছে: "এডবএস এফইএস", "এসএমএস সিম্পল নোটিফিকেশন সার্ভিস"।</span><br>
+    <span class="r">সঠিক তথ্য: হবে <b>SES</b> (Simple Email Service) আর <b>SNS</b> (Simple Notification Service)। SES email পাঠানোর পাশাপাশি email <b>receive</b>-ও করতে পারে।</span>
+  </div>
+  <a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- ============ T18 ============ -->
+<section id="t18">
+  <h2>১৮. Amazon Pinpoint</h2>
+  <div class="concept">
+    <b class="t">মূল ধারণা</b>
+    <b>Pinpoint</b> SES-এর ক্ষমতার ওপর তৈরি একটা marketing communication service। এতে <b>two-way</b> (inbound আর outbound) যোগাযোগ সম্ভব।
+    Channel: email, <b>SMS, voice, push, in-app messaging</b>। Database থেকে customer <b>segment বা group</b> বানিয়ে personalized message আর campaign চালানো যায়। এটা দিনে বিলিয়ন message পর্যন্ত scale করতে পারতো।
+  </div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ১: SES আর Pinpoint-এর পার্থক্য কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">SES = মূলত email (bulk) পাঠানো। Pinpoint = email, SMS, voice, push, in-app সব channel, two-way communication, customer segmentation, personalized message আর campaign, journey ব্যবস্থাপনা। Marketing-এর জন্য বেশি robust।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ২: SES-এ যা ছিল না কিন্তু Pinpoint-এ আছে, শিক্ষকের বলা এমন সুবিধা কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Customer targeting আর grouping-এর option, নিজের database থেকে customer group বানিয়ে personalized message, আর customer-রাও উত্তর পাঠাতে পারে (two-way)।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৩: Pinpoint কত বড় scale-এ কাজ করতে পারতো?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">দিনে বিলিয়ন message।</div></details></div>
+
+  <div class="fix">🟥 <b>ঠিক করে নাও (AWS-এর বর্তমান অবস্থা, গুরুত্বপূর্ণ):</b><br>
+    <span class="w">ক্লাসে Pinpoint-কে চালু service হিসেবে পড়ানো হয়েছে।</span><br>
+    <span class="r">সঠিক তথ্য: AWS <b>৩০ অক্টোবর ২০২৬</b>-এ Amazon Pinpoint-এর support বন্ধ করেছে। ২০ মে ২০২৫ থেকে নতুন customer নেওয়াও বন্ধ ছিল। এখন বিকল্পগুলো হলো:<br>
+    • SMS, MMS, push, voice-এর জন্য <b>AWS End User Messaging</b> (Pinpoint-এর এই channel-গুলোরই নতুন নাম)।<br>
+    • Segment, campaign, journey-এর জন্য <b>Amazon Connect</b>-এর proactive engagement।<br>
+    • Email-এর জন্য <b>Amazon SES</b>।<br>
+    তবে SAA-C03-এর অনেক প্রশ্ন পুরনো, তাই "multi-channel marketing campaign" দেখলে উত্তরে এখনও Pinpoint আসতে পারে।</span>
+  </div>
+  <a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- ============ T19 ============ -->
+<section id="t19">
+  <h2>১৯. SSM Session Manager</h2>
+  <div class="concept">
+    <b class="t">মূল ধারণা</b>
+    নিরাপত্তার জন্য server-এর <b>port 22 (SSH) বন্ধ</b> রাখতে চাও, কিন্তু server-এ command চালাতে হবে (যেমন <code>sudo apt update</code>)।
+    <b>Systems Manager (SSM) Session Manager</b> port 22 খোলা না রেখেই, SSH key বা bastion host ছাড়াই, একটা secure shell দেয়।
+    এটা Linux, macOS আর Windows সাপোর্ট করে। সব session-এর log <b>S3</b> বা <b>CloudWatch</b>-এ যায়।
+  </div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ১: Server-এর port 22 বন্ধ, তবু ভেতরে command চালাতে চাও। কোন service?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">AWS SSM Session Manager।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ২: Session Manager-এর সুবিধা কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Port 22 খুলতে হয় না, SSH key manage করতে হয় না, প্রতিটা server-এ আলাদা করে SSH করে ঢুকতে হয় না। সব এক জায়গা থেকে manage করা যায়, আর সব কাজের log থাকে।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৩: Session Manager-এর log কোথায় যায়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Amazon S3 বা CloudWatch Logs-এ।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৪: কোন কোন OS সাপোর্ট করে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Linux, macOS, Windows।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৫ (বাড়তি): Session Manager কাজ করতে instance-এ কী লাগে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Instance-এ <b>SSM Agent</b> চালু থাকতে হবে, আর একটা <b>IAM role</b> (যেমন AmazonSSMManagedInstanceCore policy সহ) attach থাকতে হবে।</div></details></div>
+
+  <div class="fix">🟥 <b>ঠিক করে নাও:</b><br>
+    <span class="w">ক্লাসে বলা হয়েছে: Session Manager দিয়ে ১০টা server-এ একসাথে batch script চালানো যায়। Transcript-এ "সুডো অপ আপডেট", "এসএসএম পেশেন্স ম্যানেজার", "এসএসএস" আছে।</span><br>
+    <span class="r">সঠিক তথ্য: অনেক server-এ <b>একসাথে</b> script বা command চালানোর feature-এর নাম <b>SSM Run Command</b>। <b>Session Manager</b> একটা instance-এ interactive shell খোলে। দুটোই port 22 ছাড়া চলে। Exam-এ "run a script on many instances at once" দেখলে Run Command, "secure shell access without SSH or bastion" দেখলে Session Manager। আর transcript-এর শব্দগুলো হবে <code>sudo apt update</code> (বা <code>yum update</code>), <b>Session</b> Manager, <b>SSH</b>।</span>
+  </div>
+  <a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- ============ T20 ============ -->
+<section id="t20">
+  <h2>২০. Billing ও AWS Cost Explorer</h2>
+  <div class="concept">
+    <b class="t">মূল ধারণা</b>
+    Console-এর ডান দিকে account-এর নামে click করলে <b>Billing and Cost Management</b> খোলে। সেখানে cost summary, এই মাসের forecast, bills আর credits দেখা যায়।
+    <b>Cost Explorer</b> খরচ খুব বিস্তারিত (granular) ভাবে দেখায়: মাসিক বা দৈনিক, service ধরে, region ধরে, tag ধরে, dashboard সহ। সাথে ভবিষ্যৎ খরচের <b>forecast</b>, সাশ্রয়ের পরামর্শ আর <b>Savings Plans</b>-এর recommendation দেয়।
+  </div>
+
+  <div class="q"><p class="qt">প্রশ্ন ১: Console-এ খরচ কোথায় দেখবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">ডান দিকে account-এর নামে click করে Billing and Cost Management-এ যাও।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ২: Billing and Cost Management-এ কী কী অংশ শিক্ষক দেখিয়েছেন?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Cost summary (এই মাসের খরচ), forecast (একই হারে ব্যবহার করলে কত হবে), Bills, আর Credits (account-এ কত credit আছে)।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ৩: খরচ service, region বা tag ধরে বিস্তারিত analyze করতে আর ভবিষ্যৎ খরচের forecast পেতে কোন service?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>AWS Cost Explorer।</b> এটা আগামী ১২ মাসের খরচের forecast দেয়, কোন service বেশি খরচ করছে দেখায়, আর Savings Plans-এর পরামর্শ দেয়।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৪: শিক্ষকের account-এ total cost শূন্য দেখাচ্ছিল কেন?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">সব খরচ credit থেকে কেটে গেছে, পকেট থেকে কোনো টাকা দিতে হয়নি।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৫: শিক্ষক কীভাবে credit পেয়েছিলেন?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">AWS-এর online event-এ (যেমন re:Invent, AWSome Day) আগে থেকে sign up করে রাখলে event শুরু হলে email আসে। Sign in করে নিচের প্রশ্নাবলি পূরণ করলে শেষে <b>$25 credit</b> দিয়েছিল। Credit-এ লেখা থাকে কোন কোন service-এ এটা ব্যবহার করা যাবে।</div></details></div>
+
+  <div class="fix">🟥 <b>ঠিক করে নাও:</b><br>
+    <span class="w">ক্লাসে বলা হয়েছে: event-এ প্রশ্নাবলি পূরণ করলে $25 credit "দেয়"। Tag ধরে খরচ "সর্ট করতে পারব"। Transcript-এ "রিইনভেন্ট", "অসাম ডে", "কস্টার" আছে।</span><br>
+    <span class="r">সঠিক তথ্য: Credit পাওয়া শিক্ষকের অভিজ্ঞতা। এটা নিশ্চিত বা স্থায়ী অফার নয়, event ভেদে বদলায়। Tag ধরে খরচ দেখতে হলে আগে Billing-এ ওই tag-কে <b>Cost Allocation Tag</b> হিসেবে activate করতে হয়। নামগুলো হবে <b>re:Invent</b>, <b>AWSome Day</b>, <b>Cost Explorer</b>।</span>
+  </div>
+  <a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- ============ T21 ============ -->
+<section id="t21">
+  <h2>২১. AWS Batch</h2>
+  <div class="concept">
+    <b class="t">মূল ধারণা</b>
+    <b>Batch job</b> এমন কাজ যা লাগাতার চলে না, একটা নির্দিষ্ট কাজ শেষ হলেই থেমে যায়।
+    <b>AWS Batch</b> এমন কাজ <b>Docker container</b> হিসেবে চালায়, পেছনে <b>On-Demand বা Spot EC2</b> ব্যবহার করে। Big data বা machine learning-এর জন্য হাজারো instance লাগলেও এটা manage করে দেয়। কাজ যতক্ষণ চলে, শুধু ততক্ষণের টাকা দিতে হয়।
+  </div>
+
+  <div class="q"><p class="qt">প্রশ্ন ১: শিক্ষকের batch job-এর উদাহরণ কী ছিল?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">১০০ GB data-র ওপর কাজ। ১০ GB RAM আর ২০ vCPU-র একটা instance ১০ মিনিটে কাজটা শেষ করবে, তারপর বন্ধ হয়ে যাবে। লাগাতার চালাতে হয় না।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ২: AWS Batch-এ job কীভাবে define করা হয়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>Docker image</b> দিয়ে। Batch container চালাতে সাহায্য করে।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ৩: Batch পেছনে কোন ধরনের instance ব্যবহার করে, আর খরচ কমাতে কোনটা ভালো?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">On-Demand আর Spot EC2। <b>Spot</b> ব্যবহার করলে খরচ অনেক কম। (Fargate-এও Batch চালানো যায়।)</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৪: ১ ঘণ্টার একটা compute job চালালে কতক্ষণের টাকা দিতে হবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">শুধু ওই ১ ঘণ্টার resource-এর টাকা। Job complete হলে resource বন্ধ হয়ে যায়।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৫ (বাড়তি): Lambda আর Batch-এর মধ্যে কখন কোনটা?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Lambda একবারে সর্বোচ্চ ১৫ মিনিট চলতে পারে আর হালকা কাজের জন্য ভালো। দীর্ঘ সময় ধরে চলা বা ভারী compute (অনেক RAM বা CPU লাগে, container-এ চলে) কাজের জন্য Batch।</div></details></div>
+
+  <div class="fix">🟥 <b>ঠিক করে নাও:</b><br>
+    <span class="w">ক্লাসে/transcript-এ আছে: "২০ গিগাবাইট ভিসিপিইউ… সরি ২০ ভিসিপিউ", "১০ গিগাবাইট রম", "বালক অপারেশন", "পট ইন্স"।</span><br>
+    <span class="r">সঠিক তথ্য: vCPU গোনা হয় সংখ্যায়, GB-তে নয়। শুদ্ধ রূপ হলো <b>20 vCPU</b>, <b>10 GB RAM</b>, <b>bulk</b> operation, <b>Spot instance</b>।</span>
+  </div>
+  <a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- ============ T22 ============ -->
+<section id="t22">
+  <h2>২২. Amazon AppFlow</h2>
+  <div class="concept">
+    <b class="t">মূল ধারণা</b>
+    <b>AppFlow</b> বিভিন্ন third-party <b>SaaS application</b> (Salesforce, Datadog, Dynatrace ইত্যাদি) আর AWS-এর (S3, Redshift) মধ্যে data সহজে আনা-নেওয়া করে। Data দুই দিকেই যেতে পারে।
+  </div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ১: Salesforce থেকে data S3 বা Redshift-এ এনে analyze করতে চাও। কোন service?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Amazon AppFlow।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ২: AppFlow কি উল্টো দিকে, S3 থেকে Salesforce-এ, data পাঠাতে পারে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">হ্যাঁ, পারে।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৩: শিক্ষক কোন কোন SaaS-এর নাম বলেছেন?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Datadog, Dynatrace, Salesforce। আরও অনেক source এতে পাওয়া যায়।</div></details></div>
+
+  <div class="fix">🟥 <b>ঠিক করে নাও:</b><br>
+    <span class="w">Transcript-এ আছে: "এডবএস অপ ফ্লো", "amazজন অপশর", "ডেটা ডট", "ডায়না ট্রেস", "লাইক ইনস্ট্যান্ট ডেটা ট্রান্সফার"।</span><br>
+    <span class="r">সঠিক তথ্য: নাম হলো <b>Amazon AppFlow</b>। বাকিগুলো হবে <b>Datadog</b>, <b>Dynatrace</b>। AppFlow-এর flow চালানো যায় <b>schedule ধরে, কোনো event ঘটলে, বা on-demand</b>। চলার পথে data encrypted থাকে। দরকার হলে PrivateLink দিয়ে internet ছাড়াই চালানো যায়।</span>
+  </div>
+  <a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- ============ T23 ============ -->
+<section id="t23">
+  <h2>২৩. SAA-C03 Exam Format ও তথ্য</h2>
+  <div class="concept">
+    <b class="t">মূল ধারণা</b>
+    <div class="tbl"><table>
+      <tr><th>বিষয়</th><th>তথ্য</th></tr>
+      <tr><td>প্রশ্ন</td><td>৬৫টা (৫০টা scored + ১৫টা unscored)</td></tr>
+      <tr><td>সময়</td><td>১৩০ মিনিট (non-native English speaker হলে +৩০ মিনিট)</td></tr>
+      <tr><td>ফি</td><td>$150; আগে কোনো AWS exam পাস করলে ৫০% discount voucher, তাহলে $75</td></tr>
+      <tr><td>পাস</td><td>৭২০/১০০০ (scaled score)</td></tr>
+      <tr><td>প্রশ্নের ধরন</td><td>Multiple Choice আর Multiple Response</td></tr>
+      <tr><td>Negative marking</td><td>নেই; উত্তর না দিলে ভুল ধরা হয়</td></tr>
+      <tr><td>কোথায় দেওয়া যায়</td><td>Test center (offline) বা online</td></tr>
+    </table></div>
+  </div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ১: Exam-এ কয়টা প্রশ্ন আর কত সময়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">৬৫টা প্রশ্ন, ১৩০ মিনিট।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ২: Exam ফি কত? Discount কীভাবে পাওয়া যায়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">$150। আগে কোনো AWS exam পাস করলে পরের exam-এর জন্য ৫০% discount voucher পাওয়া যায়, তখন $75।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ৩: Multiple Choice আর Multiple Response-এর পার্থক্য কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Multiple Choice: যেমন ৪টা option-এর ৩টা ভুল, ১টা সঠিক। Multiple Response: যেমন ৫টা option থেকে একাধিক সঠিক উত্তর বাছতে হয়। প্রশ্নেই সাধারণত বলা থাকে কয়টা বাছতে হবে।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ৪: কোনো প্রশ্ন skip করলে কী হয়? আন্দাজে উত্তর দিলে penalty আছে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Skip করলে <b>ভুল</b> হিসেবে গোনা হয়। আন্দাজে উত্তর দিলে কোনো negative marking বা penalty নেই। তাই <b>কোনো প্রশ্ন ফাঁকা রাখবে না</b>।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ৫: ৬৫টা প্রশ্নের সবগুলো কি score-এ যোগ হয়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">না। ৫০টা score-এ যোগ হয়, ১৫টা <b>unscored</b>। Unscored প্রশ্নগুলো AWS নিজের research-এর জন্য রাখে: নতুন topic বা নতুন pattern-এর প্রশ্ন ভবিষ্যতে দেবে কিনা, সেটা এভাবে পরীক্ষা করে। কোন ১৫টা unscored তা জানা যায় না। শিক্ষকের সময় এই নিয়ম ছিল না।</div></details></div>
+
+  <div class="fix">🟥 <b>ঠিক করে নাও:</b><br>
+    <span class="w">ক্লাসে বলা হয়েছে: "আপনার পাস মার্ক হল ৭২%"। আর "এক্সাম ৬৫ মার্কসের… সরি ৬৫ কোশ্চেনসের"। Transcript-এ "সলিউশন সার্কিটেক" আছে।</span><br>
+    <span class="r">সঠিক তথ্য: পাস করতে <b>১০০–১০০০ scale-এ ৭২০</b> লাগে। এটা scaled score, তাই হুবহু "৭২% প্রশ্ন সঠিক" নাও হতে পারে (প্রশ্নভেদে weight আলাদা হতে পারে)। Exam ৬৫টা <b>প্রশ্নের</b>, ৬৫ marks-এর নয়। নাম হলো <b>Solutions Architect – Associate (SAA-C03)</b>।</span>
+  </div>
+  <a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- ============ T24 ============ -->
+<section id="t24">
+  <h2>২৪. Exam Registration ও Accommodation (+৩০ মিনিট)</h2>
+  <div class="concept">
+    <b class="t">মূল ধারণা</b>
+    AWS Certification-এর website-এ গিয়ে <b>AWS Builder ID</b> দিয়ে sign in করো (না থাকলে বানাতে হবে)। তারপর Certification → "Go to your account"।
+    সেখানে পাবে Exam Registration, Exam History আর Certification Status (কোন certification active আর কোনটা expired)।
+    Non-native English speaker-রা <b>Exam Accommodation</b>-এর জন্য আবেদন করে <b>+৩০ মিনিট</b> বাড়তি সময় পেতে পারে।
+  </div>
+
+  <div class="q"><p class="qt">প্রশ্ন ১: Exam schedule করার ধাপগুলো কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">AWS Certification account-এ Builder ID দিয়ে sign in → Exam Registration → "Schedule an exam" → নিচে নামলে সব available exam-এর তালিকা → নিজের exam বেছে Schedule-এ click → Test center নাকি Online বেছে নাও → ভাষা (English) বেছে নাও → তারিখ, সময় আর payment।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ২: ১৩০ মিনিটের বাইরে বাড়তি সময় কীভাবে পাওয়া যায়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Non-native English speaker-রা Exam Accommodation (ESL +30)-এর জন্য আবেদন করলে <b>+৩০ মিনিট</b> পায়, মোট ১৬০ মিনিট।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৩ (ছাত্রের প্রশ্ন): +৩০ মিনিট নিলে কি certificate-এর মূল্য বা কার্যকারিতা কমে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">না। Certificate একদম একই থাকে। শুধু ৩০ মিনিট বাড়তি সময় পাওয়া যায়, আর কিছুই বদলায় না।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৪: Account থেকে আর কী দেখা যায়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Exam History (আগে কবে কোন exam দিয়েছো) আর Certification Status (কোনটা active, কোনটা expired)।</div></details></div>
+
+  <div class="fix">🟥 <b>ঠিক করে নাও:</b><br>
+    <span class="w">ক্লাসে বলা হয়েছে: "তারা হয়তো কল করে… কোনভাবে কনফার্ম করে যে আপনি নন নেটিভ" (শিক্ষক নিজে কখনো আবেদন করেননি, তাই নিশ্চিত ছিলেন না)। "এক ঘন্টা ৩০ মিনিট… সরি ১৩০ মিনিট"। Demo-তে "SysOps Administrator Associate" schedule করে দেখানো হয়েছে।</span><br>
+    <span class="r">সঠিক তথ্য: ESL +30 সাধারণত certification account থেকে online-এ request করা যায়, phone call লাগে না। গুরুত্বপূর্ণ হলো <b>exam schedule করার আগেই</b> accommodation request করা। (সর্বশেষ নিয়ম AWS-এর accommodations পেজে দেখে নিও।) সময় হলো <b>১৩০ মিনিট</b> (২ ঘণ্টা ১০ মিনিট)।<br>
+    আর SysOps Administrator – Associate exam-এর নাম বদলে গেছে। ৩০ সেপ্টেম্বর ২০২৫ থেকে এটা <b>AWS Certified CloudOps Engineer – Associate (SOA-C03)</b>।</span>
+  </div>
+  <a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- ============ T25 ============ -->
+<section id="t25">
+  <h2>২৫. Test Center বনাম Online (OnVUE) ও Payment</h2>
+  <div class="concept">
+    <b class="t">মূল ধারণা</b>
+    Exam নেয় <b>Pearson VUE</b>।
+    <b>Test Center:</b> বাংলাদেশের approved center (যেমন Daffodil International University, .com Systems) থেকে বেছে নাও, তারিখ আর সময় (২৪-ঘণ্টা format, ১৫ মিনিট পর পর slot) ঠিক করো, online-এ payment করো। Center-এ আর টাকা দিতে হয় না।
+    <b>Online:</b> <b>OnVUE</b> software দিয়ে বাসা থেকে দেওয়া যায়। একজন proctor পুরো সময় video call-এর মতো এক-এক করে নজর রাখে। নিয়ম খুব কড়া।
+  </div>
+
+  <div class="q"><p class="qt">প্রশ্ন ১: Test center বাছার আগে শিক্ষক কী করার পরামর্শ দিয়েছেন, আর কেন?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>আগে থেকে center-এ ফোন করে নিশ্চিত হও</b> যে ওই তারিখ আর সময়ে exam দেওয়া যাবে। শিক্ষকের অভিজ্ঞতা: website-এ listed থাকলেও Brain Station 23 ফোনে বলেছিল তারা exam নেয় না। পরে অন্য যে center-এ গিয়েছিলেন, তারা জিজ্ঞেস করেছিল আগে ফোন করেননি কেন, আর তাদের webcam-এ সমস্যা ছিল, ঠিক করতে অনেক সময় লেগেছিল। Demo-তে Daffodil-এ কোনো slot খালি ছিল না, .com Systems-এ ছিল (যেমন ২৪ তারিখ, ৯টা থেকে ১টার মধ্যে অনেক slot)।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ২: Online exam-এর জন্য কোন operating system ব্যবহার করবে না?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>Linux নয়।</b> অনেকে Linux ব্যবহার করে exam-এর ঠিক আগে "system compatible নয়" error পেয়েছে, exam দিতে পারেনি। Windows (বা macOS) ব্যবহার করো।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৩: OnVUE software কী কী করে, আর কী কী এড়িয়ে চলবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Software আগে system আর internet-এর stability পরীক্ষা করে। চালু হলে পুরো screen দখল করে নেয়, exam শেষ না হওয়া পর্যন্ত বের হওয়া যায় না। শিক্ষক test করার সময় <b>Ctrl+Alt+Delete</b> চেপেছিলেন, software সাথে সাথে ধরে ফেলেছিল যে অন্য application চলছে। তাই <b>exam চলার সময় অন্য কোনো software চালানোর চেষ্টাও করবে না</b>, exam terminate হয়ে যেতে পারে।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৪: Online exam-এর ঘরের নিয়মগুলো কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">টেবিলে কিছু রাখা যাবে না, বোতলও না। কেউ ঘরে আসতে পারবে না। শুরুর আগে webcam দিয়ে পুরো ঘর দেখাতে হয়, কখনো খাটের নিচও। Exam চলার মাঝেও proctor সতর্ক করতে পারে। সব policy আর ID-র নিয়ম আগে থেকে পড়ে নিও।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৫ (ছাত্রের প্রশ্ন): ID হিসেবে passport দেওয়া কি ভালো, নাকি NID? Certificate-এ কি এটা উল্লেখ থাকে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">এমন কোনো নিয়ম নেই যে একটা অন্যটার চেয়ে ভালো, certificate-এও এটা উল্লেখ থাকে না। Policy-তে যেসব ID গ্রহণযোগ্য, তার যেকোনোটা ব্যবহার করা যায়।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৬: Online slot কেমন পাওয়া যায়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">এখন অনেক slot পাওয়া যায়। যেমন পরের দিনের জন্যও "Explore more times"-এ অনেক slot দেখা যায়। শিক্ষক নিজে মাত্র ২–৩ দিন আগে book করেছিলেন।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৭: শিক্ষকের payment সমস্যা কী ছিল?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">বাংলাদেশি ব্যাংকের credit আর debit card, কোনোটা দিয়েই online exam-এর payment হচ্ছিল না। Pearson VUE customer care বলেছিল তারা বাংলাদেশি ব্যাংকের card গ্রহণ করে না। শিক্ষক তখন profile-এর ঠিকানা আর ফোন নম্বর বিদেশে থাকা এক আত্মীয়ের দিয়ে বদলান, তারপর একই card দিয়ে payment সফল হয়। এখন অবস্থা কী, তিনি জানেন না।</div></details></div>
+
+  <div class="fix">🟥 <b>ঠিক করে নাও:</b><br>
+    <span class="w">ক্লাসে বলা হয়েছে: "উইন্ডোজ লিনাক্সও মোস্ট অফ টাইম ওকে হয়ে যায় যে সিস্টেম কম্প্যাটেবল"। আবার পরে বলা হয়েছে Linux ব্যবহার করো না।</span><br>
+    <span class="r">সঠিক তথ্য: OnVUE <b>Linux সাপোর্ট করে না</b>, শুধু <b>Windows আর macOS</b>। তাই পরের কথাটাই ঠিক। Exam-এর আগে একই computer আর network-এ system test চালিয়ে নিও।</span><br><br>
+    <span class="w">ক্লাসে বলা হয়েছে: payment না হলে profile-এ অন্য দেশের আত্মীয়ের ঠিকানা আর নম্বর দিয়ে দাও।</span><br>
+    <span class="r">সতর্কতা: profile-এ ভুল বা অন্যের তথ্য দেওয়া Pearson VUE বা AWS-এর candidate নিয়মের সাথে সাংঘর্ষিক হতে পারে। আগে অন্য উপায় চেষ্টা করো: test center-এ exam দেওয়া, international transaction চালু থাকা অন্য card ব্যবহার করা, বা Pearson VUE support-এর পরামর্শ নেওয়া। আর ID-তে নামের বানান profile-এর নামের সাথে <b>হুবহু মিলতে হবে</b>। ID অবশ্যই মূল কপি, মেয়াদ থাকা আর সরকারি হতে হবে।</span>
+  </div>
+  <a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- ============ T26 ============ -->
+<section id="t26">
+  <h2>২৬. প্রস্তুতি: Practice Test, Dumps, সময়</h2>
+  <div class="concept">
+    <b class="t">মূল ধারণা</b>
+    শিক্ষকের slide যথেষ্ট, কিন্তু সবচেয়ে জরুরি হলো <b>সময় ধরে practice test দেওয়া</b>। এতে exam-এর মতো করে ভাবার দক্ষতা আসে। শিক্ষক দুটো course আর তিনটা practice pack করার পরও বুঝেছিলেন practice ছাড়া fluency আসে না।
+    পছন্দের ক্রম: <b>১. Stephane Maarek → ২. Neal Davis → ৩. Jon Bonso (Tutorials Dojo, সবচেয়ে কঠিন)</b>।
+  </div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ১: শিক্ষক কোন তিনটা practice exam-এর পরামর্শ দিয়েছেন, কোন ক্রমে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">১) Stephane Maarek (প্রথম পছন্দ)। ২) Neal Davis (Digital Cloud Training)। ৩) Jon Bonso (Tutorials Dojo), যেটা সবচেয়ে কঠিন, আসল exam-এর চেয়েও কঠিন। এটার explanation বুঝে গেলে আসল exam অনেক সহজ লাগবে। দুটো দিতে চাইলে Stephane আর Neal Davis। শিক্ষক এই link-গুলো slide-এ যোগ করে দেবেন।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ২: Practice test-এ ৪০–৬৫% পেলে কি ভয় পাবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">না। এই practice test-গুলো আসল exam-এর চেয়ে কঠিন। শিক্ষকও কোনোটায় ৪০%, কোনোটায় ৫০%, কোনোটায় ৭০% পেয়েছিলেন। Comment section-এ অনেকে লিখেছিল, প্রথমবারে ৬০% পেলেই যথেষ্ট, আসল exam সহজ হয়।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ৩: কখন বুঝবে তুমি exam-এর জন্য তৈরি?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Practice test-এ <b>প্রথম চেষ্টায় ৭০–৭৫%+</b>, অথবা explanation শিখে <b>দ্বিতীয় চেষ্টায় ৮০%+</b> পেলে ধরে নিতে পারো তুমি তৈরি। প্রতিটা test শেষে review করো: কোন প্রশ্ন ভুল হয়েছে আর তার explanation কী।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৪ (ছাত্রের প্রশ্ন): Slide-এর বাইরে কি আর কিছু পড়তে হবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">না। Slide-এর content যথেষ্ট, সাথে practice exam। Theory একভাবে পড়া হয়, কিন্তু exam-এর প্রশ্ন একটু ভিন্নভাবে approach করতে হয়, সেটা practice থেকে আসে। শেষের দিকের ছোট ছোট service-গুলোও অবহেলা করবে না। শিক্ষকের পরিচিত একজন এগুলো ঠিকমতো না পড়েও পাস করেছিল, কিন্তু সেটা ভাগ্য। $150-এর exam, ঝুঁকি নিও না।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৫ (ছাত্রের প্রশ্ন): প্রস্তুতিতে কত দিন লাগে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">নির্দিষ্ট উত্তর নেই, ব্যক্তিভেদে আলাদা। শিক্ষক COVID-এর সময় সারাদিন পড়ে, software engineering-এর কোনো background ছাড়াই, শুরু থেকে <b>৫৬ দিনে</b> certified হয়েছিলেন। Background থাকলে কম লাগবে। Practice score দেখে সিদ্ধান্ত নাও।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৬ (ছাত্রের প্রশ্ন): Dump ব্যবহার করা যায়? সবাই মিলে একটা account কিনে share করা যায়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">শিক্ষকের dump নিয়ে কোনো অভিজ্ঞতা নেই, একজনের কাছে শুনেছিলেন। তিনি practice test-কেই প্রথম পছন্দ বলেছেন। Group account-এর প্রশ্নে বলেছেন এ নিয়ে সাকিব ভাই বা নাসির ভাইয়ের সাথে কথা বলতে হবে।</div></details></div>
+
+  <div class="fix">🟥 <b>ঠিক করে নাও (গুরুত্বপূর্ণ সতর্কতা):</b><br>
+    <span class="w">ক্লাসে বলা হয়েছে: "ডাম্প নাকি ভালোই আসে… যদি পান শেয়ার করতে পারেন।"</span><br>
+    <span class="r">সঠিক তথ্য: "Dump" মানে সাধারণত আসল exam-এর ফাঁস হওয়া প্রশ্ন। এটা ব্যবহার করা <b>AWS Certification Program Agreement-এর লঙ্ঘন</b>। ধরা পড়লে certification বাতিল হতে পারে, ভবিষ্যতের exam-এও নিষেধাজ্ঞা আসতে পারে। Stephane বা Tutorials Dojo-র মতো practice test (মৌলিক প্রশ্ন) নিরাপদ আর বেশি কাজের।<br>
+    Udemy-র course account সাধারণত একজনের ব্যক্তিগত ব্যবহারের জন্য। একাধিকজন মিলে share করা তাদের নিয়মের বাইরে।</span><br>
+    <span class="r">Transcript-এর বানান: "স্টেফেন ম্যারেক" = Stephane Maarek, "নিলস ডেভিস" = Neal Davis, "জন বনসর" = Jon Bonso, "টিউটোরিয়াল ডোজো" = Tutorials Dojo, "ইউডিমি / মিডি" = Udemy।</span>
+  </div>
+  <a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- ============ T27 ============ -->
+<section id="t27">
+  <h2>২৭. Certification-এর পরে: Career ও Project Idea</h2>
+  <div class="concept">
+    <b class="t">মূল ধারণা</b>
+    Certification মূলত একটা <b>recognition</b>। Job-এর আবেদনে এটা গুরুত্ব পায় (শিক্ষক CS background-এর না হয়েও ৩টা certification-এর জোরে গুরুত্ব পেয়েছেন)। এতে বোঝা যায় কোন সমস্যায় কোন AWS service লাগবে।
+    কিন্তু আসল দক্ষতা আসে <b>hands-on project</b> করে, error সামলে। Development background (Docker, Kubernetes জানা) থাকলে কাজে যাওয়া অনেক সহজ হয়।
+  </div>
+
+  <div class="q"><p class="qt">প্রশ্ন ১: শিক্ষক কোন কোন certification দিয়েছেন, আর পরের পরিকল্পনা কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Cloud Practitioner → Solutions Architect Associate → Developer Associate। পরের পরিকল্পনা <b>Solutions Architect Professional</b>, যেটা তোমরা এখন যা পড়ছো (Associate) তার পরের ধাপ।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ২: Cloud Practitioner দেওয়া কি জরুরি?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">শিক্ষকের পরামর্শ: তোমাদের দরকার নেই, এটা অনেক basic। সরাসরি Solutions Architect Associate দাও।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৩ (ছাত্রের প্রশ্ন): Certification-এর পর কি outsourcing বা অন্য কাজে নামা যায়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">শিক্ষকের সৎ উত্তর: তিনটা certification-এর পর তিনি বুঝেছিলেন, তিনি শুধু জানেন AWS দিয়ে কী কী করা যায়, কিন্তু নিজে করতে পারেন না। তারপর project করা শুরু করেন। যেমন DMS দিয়ে migration হয় জানি, কিন্তু নিজে করে error না দেখা পর্যন্ত স্বচ্ছন্দ হওয়া যায় না। তাই certification-এর পর hands-on project জরুরি।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ৪ (ছাত্রের প্রশ্ন): Practice করার জন্য কেমন project বানাবো?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">আগে ঠিক করো কী ধরনের project করতে চাও। শিক্ষকের দেওয়া একটা <b>serverless project idea</b>:<br>
+    • Frontend: <b>React</b>।<br>
+    • Authentication ও Authorization: <b>Amazon Cognito</b> (sign up, login, user management)।<br>
+    • Backend: <b>API Gateway → Lambda</b> (Python, boto3 দিয়ে) → <b>DynamoDB</b>।<br>
+    • Secret রাখতে <b>Secrets Manager</b>।<br>
+    • API Gateway-এর API-কে Cognito দিয়ে secure করা।<br>
+    • চাইলে <b>AWS Amplify</b> (web বা mobile app বানানোর জন্য AWS service-গুলো সহজে integrate করে)।<br>
+    • <b>CodePipeline</b> দিয়ে CI/CD pipeline।<br>
+    শুরু করো, তারপর ভাবো কীভাবে আরও ভালো করা যায়। ধীরে ধীরে আইডিয়া আসবে। DevOps project হলে ধরন আলাদা হবে।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৫: শিক্ষকের internship-এর গল্পটা কী ছিল?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">সেখানে একজন AWS developer শুধু serverless service (Lambda, API Gateway, Cognito, Amplify) নিয়েই কাজ করতেন, আর এই দক্ষতার জোরেই তাকে নিয়োগ দেওয়া হয়েছিল। শুধু serverless-এ দক্ষ হয়েও ক্যারিয়ার গড়া যায়।</div></details></div>
+
+  <div class="fix">🟥 <b>ঠিক করে নাও:</b><br>
+    <span class="w">ক্লাসে বলা হয়েছে: "ব্যাক এন্ড থাকবে ডায়নামো ডিবিতে… স্ট্যাটিক সরি"। Transcript-এ "বোট থ্রি", "ক্লাব প্রেশনে", "কোভারনেটিস", "দেবসে", "কম্পিটিট/কমিউনিটি" (Cognito), "সিক্রেট" আছে।</span><br>
+    <span class="r">সঠিক তথ্য: Backend-এর <b>logic থাকে Lambda-তে</b>, আর <b>data থাকে DynamoDB-তে</b>। বাকিগুলো হবে <b>boto3</b> (AWS-এর Python SDK), <b>Cloud Practitioner</b>, <b>Kubernetes</b>, <b>DevOps</b>, <b>Cognito</b>, <b>Secrets Manager</b>। React-এর static frontend S3 + CloudFront বা Amplify Hosting-এ রাখা যায়।</span>
+  </div>
+  <a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- ============ T28 ============ -->
+<section id="t28">
+  <h2>২৮. কোর্সের পরবর্তী পরিকল্পনা</h2>
+  <div class="concept">
+    <b class="t">মূল ধারণা</b>
+    <b>পরের বুধবার</b> পুরো সিলেবাসের ওপর ক্লাসের <b>Final Exam</b>। শুক্রবার ক্লাস হবে না। প্রস্তুতি ১০০% না থাকলেও exam-এ অংশ নাও, অভিজ্ঞতা হবে। Exam link পরে ১–২ মাস পর্যন্ত খোলা থাকবে।
+    এরপরের course: <b>Jenkins</b>।
+  </div>
+
+  <div class="q hot"><p class="qt">🟨 প্রশ্ন ১: ক্লাসের Final Exam কবে, কিসের ওপর?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">পরের বুধবার, পুরো সিলেবাসের ওপর। শিক্ষক দেরিতে জানানোর জন্য দুঃখ প্রকাশ করেছেন। পুরো প্রস্তুতি না থাকলেও অংশ নিতে বলেছেন।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ২: Final Exam কি ১৩০ মিনিটের হবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">না। শিক্ষক ১৩০ মিনিটের চেয়ে একটু কম রাখবেন। ছাত্ররা প্রশ্নপ্রতি অন্তত ১ মিনিট চেয়েছিল, তিনি যতটা সম্ভব বেশি রাখার চেষ্টা করবেন বলেছেন।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৩: বুধবারে exam দিতে না পারলে বা দেরিতে প্রস্তুত হলে কী হবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Exam link খোলা থাকবে। ১–২ মাস পরেও যেকোনো সময় দেওয়া যাবে।</div></details></div>
+
+  <div class="q"><p class="qt">প্রশ্ন ৪: আর কী কী পাওয়া যাবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Slide update করে practice test-এর link (Stephane, Neal Davis, Jon Bonso) যোগ করা হবে। Presentation-এর যে link আগে দেওয়া হয়েছিল, সেখানেই update পাওয়া যাবে। নতুন কোনো পরামর্শ group-এ দেওয়া হবে। যেকোনো প্রশ্নে শিক্ষককে message দেওয়া যাবে।</div></details></div>
+
+  <a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- ============ T29 ============ -->
+<section id="t29" class="cheat">
+  <h2>২৯. Quick Revision Cheat Sheet</h2>
+
+  <h3>🔐 Security Group ও NACL</h3>
+  <ul>
+    <li>SG = instance level, শুধু allow, stateful।</li>
+    <li>NACL = subnet level, allow ও deny দুটোই, stateless।</li>
+    <li>NACL rule number ১–৩২৭৬৬। <b>ছোট নম্বর আগে খাটে</b> (১০০ জেতে ২০০-এর বিরুদ্ধে)।</li>
+    <li><b>নতুন custom NACL = সব deny</b>। Default NACL = সব allow।</li>
+  </ul>
+
+  <h3>🔗 Connectivity</h3>
+  <ul>
+    <li><b>VPC Peering</b>: দুই VPC-র private connection। Non-transitive। CIDR overlap চলবে না। Cross-account ও cross-region সম্ভব।</li>
+    <li><b>Gateway Endpoint</b>: শুধু S3 আর DynamoDB, <b>free</b>, route table-এ বসে।</li>
+    <li><b>Interface Endpoint</b> (PrivateLink): বেশিরভাগ service, <b>টাকা লাগে</b>, ENI তৈরি হয়। On-prem থেকে ব্যবহার করা যায়।</li>
+    <li><b>Flow Logs</b>: VPC, Subnet, ENI level। গন্তব্য CloudWatch Logs, S3, Kinesis Data Firehose।</li>
+    <li><b>Site-to-Site VPN</b>: public internet দিয়ে, IPsec encrypted, দ্রুত setup। AWS দিকে VGW, অফিসের দিকে CGW।</li>
+    <li><b>VPN CloudHub</b>: একাধিক on-prem site VPN দিয়ে hub-and-spoke-এ একে অপরের সাথে যুক্ত।</li>
+    <li><b>Direct Connect</b>: dedicated private physical link। Setup <b>১ মাসের বেশি</b>। <b>Default-এ encrypted নয়</b> (encryption চাইলে VPN over DX)।</li>
+    <li><b>DX Gateway</b>: একাধিক region বা account-এর VPC-তে DX যুক্ত করে। <b>SiteLink</b>: দুই DX location দিয়ে নিজের দুটো data center যুক্ত করে।</li>
+    <li>DX resiliency: <b>High</b> = দুটো আলাদা location। <b>Maximum</b> = দুটো location × আলাদা device-এ দুটো করে connection। <b>সস্তা backup</b> = Site-to-Site VPN।</li>
+    <li><b>Transit Gateway</b>: hub-and-spoke, transitive। VPC, VPN, DX attach হয়। Cross-account (RAM) ও cross-region (peering)। IP Multicast সাপোর্ট করে।</li>
+    <li><b>Egress-only IGW</b> = IPv6-এর জন্য outbound-only। (IPv4-এর জন্য NAT Gateway।)</li>
+  </ul>
+
+  <h3>💰 Networking Cost (প্রতি GB, উদাহরণ)</h3>
+  <ul>
+    <li>Inbound: free। একই AZ-এ private IP: free।</li>
+    <li>আলাদা AZ-এ private IP: $0.01। আলাদা AZ-এ public বা Elastic IP: $0.02। Inter-region: $0.02।</li>
+    <li>Internet-এ outbound: টাকা লাগে। সাশ্রয়ের জন্য private IP আর একই AZ (তবে HA-এর trade-off আছে)।</li>
+  </ul>
+
+  <h3>🚨 Disaster Recovery</h3>
+  <ul>
+    <li><b>RPO</b> = data loss (কতক্ষণ আগের data ফেরত পাবে)। <b>RTO</b> = downtime (কতক্ষণে আবার live)।</li>
+    <li>ধীর ও সস্তা থেকে দ্রুত ও দামি: <b>Backup &amp; Restore → Pilot Light → Warm Standby → Multi-Site (Hot)</b>।</li>
+    <li>Pilot Light = শুধু core (DB) live আর replicate হচ্ছে। Warm Standby = পুরো system ছোট size-এ চালু। Multi-Site = পুরো production দুই জায়গায় চালু।</li>
+    <li>Failover-এ traffic ঘোরায় <b>Route 53</b>। Instance বাড়ায় ASG, traffic ভাগ করে ALB।</li>
+    <li>Snowmobile বন্ধ। Snowball Edge নতুন customer-দের জন্য বন্ধ। বিকল্প DataSync।</li>
+  </ul>
+
+  <h3>🧰 অন্যান্য Service (কখন কোনটা)</h3>
+  <ul>
+    <li><b>DMS</b>: DB migration ও লাগাতার replication। Homogeneous (একই engine) বা Heterogeneous (আলাদা engine)। Schema convert-এর জন্য <b>SCT</b>।</li>
+    <li><b>AWS Backup</b>: অনেক service-এর centralized, managed backup। Script লাগে না।</li>
+    <li><b>CloudFormation</b>: Infrastructure as Code। Template (YAML/JSON) থেকে Stack। দ্রুত আবার বানানো, version control, dev env বানিয়ে মুছে খরচ সাশ্রয়।</li>
+    <li><b>SES</b>: bulk বা marketing email, bounce ও open-এর তথ্য। <b>SNS</b> notification-এর জন্য।</li>
+    <li><b>Pinpoint</b>: multi-channel, two-way marketing। ⚠️ ৩০ অক্টোবর ২০২৬-এ বন্ধ। এখন End User Messaging, Amazon Connect আর SES।</li>
+    <li><b>SSM Session Manager</b>: port 22 বা SSH ছাড়া secure shell, log S3 বা CloudWatch-এ। অনেক server-এ একসাথে script চালাতে <b>Run Command</b>।</li>
+    <li><b>Cost Explorer</b>: service, region, tag ধরে খরচ। ১২ মাসের forecast। Savings Plans-এর পরামর্শ।</li>
+    <li><b>AWS Batch</b>: Docker-ভিত্তিক batch job, On-Demand বা Spot EC2-এ। কাজ শেষ হলে বন্ধ।</li>
+    <li><b>AppFlow</b>: SaaS (Salesforce, Datadog ইত্যাদি) আর AWS (S3, Redshift)-এর মধ্যে data transfer।</li>
+  </ul>
+
+  <h3>📝 SAA-C03 Exam</h3>
+  <ul>
+    <li>৬৫টা প্রশ্ন (৫০ scored + ১৫ unscored), ১৩০ মিনিট, ESL হলে +৩০ মিনিট (schedule করার আগেই request)।</li>
+    <li>$150, আগে কোনো exam পাস করলে ৫০% voucher দিয়ে $75। পাস ৭২০/১০০০।</li>
+    <li>Multiple Choice আর Multiple Response। Skip করলে ভুল, negative marking নেই। <b>কিছু ফাঁকা রাখবে না।</b></li>
+    <li>Online (OnVUE): Linux নয়, Windows বা macOS। অন্য app চালাবে না, Ctrl+Alt+Del চাপবে না। ঘর খালি রাখবে, room scan হবে।</li>
+    <li>Test center: আগে ফোন করে নিশ্চিত হয়ে নাও।</li>
+    <li>SysOps-এর নতুন নাম CloudOps Engineer – Associate (SOA-C03)।</li>
+  </ul>
+
+  <h3>🎯 প্রস্তুতি</h3>
+  <ul>
+    <li>Slide + practice test। ক্রম: Stephane Maarek → Neal Davis → Jon Bonso (Tutorials Dojo)।</li>
+    <li>প্রথম চেষ্টায় ৭০–৭৫%+ বা দ্বিতীয় চেষ্টায় ৮০%+ মানে তুমি তৈরি। প্রতিবার explanation review করো।</li>
+    <li>Dump নয়, এতে certification বাতিল হওয়ার ঝুঁকি আছে।</li>
+    <li>Certification-এর পর hands-on project: React + Cognito + API Gateway + Lambda (boto3) + DynamoDB + Secrets Manager, Amplify, CodePipeline।</li>
+    <li>ক্লাসের Final Exam: পরের বুধবার, পুরো সিলেবাস। এরপরের course: Jenkins।</li>
+  </ul>
+  <a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<footer>শুভকামনা! প্রথমে নিজে ভাবো, তারপর উত্তর মিলিয়ে নাও।</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AWS VPC </title>
+<style>
+  body{font-family:"Noto Sans Bengali","SolaimanLipi","Hind Siliguri",Arial,sans-serif;max-width:900px;margin:auto;padding:24px;line-height:1.75;color:#1f2937;background:#f9fafb}
+  h1{color:#b45309;border-bottom:3px solid #f59e0b;padding-bottom:8px}
+  h2{color:#1e3a8a;background:#e0e7ff;padding:8px 12px;border-radius:6px;margin-top:40px}
+  h3{color:#065f46;margin-top:22px}
+  .concept{background:#fff;border-left:5px solid #3b82f6;padding:12px 16px;border-radius:6px;margin:12px 0}
+  .q{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:12px 16px;margin:12px 0}
+  .q b.qt{color:#7c2d12}
+  details{margin-top:8px}
+  summary{cursor:pointer;color:#2563eb;font-weight:600}
+  .ans{background:#ecfdf5;padding:10px 14px;border-radius:6px;margin-top:6px}
+  .exam{background:#fef3c7;border:1px dashed #d97706;padding:8px 12px;border-radius:6px;margin:10px 0}
+  .fix{background:#fee2e2;border-left:4px solid #dc2626;padding:8px 12px;border-radius:6px;margin:10px 0}
+  table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0}
+  th,td{border:1px solid #d1d5db;padding:8px;text-align:left;vertical-align:top}
+  th{background:#f3f4f6}
+  code{background:#f3f4f6;padding:1px 5px;border-radius:4px}
+  .toc a{text-decoration:none;color:#1e40af}
+</style>
+</head>
+<body>
+
+<h1>AWS VPC</h1>
+<p>ক্লাস lecture-এর transcript থেকে তৈরি। প্রতিটা topic-এ আগে ছোট করে মূল ধারণা, তারপর প্রশ্ন। প্রথমে নিজে উত্তর ভাবো, তারপর "উত্তর দেখো" তে ক্লিক করো।</p>
+<p>🟨 হলুদ বক্স = পরীক্ষায় আসার সম্ভাবনা বেশি (শিক্ষক নিজে বলেছেন)। 🟥 লাল বক্স = ক্লাসে মুখে বলতে গিয়ে যেটা একটু উল্টাপাল্টা হয়েছিল, তার সঠিক রূপ।</p>
+
+<div class="toc">
+<b>সূচিপত্র:</b>
+<ol>
+<li><a href="#t1">VPC কী? (এবং vCPU বনাম VPC)</a></li>
+<li><a href="#t2">CIDR Block</a></li>
+<li><a href="#t3">Private IP Range</a></li>
+<li><a href="#t4">Default VPC, Limit ও VPC তৈরি</a></li>
+<li><a href="#t5">Subnet ও AWS-এর Reserved ৫টা IP</a></li>
+<li><a href="#t6">Internet Gateway ও Route Table</a></li>
+<li><a href="#t7">Bastion Host / Jump Server</a></li>
+<li><a href="#t8">NAT Instance ও NAT Gateway</a></li>
+<li><a href="#t9">Network ACL বনাম Security Group</a></li>
+<li><a href="#t10">VPC Peering</a></li>
+<li><a href="#t11">VPC Endpoint</a></li>
+<li><a href="#t12">VPC Flow Logs</a></li>
+<li><a href="#t13">Site-to-Site VPN ও VPN CloudHub</a></li>
+<li><a href="#t14">Quick Revision Cheat Sheet</a></li>
+</ol>
+</div>
+
+<!-- ================= TOPIC 1 ================= -->
+<h2 id="t1">Topic 1: VPC কী? (এবং vCPU বনাম VPC)</h2>
+<div class="concept">
+<b>মূল ধারণা:</b> VPC = <b>Virtual Private Cloud</b>। AWS ক্লাউডের ভেতরে তোমার নিজের একটা আলাদা, প্রাইভেট নেটওয়ার্ক। তোমার EC2 সার্ভারগুলো এই নেটওয়ার্কের ভেতরে বসে। VPC হলো AWS-এর <b>Networking</b> অংশের সার্ভিস।<br><br>
+ছবিটা মনে রাখো (বাইরে থেকে ভেতরে): <b>Region → VPC → Availability Zone → Subnet (Public/Private) → Security Group → EC2 Instance</b>। প্রতিটা Subnet-এর সাথে একটা <b>Route Table</b> লাগানো থাকে, আর ইন্টারনেটে যেতে লাগে <b>Internet Gateway</b>।
+</div>
+<div class="fix">🟥 <b>সঠিক তথ্য:</b> ক্লাসে একবার বলা হয়েছিল "একটা রিজিয়নে একটা VPC থাকবে" — এটা ঠিক না। VPC একটা <b>Regional</b> সার্ভিস, মানে একটা VPC একটা রিজিয়নের ভেতরে থাকে এবং ওই রিজিয়নের <b>একাধিক AZ জুড়ে</b> ছড়াতে পারে। কিন্তু একটা রিজিয়নে তুমি <b>একাধিক VPC</b> বানাতে পারো (ডিফল্টে ৫টা)। আর <b>Subnet</b> সবসময় <b>একটা মাত্র AZ</b>-এর ভেতরে থাকে।</div>
+
+<div class="q"><b class="qt">প্রশ্ন ১.১:</b> VPC-এর পূর্ণরূপ কী এবং সহজ ভাষায় এটা কী?
+<details><summary>উত্তর দেখো</summary><div class="ans">Virtual Private Cloud। এটা AWS ক্লাউডে তোমার জন্য আলাদা করা একটা প্রাইভেট নেটওয়ার্ক স্পেস, যেখানে তুমি নিজের IP range, subnet, route, gateway সব ঠিক করে দাও, আর তার ভেতরে EC2 সার্ভার চালাও। ভাবো একটা অফিস বিল্ডিং ভাড়া নিলে — দেয়াল, দরজা, কোন রুমে কে বসবে সব তোমার নিয়ন্ত্রণে।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ১.২:</b> vCPU আর VPC কি একই জিনিস? পার্থক্য কী?
+<details><summary>উত্তর দেখো</summary><div class="ans">না, সম্পূর্ণ আলাদা। <b>vCPU</b> (virtual CPU) হলো সার্ভারের <b>প্রসেসিং ক্ষমতা</b> — EC2 instance-কে কয়টা ভার্চুয়াল CPU (আসলে ফিজিক্যাল CPU-র thread) দেওয়া হয়েছে, যেমন RAM, Storage এর মতো একটা hardware spec। এক ফিজিক্যাল সার্ভারের CPU ভাগ করে অনেক instance-কে দেওয়া হয়, তাই "virtual"। আর <b>VPC</b> হলো একটা <b>নেটওয়ার্ক</b> — সার্ভারটা কোন নেটওয়ার্কে বসবে, কোন IP পাবে। একটা কম্পিউটারের "মগজ", অন্যটা কম্পিউটার যে "রাস্তা/পাড়ায়" থাকে।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ১.৩:</b> VPC ছাড়া কি EC2 instance চালানো যায়?
+<details><summary>উত্তর দেখো</summary><div class="ans">না। EC2 সবসময় কোনো না কোনো VPC (এবং তার একটা subnet)-এর ভেতরে deploy হয়। এজন্যই AWS অ্যাকাউন্ট খোলার সময় প্রতিটা রিজিয়নে একটা <b>Default VPC</b> দিয়ে দেয়।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ১.৪:</b> সব AWS সার্ভিস কি VPC-এর ভেতরে থাকে?
+<details><summary>উত্তর দেখো</summary><div class="ans">না। EC2-এর মতো জিনিস VPC-এর ভেতরে থাকে, কিন্তু S3, DynamoDB-এর মতো অনেক সার্ভিস VPC-এর বাইরে থাকে। VPC থেকে এগুলোর সাথে প্রাইভেটভাবে কানেক্ট করতে <b>VPC Endpoint</b> লাগে (Topic 11)।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ১.৫ (MCQ):</b> নিচের কোনটা সঠিক?<br>
+ক) একটা Subnet একাধিক AZ জুড়ে থাকতে পারে<br>খ) একটা VPC একটা রিজিয়নের একাধিক AZ জুড়ে থাকতে পারে<br>গ) একটা রিজিয়নে মাত্র ১টা VPC বানানো যায়<br>ঘ) VPC একটা Global সার্ভিস
+<details><summary>উত্তর দেখো</summary><div class="ans"><b>খ)</b> সঠিক। VPC regional, একাধিক AZ জুড়ে থাকে; Subnet থাকে এক AZ-এ; এক রিজিয়নে ডিফল্টে ৫টা VPC বানানো যায়।</div></details></div>
+
+<!-- ================= TOPIC 2 ================= -->
+<h2 id="t2">Topic 2: CIDR Block</h2>
+<div class="concept">
+<b>মূল ধারণা:</b> CIDR (উচ্চারণ "সাইডার") দিয়ে একটা <b>IP range</b> বোঝানো হয়। যেমন <code>192.168.0.0/26</code>।<br>
+দুটো অংশ:<br>
+• <b>Base IP</b> — স্ল্যাশের আগের অংশ (<code>192.168.0.0</code>)<br>
+• <b>Subnet Mask</b> — স্ল্যাশের পরের সংখ্যা (<code>/26</code>), ০ থেকে ৩২ পর্যন্ত হতে পারে।<br><br>
+<b>সূত্র: মোট IP সংখ্যা = 2<sup>(32 − mask)</sup></b><br><br>
+একটা IPv4 address-এ ৪টা অংশ (octet) থাকে, যেমন 192 . 168 . 0 . 0।<br>
+• <code>/32</code> → কোনো octet বদলায় না → ১টা IP<br>
+• <code>/24</code> → শেষের ১টা octet বদলায় → 256 IP<br>
+• <code>/16</code> → শেষের ২টা octet বদলায় → 65,536 IP<br>
+• <code>/8</code> → শেষের ৩টা octet বদলায় → ~১ কোটি ৬৭ লাখ IP<br>
+• <code>/0</code> → সব octet বদলায় → দুনিয়ার সব IP (<code>0.0.0.0/0</code> = "যেকোনো IP")
+</div>
+<div class="fix">🟥 <b>সঠিক শব্দ:</b> ক্লাসে "শেষের তিনটা <i>বিট</i> চেঞ্জ হবে" বলা হয়েছিল — আসলে কথাটা হবে "শেষের তিনটা <b>octet</b>"। প্রতিটা octet-এ ৮টা bit থাকে, এজন্যই /8, /16, /24 — আটের গুণিতক।</div>
+
+<div class="q"><b class="qt">প্রশ্ন ২.১:</b> CIDR কী কাজে লাগে? AWS-এ কোথায় কোথায় এটা দেখেছো?
+<details><summary>উত্তর দেখো</summary><div class="ans">CIDR দিয়ে একটা IP range সংক্ষেপে লেখা হয়। AWS-এ দেখেছি: (১) <b>Security Group</b>-এ source/destination IP দিতে (যেমন <code>0.0.0.0/0</code> মানে সবাই), (২) <b>VPC</b> বানানোর সময় তার IP range ঠিক করতে, (৩) <b>Subnet</b> বানানোর সময় sub-range দিতে, (৪) <b>Route Table</b>-এ destination লিখতে।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ২.২:</b> <code>/32</code>, <code>/31</code>, <code>/30</code> — প্রতিটায় কয়টা IP?
+<details><summary>উত্তর দেখো</summary><div class="ans">
+/32 → 2<sup>0</sup> = <b>1</b>টা IP<br>
+/31 → 2<sup>1</sup> = <b>2</b>টা IP<br>
+/30 → 2<sup>2</sup> = <b>4</b>টা IP<br>
+প্রতিবার mask ১ কমালে IP সংখ্যা দ্বিগুণ হয়।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ২.৩:</b> <code>192.168.0.0/26</code> range-এর প্রথম ও শেষ IP কোনটা? মোট কয়টা IP?
+<details><summary>উত্তর দেখো</summary><div class="ans">32 − 26 = 6 → 2<sup>6</sup> = <b>64</b>টা IP। প্রথম IP <code>192.168.0.0</code>, শেষ IP <code>192.168.0.63</code> (০ থেকে ৬৩ = ৬৪টা)।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ২.৪:</b> <code>/24</code> আর <code>/16</code>-এ কয়টা IP? বড় নেটওয়ার্কের জন্য কোনটা নেবে?
+<details><summary>উত্তর দেখো</summary><div class="ans">/24 → 2<sup>8</sup> = 256টা; /16 → 2<sup>16</sup> = 65,536টা। ছোট mask নম্বর = বড় নেটওয়ার্ক। তাই বড় নেটওয়ার্কের জন্য <b>/16</b>।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ২.৫:</b> <code>0.0.0.0/0</code> মানে কী?
+<details><summary>উত্তর দেখো</summary><div class="ans">দুনিয়ার সব IP address। Security Group-এ দিলে "যেকোনো জায়গা থেকে", আর Route Table-এ দিলে "বাকি সব destination" (যেমন ইন্টারনেট)।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ২.৬:</b> <code>12.0.0.0/20</code>-এ কয়টা IP? কোন টুল দিয়ে সহজে মিলিয়ে নেওয়া যায়?
+<details><summary>উত্তর দেখো</summary><div class="ans">32 − 20 = 12 → 2<sup>12</sup> = <b>4,096</b>টা IP (ক্লাসে "৪০০০টা হোস্ট" দেখানো হয়েছিল)। শিক্ষক <b>IP Address Guide</b> ওয়েবসাইটের CIDR calculator দেখিয়েছিলেন — range দিলে সে first IP, last IP আর total host দেখিয়ে দেয়।</div></details></div>
+
+<!-- ================= TOPIC 3 ================= -->
+<h2 id="t3">Topic 3: Private IP Range</h2>
+<div class="concept">
+<b>মূল ধারণা:</b> সব IP প্রাইভেট নেটওয়ার্কে ব্যবহার করা যায় না। প্রাইভেট IP-র জন্য নির্দিষ্ট ৩টা range আছে:
+<table>
+<tr><th>Range</th><th>CIDR</th><th>কোথায় ব্যবহার</th></tr>
+<tr><td>10.0.0.0 – 10.255.255.255</td><td>10.0.0.0/8</td><td>বিশাল কোম্পানি নেটওয়ার্ক</td></tr>
+<tr><td>172.16.0.0 – 172.31.255.255</td><td>172.16.0.0/12</td><td>AWS Default VPC এখান থেকে নেয় (172.31.0.0/16)</td></tr>
+<tr><td>192.168.0.0 – 192.168.255.255</td><td>192.168.0.0/16</td><td>ছোট হোম নেটওয়ার্ক (বাসার রাউটার)</td></tr>
+</table>
+শিক্ষক বলেছেন: range গুলো মুখস্থ রাখা জরুরি না, শুধু ধারণা থাকলেই চলবে। VPC-র ভেতরের IP গুলো সব <b>private IP</b>।
+</div>
+
+<div class="q"><b class="qt">প্রশ্ন ৩.১:</b> প্রাইভেট IP-র তিনটা range কী কী?
+<details><summary>উত্তর দেখো</summary><div class="ans">10.x.x.x (/8), 172.16.x.x – 172.31.x.x (/12), এবং 192.168.x.x (/16)।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ৩.২:</b> <code>11.0.0.5</code> কি প্রাইভেট IP?
+<details><summary>উত্তর দেখো</summary><div class="ans">না। 10 দিয়ে শুরু হলে প্রাইভেট, কিন্তু 11 দিয়ে শুরু হলে ওই range-এর বাইরে — এটা পাবলিক IP।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ৩.৩:</b> বাসার Wi-Fi রাউটার সেটআপ করতে গেলে সাধারণত কোন IP দেখা যায়, আর সেটা কোন range-এর?
+<details><summary>উত্তর দেখো</summary><div class="ans"><code>192.168.0.1</code> বা <code>192.168.1.1</code> — এটা 192.168.0.0/16 প্রাইভেট range, যেটা ছোট হোম নেটওয়ার্কে ব্যবহার হয়।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ৩.৪:</b> AWS-এর Default VPC সাধারণত কোন range ব্যবহার করে?
+<details><summary>উত্তর দেখো</summary><div class="ans">172 সিরিজ — নির্দিষ্ট করে <code>172.31.0.0/16</code>।</div></details></div>
+
+<!-- ================= TOPIC 4 ================= -->
+<h2 id="t4">Topic 4: Default VPC, Limit ও VPC তৈরি</h2>
+<div class="concept">
+<b>মূল ধারণা:</b><br>
+• অ্যাকাউন্ট খুললেই প্রতিটা রিজিয়নে একটা <b>Default VPC</b> থাকে, যাতে ইন্টারনেট কানেক্টিভিটি আগে থেকেই আছে এবং EC2 auto public IP পায়।<br>
+• <b>নিজে VPC বানালে</b> ইন্টারনেট কানেক্টিভিটি নিজে হাতে আনতে হয় (Subnet, IGW, Route Table)।<br>
+• একটা VPC অন্য VPC থেকে <b>isolated</b> — নিজে থেকে কথা বলতে পারে না।<br>
+• <b>Limit:</b> প্রতি রিজিয়নে ডিফল্টে <b>৫টা VPC</b> (AWS Support-এ request করে বাড়ানো যায়)।<br>
+• একটা VPC-তে ডিফল্টে <b>সর্বোচ্চ ৫টা CIDR</b> block দেওয়া যায়।<br>
+• VPC CIDR-এর সাইজ: <b>সবচেয়ে ছোট /28 (16 IP)</b>, <b>সবচেয়ে বড় /16 (65,536 IP)</b>।<br>
+• একাধিক VPC-র CIDR যেন <b>overlap না করে</b>।<br>
+• VPC তৈরির পর একটা <b>default route table</b> নিজে থেকেই তৈরি হয়, যাতে একটা <code>local</code> route থাকে।
+</div>
+<div class="exam">🟨 <b>পরীক্ষায় আসে:</b> VPC CIDR-এর min /28 ও max /16, প্রতি রিজিয়নে ৫টা VPC, CIDR overlap না করা।</div>
+
+<div class="q"><b class="qt">প্রশ্ন ৪.১:</b> Default VPC আর নিজের বানানো (custom) VPC-র মূল পার্থক্য কী?
+<details><summary>উত্তর দেখো</summary><div class="ans">Default VPC-তে আগে থেকেই ইন্টারনেট কানেক্টিভিটি থাকে, এবং EC2 launch করলে <b>Auto-assign public IP</b> enabled থাকে। Custom VPC একদম খালি — সেখানে Subnet, Internet Gateway, Route Table নিজে বানিয়ে লাগাতে হয়, আর Auto-assign public IP ডিফল্টে <b>disabled</b> থাকে।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ৪.২:</b> একটা রিজিয়নে ডিফল্টে সর্বোচ্চ কয়টা VPC বানানো যায়? বেশি লাগলে কী করবে?
+<details><summary>উত্তর দেখো</summary><div class="ans">৫টা। বেশি লাগলে AWS Support-এ limit increase request করতে হবে।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ৪.৩:</b> VPC-তে কি <code>/29</code> CIDR দেওয়া যায়? কেন?
+<details><summary>উত্তর দেখো</summary><div class="ans">না। VPC-র সবচেয়ে ছোট সাইজ <b>/28</b> (16টা IP)। /29 (8টা IP) এর চেয়ে ছোট, AWS এটা সাপোর্ট করে না। উল্টোদিকে সবচেয়ে বড় <b>/16</b>, তাই /15 বা /8 ও দেওয়া যাবে না।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ৪.৪:</b> দুইটা VPC-র CIDR overlap করলে সমস্যা কী?
+<details><summary>উত্তর দেখো</summary><div class="ans">দুই VPC-র instance একই private IP পেতে পারে। পরে VPC-গুলো জোড়া লাগাতে (যেমন Peering) গেলে কোন IP কোন সার্ভারের সেটা বোঝা যাবে না, routing problem হবে। তাই আগে থেকেই আলাদা range রাখতে হয় (যেমন একটায় 10.0.0.0/16, অন্যটায় 10.1.0.0/16)।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ৪.৫:</b> VPC বানানোর সময় "Tenancy: Default / Dedicated" অপশন কী বোঝায়?
+<details><summary>উত্তর দেখো</summary><div class="ans">Default = instance AWS-এর shared hardware-এ চলবে (সস্তা)। Dedicated = instance এমন hardware-এ চলবে যেটা শুধু তোমার জন্য (বেশি খরচ)। ক্লাসে Default রাখা হয়েছে কারণ Dedicated-এ বেশি টাকা লাগে।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ৪.৬:</b> নতুন VPC বানালে route table-এ <code>10.0.0.0/24 → local</code> একটা route দেখা যায়। এর মানে কী?
+<details><summary>উত্তর দেখো</summary><div class="ans">VPC-র নিজের range-এর কোনো IP-তে (যেমন 10.0.0.1) যদি কেউ request পাঠায়, তাহলে সেটা VPC-র ভেতরেই (local) খুঁজবে। অর্থাৎ VPC-র ভেতরের সার্ভারগুলো একে অপরের সাথে কথা বলতে পারবে। এই local route মুছে ফেলা যায় না।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ৪.৭:</b> শুধু VPC বানালেই কি তার ভেতরে EC2 চালিয়ে ইন্টারনেটে যাওয়া যাবে?
+<details><summary>উত্তর দেখো</summary><div class="ans">না। খালি VPC-তে Subnet নেই, Internet Gateway নেই। আগে Subnet বানাতে হবে, তারপর IGW বানিয়ে attach করতে হবে, তারপর Route Table-এ IGW-এর route দিয়ে Subnet-এর সাথে associate করতে হবে।</div></details></div>
+
+<!-- ================= TOPIC 5 ================= -->
+<h2 id="t5">Topic 5: Subnet ও AWS-এর Reserved ৫টা IP</h2>
+<div class="concept">
+<b>মূল ধারণা:</b> <b>Subnet</b> = VPC-র CIDR-এর একটা ছোট ভাগ (sub-range)। যেমন VPC-তে 256টা IP থাকলে, সেটাকে কয়েকটা subnet-এ ভাগ করা যায়।<br>
+• <b>Public Subnet</b>: এখানকার EC2 public IP পায় এবং ইন্টারনেট থেকে access করা যায় (route table-এ IGW থাকতে হবে)।<br>
+• <b>Private Subnet</b>: এখানকার EC2 public IP পায় না, ইন্টারনেট থেকে সরাসরি access করা যায় না।<br>
+• Public হোক বা Private, একই VPC-র subnet গুলো একে অপরের সাথে সহজে কথা বলতে পারে।<br><br>
+<b>AWS প্রতিটা subnet থেকে ৫টা IP নিজের জন্য রেখে দেয়</b> — <b>প্রথম ৪টা আর শেষের ১টা</b>। যেমন <code>10.0.0.0/24</code>-এ:<br>
+• 10.0.0.0 → Network address<br>
+• 10.0.0.1 → VPC router<br>
+• 10.0.0.2 → DNS<br>
+• 10.0.0.3 → ভবিষ্যতের জন্য রিজার্ভ<br>
+• 10.0.0.255 → Broadcast (AWS এটা সাপোর্ট করে না, তাই রিজার্ভ)<br>
+<b>ব্যবহারযোগ্য IP = 2<sup>(32−mask)</sup> − 5</b>
+</div>
+<div class="exam">🟨 <b>শিক্ষক বলেছেন "এক্সামে ভেরি রেগুলার কোশ্চেন":</b> নির্দিষ্ট সংখ্যক IP লাগলে কোন subnet size নেবে — ৫টা reserved IP বাদ দিয়ে হিসাব করতে হবে।</div>
+<div class="exam-extra">
+  <p><b>Shortcut:</b> দরকারি IP + ৫, তারপর তার সমান বা ঠিক বড় 2-এর power নাও।<br>
+  যেমন: ২৯টা EC2-র জন্য সবচেয়ে ছোট কোন subnet? Ans: 29 + 5 = 34 → 64 → <code>/26</code></p>
+
+  <table>
+    <tr><th>Mask</th><th>মোট IP</th><th>ব্যবহারযোগ্য (−5)</th></tr>
+    <tr><td>/28</td><td>16</td><td>11</td></tr>
+    <tr><td>/27</td><td>32</td><td>27</td></tr>
+    <tr><td>/26</td><td>64</td><td>59</td></tr>
+    <tr><td>/25</td><td>128</td><td>123</td></tr>
+    <tr><td>/24</td><td>256</td><td>251</td></tr>
+    <tr><td>/23</td><td>512</td><td>507</td></tr>
+    <tr><td>/22</td><td>1024</td><td>1019</td></tr>
+  </table>
+  <p>AWS-এ subnet সবচেয়ে ছোট <code>/28</code>, সবচেয়ে বড় <code>/16</code>।</p>
+
+  <p><b>Example প্রশ্ন</b> (উত্তর দেখতে click করো)</p>
+
+  <details>
+    <summary>Q1. ২৯টা EC2-র জন্য সবচেয়ে ছোট কোন subnet?</summary>
+    <p><code>/26</code> — /27-এ usable মাত্র 27টা।</p>
+  </details>
+  <details>
+    <summary>Q2. ১২টা instance লাগলে কোন subnet?</summary>
+    <p><code>/27</code> — /28-এ usable মাত্র 11টা।</p>
+  </details>
+  <details>
+    <summary>Q3. ৫০০টা IP দরকার হলে?</summary>
+    <p><code>/23</code> (507টা) — /24-এ মাত্র 251টা।</p>
+  </details>
+  <details>
+    <summary>Q4. 10.0.1.0/26-এ কোন IP গুলো reserved?</summary>
+    <p>10.0.1.0, .1, .2, .3 এবং .63</p>
+  </details>
+  <details>
+    <summary>Q5. 10.0.0.32/28-এ কোনটা EC2-কে দেওয়া যাবে: .32, .35, .36, .47?</summary>
+    <p>.36 — কারণ .32–.35 আর .47 reserved।</p>
+  </details>
+  <details>
+    <summary>Q6. /24 VPC-কে ৪টা সমান subnet করলে মোট usable IP?</summary>
+    <p>59 × 4 = 236টা (প্রতিটা subnet থেকে ৫টা বাদ)।</p>
+  </details>
+</div>
+<div class="q"><b class="qt">প্রশ্ন ৫.১:</b> Subnet কী? VPC-র সাথে এর সম্পর্ক কী?
+<details><summary>উত্তর দেখো</summary><div class="ans">Subnet হলো VPC-র CIDR block-এর একটা sub-range বা ছোট নেটওয়ার্ক। VPC হলো পুরো জমি, Subnet হলো সেই জমির ভেতরের এক একটা প্লট। প্রতিটা subnet একটা নির্দিষ্ট AZ-এ থাকে।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ৫.২:</b> Public আর Private subnet-এর পার্থক্য কী?
+<details><summary>উত্তর দেখো</summary><div class="ans">Public subnet-এর EC2 public IP পায় এবং route table-এ Internet Gateway-এর route থাকে — তাই ইন্টারনেট থেকে access করা যায়। Private subnet-এর EC2 শুধু private IP পায়, IGW-এর route থাকে না — বাইরে থেকে সরাসরি ঢোকা যায় না। যেমন: Frontend/Web server → Public; Backend/Database → Private।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ৫.৩:</b> AWS প্রতিটা subnet-এ কয়টা IP রিজার্ভ রাখে? কোনগুলো?
+<details><summary>উত্তর দেখো</summary><div class="ans"><b>৫টা</b> — range-এর <b>প্রথম ৪টা</b> (.0, .1, .2, .3) এবং <b>শেষের ১টা</b> (যেমন .255)। এগুলো আমরা EC2-কে দিতে পারি না।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ৫.৪ (Scenario – পরীক্ষার প্রিয়):</b> তোমার একটা subnet-এ ২৯টা EC2 instance রাখতে হবে। তুমি <code>/27</code> নিলে কি হবে? না হলে কোনটা নেবে?
+<details><summary>উত্তর দেখো</summary><div class="ans">/27 → 2<sup>5</sup> = 32টা IP। কিন্তু AWS ৫টা রেখে দেয় → 32 − 5 = <b>27</b>টা ব্যবহারযোগ্য। দরকার ২৯টা, তাই <b>হবে না</b>।<br>
+<b>/26</b> নিতে হবে → 2<sup>6</sup> = 64 − 5 = <b>59</b>টা ব্যবহারযোগ্য, যথেষ্ট।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ৫.৫:</b> <code>/28</code> subnet-এ কয়টা EC2 রাখা যাবে?
+<details><summary>উত্তর দেখো</summary><div class="ans">2<sup>4</sup> = 16 − 5 = <b>11</b>টা। (ক্লাসে /28 subnet বানানো হয়েছিল — 0 থেকে 15, মোট 16টা IP দেখিয়েছিল, কিন্তু ব্যবহারযোগ্য ১১টা।)</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ৫.৬:</b> Subnet বানানোর পরও EC2 public IP পাচ্ছে না। কোন সেটিং চালু করবে?
+<details><summary>উত্তর দেখো</summary><div class="ans">Subnet → Actions → <b>Edit subnet settings</b> → <b>Enable auto-assign public IPv4 address</b>। এটা চালু করলে ওই subnet-এ launch হওয়া EC2 নিজে থেকে public IP পাবে। (তবে শুধু এটা দিলেই ইন্টারনেট কাজ করবে না — IGW ও route table ও লাগবে।)</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ৫.৭:</b> Public subnet-এর একটা server কি Private subnet-এর server-এর সাথে কথা বলতে পারে?
+<details><summary>উত্তর দেখো</summary><div class="ans">হ্যাঁ। একই VPC-র সব subnet route table-এর <code>local</code> route-এর মাধ্যমে একে অপরের সাথে কথা বলতে পারে (Security Group/NACL অনুমতি দিলে)।</div></details></div>
+
+<!-- ================= TOPIC 6 ================= -->
+<h2 id="t6">Topic 6: Internet Gateway (IGW) ও Route Table</h2>
+<div class="concept">
+<b>মূল ধারণা:</b><br>
+<b>Internet Gateway</b> = VPC আর ইন্টারনেটের মাঝের দরজা।<br>
+• পুরোপুরি AWS managed, horizontally scale করে, highly available।<br>
+• VPC থেকে আলাদা করে <b>নিজে হাতে বানাতে</b> হয়, তারপর VPC-তে <b>attach</b> করতে হয়।<br>
+• <b>এক VPC ↔ এক IGW</b> (one-to-one)।<br>
+• <b>শুধু IGW বানালেই ইন্টারনেট আসে না</b> — Route Table-এ route দিতে হয়।<br><br>
+<b>Route Table</b> = একটা ম্যাপ, যেটা বলে "এই destination-এ যেতে চাইলে এই পথে যাও"।<br>
+Public subnet-এর route table:
+<table><tr><th>Destination</th><th>Target</th><th>অর্থ</th></tr>
+<tr><td>10.0.0.0/16 (VPC CIDR)</td><td>local</td><td>VPC-র ভেতরে হলে ভেতরেই খোঁজো</td></tr>
+<tr><td>0.0.0.0/0</td><td>igw-xxxx</td><td>বাকি সব কিছু ইন্টারনেট গেটওয়েতে পাঠাও</td></tr></table>
+বেশি নির্দিষ্ট route (যেমন local) আগে প্রাধান্য পায়, কোনোটা না মিললে 0.0.0.0/0 কাজ করে।<br><br>
+<b>ক্লাসের ধাপগুলো:</b> VPC → Subnet → IGW তৈরি → IGW-কে VPC-তে Attach → Route Table তৈরি → <code>0.0.0.0/0 → IGW</code> route যোগ → Route Table-কে Subnet-এর সাথে Associate → এবার SSH ও <code>ping google.com</code> কাজ করলো।
+</div>
+
+<div class="q"><b class="qt">প্রশ্ন ৬.১:</b> Internet Gateway কী এবং কেন লাগে?
+<details><summary>উত্তর দেখো</summary><div class="ans">IGW একটা AWS-managed রিসোর্স যেটা VPC-কে ইন্টারনেটের সাথে যুক্ত করে। নিজে বানানো VPC-তে ডিফল্টে ইন্টারনেট থাকে না, তাই public subnet-এর EC2-কে ইন্টারনেট থেকে access করতে আর EC2 থেকে ইন্টারনেটে যেতে IGW লাগে।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ৬.২:</b> একটা VPC-তে কয়টা IGW attach করা যায়?
+<details><summary>উত্তর দেখো</summary><div class="ans">একটা। IGW আর VPC-র সম্পর্ক one-to-one।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ৬.৩ (Troubleshooting):</b> তুমি custom VPC-তে public subnet বানিয়েছো, EC2 public IP পেয়েছে, Security Group-এ port 22 খোলা, IGW বানিয়ে VPC-তে attach-ও করেছো। তবুও SSH কানেক্ট হচ্ছে না। কেন?
+<details><summary>উত্তর দেখো</summary><div class="ans">কারণ <b>Route Table</b> এখনো ঠিক করা হয়নি। দুটো কাজ বাকি: (১) route table-এ <code>0.0.0.0/0 → IGW</code> route যোগ করা, (২) সেই route table-কে public subnet-এর সাথে <b>associate</b> করা। ক্লাসে ঠিক এটাই দেখানো হয়েছে — এটা Security Group-এর সমস্যা ছিল না।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ৬.৪:</b> Route Table কী কাজ করে?
+<details><summary>উত্তর দেখো</summary><div class="ans">Route table ঠিক করে কোনো নির্দিষ্ট destination IP-র ট্রাফিক কোথায় পাঠাতে হবে — local-এ, Internet Gateway-তে, NAT Gateway-তে, নাকি Peering connection-এ। প্রতিটা subnet একটা route table-এর সাথে associated থাকে।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ৬.৫:</b> একটা subnet-কে "public" বানাতে কোন দুইটা জিনিস লাগে?
+<details><summary>উত্তর দেখো</summary><div class="ans">(১) Subnet-এর route table-এ <code>0.0.0.0/0 → Internet Gateway</code> route, (২) instance-এর public IP (subnet-এ auto-assign public IP চালু বা Elastic IP)।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ৬.৬:</b> Public ও Private subnet-এর জন্য আলাদা route table কেন বানানো ভালো?
+<details><summary>উত্তর দেখো</summary><div class="ans">কারণ দুইটার routing আলাদা — public-এর বাইরের ট্রাফিক যায় IGW-তে, private-এর বাইরের ট্রাফিক যায় NAT Gateway-তে (অথবা কোথাও না)। আলাদা রাখলে বোঝা সহজ এবং ভুল কম হয়।</div></details></div>
+
+<!-- ================= TOPIC 7 ================= -->
+<h2 id="t7">Topic 7: Bastion Host / Jump Server</h2>
+<div class="concept">
+<b>মূল ধারণা:</b> Private subnet-এর server-এর public IP নেই, তাই বাইরে থেকে সরাসরি SSH করা যায় না। সমাধান: <b>Public subnet-এ একটা server</b> রাখো (Bastion Host)। প্রথমে Bastion-এ SSH করো, তারপর Bastion থেকে private server-এর <b>private IP</b>-তে SSH করো।<br><br>
+<b>ক্লাসের ধাপ:</b> নতুন VPC (/16) → Public ও Private subnet → আলাদা route table → public route table-এ IGW → Private subnet-এ private server (key pair সহ, public IP নেই) → Public subnet-এ Bastion (public IP সহ) → Bastion-এ ঢুকে private key (.pem) ফাইল বানানো → <code>chmod 400</code> → <code>ssh -i test.pem ubuntu@&lt;private-ip&gt;</code>।<br>
+শিক্ষক প্রথমবার private server-এ key pair দিতে ভুলে গিয়েছিলেন — তাই instance মুছে আবার বানাতে হয়েছিল। <b>Key pair ছাড়া Bastion থেকে ঢোকা যাবে না।</b>
+</div>
+
+<div class="q"><b class="qt">প্রশ্ন ৭.১:</b> Bastion Host কী এবং এটা কোন subnet-এ থাকে?
+<details><summary>উত্তর দেখো</summary><div class="ans">Bastion Host (Jump Server) হলো public subnet-এ রাখা একটা EC2 server, যার মাধ্যমে বাইরে থেকে private subnet-এর server-এ নিরাপদে ঢোকা যায়। এটা অবশ্যই <b>Public subnet</b>-এ থাকে, আর এর public IP থাকতে হয়।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ৭.২:</b> নিজের ল্যাপটপ থেকে সরাসরি private server-এর private IP-তে SSH করলে কেন কাজ করে না?
+<details><summary>উত্তর দেখো</summary><div class="ans">Private IP শুধু VPC-র ভেতরে অর্থবহ। ইন্টারনেট থেকে ওই IP চেনা যায় না, আর private server-এর কোনো public IP নেই। VPC-র ভেতরে থাকা Bastion থেকে তবেই ওই private IP-তে পৌঁছানো যায়।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ৭.৩:</b> Bastion থেকে private server-এ ঢুকতে কী কী লাগে?
+<details><summary>উত্তর দেখো</summary><div class="ans">(১) private server বানানোর সময় একটা key pair দেওয়া, (২) সেই key-এর .pem ফাইল Bastion-এ রাখা এবং <code>chmod 400</code> দিয়ে permission দেওয়া, (৩) private server-এর Security Group-এ SSH (port 22) allow করা, (৪) <code>ssh -i key.pem ubuntu@private-ip</code> চালানো।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ৭.৪ (Scenario):</b> Bastion দিয়ে private server-এ ঢুকে <code>ping google.com</code> দিলে কোনো reply আসছে না। কেন?
+<details><summary>উত্তর দেখো</summary><div class="ans">Bastion শুধু বাইরে থেকে <b>ভেতরে ঢোকার</b> পথ দেয়। কিন্তু private server <b>নিজে থেকে ইন্টারনেটে যাওয়ার</b> কোনো route নেই (private route table-এ IGW নেই)। এর জন্য <b>NAT Gateway</b> লাগবে (Topic 8)।</div></details></div>
+
+<!-- ================= TOPIC 8 ================= -->
+<h2 id="t8">Topic 8: NAT Instance ও NAT Gateway</h2>
+<div class="concept">
+<b>মূল ধারণা:</b> NAT = <b>Network Address Translation</b>। Private subnet-এর server যেন ইন্টারনেটে <b>বের হতে</b> পারে (যেমন OS update, package download), কিন্তু ইন্টারনেট থেকে কেউ যেন <b>ভেতরে ঢুকতে না</b> পারে।<br><br>
+<b>পথ:</b> Private EC2 → Private Route Table → <b>NAT Gateway</b> (public subnet-এ) → Internet Gateway → Internet<br><br>
+<b>NAT Instance:</b> পুরাতন পদ্ধতি — একটা EC2-কে নিজে NAT বানানো, নিজে manage করতে হয় (Security Group ইত্যাদি)। মাঝে মাঝে পরীক্ষায় আসে।<br>
+<b>NAT Gateway:</b> AWS-managed, এখনকার স্ট্যান্ডার্ড।<br>
+• Highly available (একটা নির্দিষ্ট AZ-এর ভেতরে)<br>
+• Bandwidth 5 Gbps থেকে auto-scale হয়ে 100 Gbps পর্যন্ত<br>
+• কোনো administration লাগে না, Security Group manage করতে হয় না<br>
+• অবশ্যই <b>Public subnet</b>-এ বানাতে হয়<br>
+• একটা <b>Elastic IP</b> লাগে<br>
+• কাজ করতে IGW লাগে<br><br>
+<b>ক্লাসের ধাপ:</b> Elastic IP allocate → NAT Gateway তৈরি (public subnet, connectivity: Public) → Private route table-এ <code>0.0.0.0/0 → NAT Gateway</code> → NAT "Available" হওয়ার পর private server থেকে ping কাজ করলো।
+</div>
+<div class="fix">🟥 <b>সঠিক তথ্য:</b> ক্লাসে NAT Gateway নিয়ে "কোন পেমেন্ট করতে হবে না" শোনা গেছে — এটা ঠিক না। NAT Gateway-তে <b>প্রতি ঘণ্টা চালু থাকার জন্য</b> এবং <b>যত ডেটা যায় তার জন্য</b> টাকা দিতে হয় (pay per hour + per GB)। যেটা লাগে না সেটা হলো <b>administration</b>/manage করা। তাই practice শেষে NAT Gateway আর Elastic IP মুছে ফেলবে, নইলে বিল আসবে।</div>
+
+<div class="q"><b class="qt">প্রশ্ন ৮.১:</b> NAT-এর পূর্ণরূপ কী এবং NAT Gateway কী কাজ করে?
+<details><summary>উত্তর দেখো</summary><div class="ans">Network Address Translation। NAT Gateway private subnet-এর server-এর request নিজের public (Elastic) IP দিয়ে ইন্টারনেটে পাঠায় এবং response ফিরিয়ে আনে। ফলে private server ইন্টারনেটে যেতে পারে, কিন্তু বাইরে থেকে কেউ সরাসরি তাকে খুঁজে ঢুকতে পারে না।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ৮.২:</b> NAT Gateway কোন subnet-এ বানাতে হয়? Private subnet-এ বানালে কী হবে?
+<details><summary>উত্তর দেখো</summary><div class="ans">অবশ্যই <b>Public subnet</b>-এ। কারণ NAT Gateway নিজেই ইন্টারনেটে যায় IGW দিয়ে — private subnet-এ রাখলে তার নিজেরই ইন্টারনেটের পথ থাকবে না।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ৮.৩:</b> Bastion Host আর NAT Gateway-র পার্থক্য কী?
+<details><summary>উত্তর দেখো</summary><div class="ans">
+<table><tr><th>Bastion Host</th><th>NAT Gateway</th></tr>
+<tr><td>বাইরে থেকে <b>ভেতরে ঢোকা</b> (inbound, যেমন admin SSH)</td><td>ভেতর থেকে <b>বাইরে যাওয়া</b> (outbound, যেমন update)</td></tr>
+<tr><td>একটা সাধারণ EC2, নিজে manage করতে হয়</td><td>AWS-managed সার্ভিস</td></tr>
+<tr><td>Public IP লাগে</td><td>Elastic IP লাগে</td></tr></table>
+দুটোই public subnet-এ থাকে। অনেক সময় দুটো একসাথে লাগে।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ৮.৪:</b> NAT Instance বনাম NAT Gateway — কোনটা এখন recommended এবং কেন?
+<details><summary>উত্তর দেখো</summary><div class="ans">NAT Gateway। কারণ এটা AWS-managed, highly available, 100 Gbps পর্যন্ত auto-scale করে, Security Group বা patch manage করতে হয় না। NAT Instance পুরাতন, নিজের EC2 হওয়ায় নিজে scale/patch/security manage করতে হয়।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ৮.৫ (Scenario):</b> Private subnet-এর backend server-এ <code>sudo apt update</code> চালাতে চাও, কিন্তু server-টা ইন্টারনেট থেকে কারো জন্য খোলা রাখতে চাও না। কী সেটআপ করবে?
+<details><summary>উত্তর দেখো</summary><div class="ans">(১) Elastic IP allocate করো, (২) Public subnet-এ NAT Gateway বানাও, (৩) Private subnet-এর route table-এ <code>0.0.0.0/0 → NAT Gateway</code> যোগ করো। Public IP দেওয়ার দরকার নেই।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ৮.৬:</b> NAT Gateway-র bandwidth কত?
+<details><summary>উত্তর দেখো</summary><div class="ans">5 Gbps থেকে শুরু করে প্রয়োজন অনুযায়ী automatically 100 Gbps পর্যন্ত scale করে।</div></details></div>
+
+<!-- ================= TOPIC 9 ================= -->
+<h2 id="t9">Topic 9: Network ACL (NACL) বনাম Security Group (SG)</h2>
+<div class="concept">
+<b>মূল ধারণা:</b> দুটোই firewall, কিন্তু ভিন্ন স্তরে।<br>
+• <b>Security Group</b> = EC2 instance-এর চারপাশের দেয়াল (Instance level)।<br>
+• <b>NACL</b> = পুরো Subnet-এর চারপাশের দেয়াল (Subnet level)।<br>
+বাইরে থেকে request এলে প্রথমে <b>NACL</b>, তারপর <b>SG</b> পার হয়ে EC2-তে পৌঁছায়।<br><br>
+<b>Stateful বনাম Stateless (সিকিউরিটি গার্ডের উদাহরণ):</b><br>
+• <b>SG = stateful</b>: ভালো স্মৃতিশক্তির গার্ড। ঢুকতে দিলে মনে রাখে, বের হওয়ার সময় আর আটকায় না। Return traffic নিজে থেকেই allowed।<br>
+• <b>NACL = stateless</b>: স্মৃতিশক্তি নেই এমন গার্ড। ঢোকার সময়ও রুল চেক করে, বের হওয়ার সময়ও আবার রুল চেক করে। Inbound আর Outbound দুই দিকেই রুল লিখতে হয়।<br><br>
+<b>NACL রুল:</b><br>
+• প্রতিটা রুলের একটা নম্বর (১ থেকে ৩২,৭৬৬)। <b>ছোট নম্বর আগে চেক হয়</b>।<br>
+• <b>প্রথম যে রুল মিলবে, সেটাই সিদ্ধান্ত</b> — পরের রুল আর দেখা হয় না।<br>
+• AWS-এর পরামর্শ: ১০০, ২০০, ৩০০ — ১০০-র গুণিতকে নম্বর দাও, যাতে মাঝে নতুন রুল ঢোকানো যায়।<br>
+• শেষে একটা <code>*</code> রুল থাকে যেটা সব <b>deny</b> করে।<br>
+• Allow ও Deny দুই রকম রুলই দেওয়া যায়।<br>
+• প্রতিটা subnet-এ <b>ঠিক একটা</b> NACL থাকে (বাধ্যতামূলক)।<br>
+• <b>Default NACL</b> = সব allow (inbound ও outbound)।<br>
+• <b>নতুন বানানো custom NACL</b> = সব deny।
+</div>
+<div class="exam">🟨 <b>শিক্ষক বলেছেন "খুব ইম্পর্টেন্ট কোশ্চেন":</b> নতুন বানানো NACL সব কিছু deny করে, default NACL সব allow করে। আর SG stateful, NACL stateless।</div>
+
+<table>
+<tr><th>বিষয়</th><th>Security Group</th><th>Network ACL</th></tr>
+<tr><td>Level</td><td>Instance</td><td>Subnet</td></tr>
+<tr><td>রুলের ধরন</td><td>শুধু Allow</td><td>Allow ও Deny</td></tr>
+<tr><td>State</td><td>Stateful (return traffic auto-allowed)</td><td>Stateless (দুই দিকেই রুল চেক)</td></tr>
+<tr><td>রুল মূল্যায়ন</td><td>সব রুল একসাথে দেখে</td><td>নম্বর অনুযায়ী ক্রমে, প্রথম match জেতে</td></tr>
+<tr><td>প্রয়োগ</td><td>যে instance-এ লাগানো শুধু সেখানে</td><td>Subnet-এর সব instance-এ আপনাআপনি</td></tr>
+</table>
+
+<div class="q"><b class="qt">প্রশ্ন ৯.১:</b> Stateful আর Stateless-এর মানে সহজ ভাষায় বলো।
+<details><summary>উত্তর দেখো</summary><div class="ans">Stateful (SG): কোনো connection-কে ঢুকতে দিলে তার response আপনাআপনি বের হতে দেয়, আলাদা রুল লাগে না। Stateless (NACL): আগে কী হয়েছে মনে রাখে না, তাই ঢোকার ট্রাফিকের জন্য inbound রুল আর ফেরত যাওয়ার ট্রাফিকের জন্য outbound রুল — দুটোই আলাদা করে লাগবে।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ৯.২:</b> বাইরে থেকে আসা request কোন ক্রমে NACL আর SG পার হয়?
+<details><summary>উত্তর দেখো</summary><div class="ans">প্রথমে Subnet-এর NACL (inbound রুল) → তারপর Instance-এর SG → EC2। Response ফেরার সময়: SG (stateful, তাই আটকায় না) → NACL (stateless, তাই outbound রুল আবার চেক করে) → বাইরে।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ৯.৩ (Rule precedence):</b> একটা NACL-এ রুল #1: port 22 DENY, রুল #10: port 22 ALLOW। SSH কি কাজ করবে?
+<details><summary>উত্তর দেখো</summary><div class="ans">না। NACL ছোট নম্বর থেকে চেক করে, আর প্রথম যে রুল মেলে সেটাই চূড়ান্ত। রুল #1-এ DENY মিলে গেছে, তাই #10 আর দেখাই হবে না।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ৯.৪ (Scenario):</b> তুমি একটা নতুন NACL বানিয়ে subnet-এর সাথে লাগিয়েছো। হঠাৎ subnet-এর সব EC2-র কানেকশন বন্ধ হয়ে গেল। কেন?
+<details><summary>উত্তর দেখো</summary><div class="ans">নতুন বানানো custom NACL ডিফল্টে <b>সব কিছু deny</b> করে। প্রয়োজনীয় inbound ও outbound allow রুল নিজে যোগ করতে হবে। (Default NACL-এ এই সমস্যা হয় না, কারণ সেটা সব allow করে।)</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ৯.৫:</b> Security Group দিয়ে কি একটা নির্দিষ্ট IP-কে block (deny) করা যায়?
+<details><summary>উত্তর দেখো</summary><div class="ans">না। SG-তে শুধু Allow রুল থাকে। নির্দিষ্ট IP block করতে হলে <b>NACL</b>-এ Deny রুল দিতে হবে।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ৯.৬:</b> NACL-এর রুল নম্বর কোন range-এ হতে পারে? নম্বর ১০০-র গুণিতকে রাখার সুবিধা কী?
+<details><summary>উত্তর দেখো</summary><div class="ans">১ থেকে ৩২,৭৬৬। ১০০, ২০০, ৩০০ রাখলে পরে প্রয়োজনে মাঝখানে (যেমন ১০১ বা ১৫০) নতুন রুল ঢোকানো যায়, সব রুল নতুন করে সাজাতে হয় না।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ৯.৭:</b> একটা subnet-এ কয়টা NACL থাকতে পারে?
+<details><summary>উত্তর দেখো</summary><div class="ans">ঠিক একটা — বাধ্যতামূলক, একাধিক হতে পারে না। (তবে একটা NACL একাধিক subnet-এ লাগানো যায়।)</div></details></div>
+
+<!-- ================= TOPIC 10 ================= -->
+<h2 id="t10">Topic 10: VPC Peering</h2>
+<div class="concept">
+<b>মূল ধারণা:</b> দুইটা VPC ডিফল্টে isolated। এদের মধ্যে <b>প্রাইভেট কানেকশন</b> দিতে VPC Peering ব্যবহার হয়। এই ট্রাফিক <b>ইন্টারনেট দিয়ে নয়, AWS-এর নিজস্ব নেটওয়ার্ক</b> দিয়ে যায়।<br>
+• দুই VPC-র CIDR <b>overlap করা যাবে না</b>।<br>
+• <b>Transitive নয়</b>: A↔B আর B↔C থাকলেও A↔C আপনাআপনি হবে না, আলাদা peering লাগবে।<br>
+• দুই পাশের <b>Route Table</b> আপডেট করতে হয়।<br>
+• <b>ভিন্ন রিজিয়নে</b> (যেমন India ↔ Canada) peering সম্ভব।<br>
+• <b>ভিন্ন অ্যাকাউন্টে</b> (cross-account) peering সম্ভব।
+</div>
+<div class="exam">🟨 <b>পরীক্ষায় আসে:</b> Peering transitive নয়; CIDR overlap করা যাবে না; cross-region ও cross-account সম্ভব।</div>
+
+<div class="q"><b class="qt">প্রশ্ন ১০.১:</b> VPC Peering কেন দরকার?
+<details><summary>উত্তর দেখো</summary><div class="ans">দুইটা VPC নিজে থেকে কথা বলতে পারে না। যেমন VPC-A-এর frontend-কে VPC-B-এর backend থেকে data আনতে হলে, দুই VPC-কে peering দিয়ে যুক্ত করতে হবে, যাতে তারা private IP দিয়ে কথা বলতে পারে।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ১০.২ (Scenario):</b> VPC-A ↔ VPC-B এবং VPC-B ↔ VPC-C peering আছে। A কি C-এর সাথে কথা বলতে পারবে?
+<details><summary>উত্তর দেখো</summary><div class="ans">না। VPC Peering <b>transitive নয়</b>। A আর C-কে কথা বলাতে A↔C আলাদা একটা peering বানাতে হবে।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ১০.৩:</b> VPC-A (10.0.0.0/16) আর VPC-B (10.0.0.0/16) peering করা যাবে?
+<details><summary>উত্তর দেখো</summary><div class="ans">না। দুইটার CIDR একদম এক (overlap)। Peering-এর জন্য CIDR overlap করা চলবে না।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ১০.৪:</b> Peering-এর ট্রাফিক কি পাবলিক ইন্টারনেট দিয়ে যায়?
+<details><summary>উত্তর দেখো</summary><div class="ans">না, AWS-এর internal/private নেটওয়ার্ক দিয়ে যায়।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ১০.৫:</b> তোমার অ্যাকাউন্টের VPC (Mumbai) আর বন্ধুর অ্যাকাউন্টের VPC (Canada) কি peering করা যাবে?
+<details><summary>উত্তর দেখো</summary><div class="ans">হ্যাঁ। VPC Peering cross-region এবং cross-account দুটোই সাপোর্ট করে (CIDR overlap না হলে, আর দুই পাশের route table ঠিক করলে)।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ১০.৬:</b> Peering connection বানানোর পরও ping যাচ্ছে না — কী চেক করবে?
+<details><summary>উত্তর দেখো</summary><div class="ans">দুই VPC-র <b>route table</b>-এ অন্য VPC-র CIDR-এর জন্য peering connection-কে target হিসেবে route দেওয়া হয়েছে কিনা। (সাথে Security Group/NACL ও।)</div></details></div>
+
+<!-- ================= TOPIC 11 ================= -->
+<h2 id="t11">Topic 11: VPC Endpoint</h2>
+<div class="concept">
+<b>মূল ধারণা:</b> VPC Endpoint ছাড়া EC2 যদি S3 বা DynamoDB-তে যায়, তাহলে পথ: EC2 → Route Table → IGW → <b>পাবলিক ইন্টারনেট</b> → S3/DynamoDB। এতে খরচ বেশি, latency বেশি (ধীর)।<br>
+<b>VPC Endpoint</b> দিলে EC2 সরাসরি <b>AWS-এর প্রাইভেট নেটওয়ার্ক</b> দিয়ে AWS সার্ভিসে যায় — দ্রুত, নিরাপদ।<br><br>
+দুই ধরন:
+<table><tr><th></th><th>Gateway Endpoint</th><th>Interface Endpoint</th></tr>
+<tr><td>খরচ</td><td><b>ফ্রি</b></td><td>টাকা লাগে</td></tr>
+<tr><td>কোন সার্ভিস</td><td>শুধু <b>S3</b> ও <b>DynamoDB</b></td><td>বেশিরভাগ AWS সার্ভিস</td></tr>
+<tr><td>প্রযুক্তি</td><td>Route table-এ entry</td><td>AWS <b>PrivateLink</b> দিয়ে চলে</td></tr>
+<tr><td>কখন</td><td>VPC-র EC2 থেকে S3/DynamoDB-তে প্রাইভেটভাবে যেতে</td><td>অন্য সার্ভিস, বা on-premises/অন্য রিজিয়ন/অন্য VPC থেকে access লাগলে</td></tr></table>
+</div>
+<div class="exam">🟨 <b>শিক্ষকের টিপ:</b> প্রশ্নে যদি থাকে "খরচ ছাড়া / free" এবং S3 বা DynamoDB → <b>Gateway Endpoint</b>। টাকা দিতে রাজি বা on-premises থেকে কানেকশন → <b>Interface Endpoint</b>।</div>
+
+<div class="q"><b class="qt">প্রশ্ন ১১.১:</b> VPC Endpoint না থাকলে EC2 থেকে S3-তে ছবি আপলোড কোন পথে যায়? সমস্যা কী?
+<details><summary>উত্তর দেখো</summary><div class="ans">EC2 → Route Table → Router → Internet Gateway → পাবলিক ইন্টারনেট → S3। সমস্যা: খরচ বেশি এবং ইন্টারনেট দিয়ে যাওয়ায় request-response ধীর (latency বেশি)।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ১১.২:</b> VPC Endpoint কী?
+<details><summary>উত্তর দেখো</summary><div class="ans">VPC আর AWS সার্ভিস (যেমন S3, DynamoDB)-এর মধ্যে একটা প্রাইভেট কানেকশন, যাতে ট্রাফিক ইন্টারনেটে না গিয়ে AWS-এর প্রাইভেট নেটওয়ার্ক দিয়ে যায়।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ১১.৩ (Scenario):</b> Private subnet-এর EC2 থেকে DynamoDB-তে লিখতে হবে, ইন্টারনেট ব্যবহার করা যাবে না এবং বাড়তি খরচ চাই না। কোনটা নেবে?
+<details><summary>উত্তর দেখো</summary><div class="ans"><b>Gateway Endpoint</b> — DynamoDB (আর S3) এর জন্য, এবং ফ্রি।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ১১.৪:</b> Interface Endpoint কোন প্রযুক্তি দিয়ে চলে?
+<details><summary>উত্তর দেখো</summary><div class="ans">AWS <b>PrivateLink</b>।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ১১.৫ (Scenario):</b> কোম্পানির নিজস্ব (on-premises) ডেটা সেন্টারের server-কে AWS-এর সার্ভিস প্রাইভেটভাবে ব্যবহার করতে দিতে হবে। কোন ধরনের endpoint?
+<details><summary>উত্তর দেখো</summary><div class="ans"><b>Interface Endpoint</b>। ক্লাসে বলা হয়েছে — on-premises, ভিন্ন রিজিয়ন বা ভিন্ন VPC থেকে কানেকশনের দরকার হলে Interface Endpoint।</div></details></div>
+
+<!-- ================= TOPIC 12 ================= -->
+<h2 id="t12">Topic 12: VPC Flow Logs</h2>
+<div class="concept">
+<b>মূল ধারণা:</b> VPC-র নেটওয়ার্ক interface-গুলো দিয়ে যত IP ট্রাফিক ঢোকে-বের হয়, তার <b>লগ</b> রাখে।<br>
+• তিন level-এ: <b>VPC Flow Logs</b>, <b>Subnet Flow Logs</b>, <b>ENI (Elastic Network Interface) Flow Logs</b>।<br>
+• কাজ: connectivity সমস্যা <b>monitor ও troubleshoot</b> করা।<br>
+• কোথায় পাঠানো যায়: <b>S3</b>, <b>CloudWatch Logs</b> (সেখান থেকে CloudWatch Dashboard), <b>Kinesis Data Firehose</b>।<br>
+• শুধু EC2 নয়, অন্য AWS সার্ভিসের network interface-এর ট্রাফিকও ধরে: <b>ELB, RDS, ElastiCache, Redshift, WorkSpaces, NAT Gateway, Transit Gateway</b>।
+</div>
+
+<div class="q"><b class="qt">প্রশ্ন ১২.১:</b> VPC Flow Logs কী তথ্য ধরে রাখে?
+<details><summary>উত্তর দেখো</summary><div class="ans">VPC-র network interface দিয়ে আসা-যাওয়া IP ট্রাফিকের তথ্য — কোন IP থেকে কোন IP-তে, কোন port, ট্রাফিক allow হয়েছে নাকি reject হয়েছে ইত্যাদি।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ১২.২:</b> Flow Logs কোন কোন level-এ চালু করা যায়?
+<details><summary>উত্তর দেখো</summary><div class="ans">VPC level, Subnet level, এবং Elastic Network Interface (ENI) level।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ১২.৩:</b> Flow Logs কোথায় কোথায় পাঠানো যায়?
+<details><summary>উত্তর দেখো</summary><div class="ans">Amazon S3, CloudWatch Logs, এবং Kinesis Data Firehose।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ১২.৪ (Scenario):</b> একটা EC2-তে কানেকশন হচ্ছে না, বুঝতে পারছো না Security Group নাকি NACL আটকাচ্ছে। কোন টুল কাজে লাগবে?
+<details><summary>উত্তর দেখো</summary><div class="ans">VPC Flow Logs — এতে দেখা যাবে ট্রাফিক ACCEPT হয়েছে নাকি REJECT হয়েছে, যেটা দিয়ে সমস্যা troubleshoot করা যায়।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ১২.৫:</b> Flow Logs কি শুধু EC2-র ট্রাফিক ধরে?
+<details><summary>উত্তর দেখো</summary><div class="ans">না। ELB, RDS, ElastiCache, Redshift, WorkSpaces, NAT Gateway, Transit Gateway-এর মতো সার্ভিসের network interface-এর ট্রাফিকও ধরে।</div></details></div>
+
+<!-- ================= TOPIC 13 ================= -->
+<h2 id="t13">Topic 13: Site-to-Site VPN ও VPN CloudHub</h2>
+<div class="concept">
+<b>মূল ধারণা:</b><br>
+<b>AWS Site-to-Site VPN</b>: কোম্পানির নিজস্ব (corporate) ডেটা সেন্টার আর AWS VPC-র মধ্যে VPN কানেকশন।<br>
+• কোম্পানির দিকে লাগে → <b>Customer Gateway</b><br>
+• AWS-এর দিকে লাগে → <b>VPN Gateway</b> (Virtual Private Gateway)<br>
+• দুইটা configure করলে কানেকশন হয়।<br>
+• এটা যায় <b>পাবলিক ইন্টারনেট দিয়ে</b> (encrypted)।<br><br>
+<b>AWS VPN CloudHub</b>: অনেকগুলো অফিস/ডেটা সেন্টার থাকলে (যেমন India, USA, Japan), সবগুলো একটা হাবের সাথে যুক্ত হয় এবং <b>একে অপরের সাথেও কথা বলতে পারে</b>। এটাকে বলে <b>Hub-and-Spoke model</b>। এটাও পাবলিক ইন্টারনেট দিয়ে যায়।
+</div>
+<div class="exam">🟨 <b>পরীক্ষায় অনেকবার আসে:</b> প্রশ্নে "hub and spoke" বা "multiple sites একে অপরের সাথে VPN দিয়ে" দেখলে → <b>VPN CloudHub</b>।</div>
+
+<div class="q"><b class="qt">প্রশ্ন ১৩.১:</b> Site-to-Site VPN বানাতে দুই পাশে কী কী লাগে?
+<details><summary>উত্তর দেখো</summary><div class="ans">কোম্পানির (customer) পাশে <b>Customer Gateway</b>, AWS পাশে <b>VPN Gateway (Virtual Private Gateway)</b>।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ১৩.২:</b> Site-to-Site VPN-এর ট্রাফিক কি AWS-এর প্রাইভেট নেটওয়ার্ক দিয়ে যায়?
+<details><summary>উত্তর দেখো</summary><div class="ans">না, এটা <b>পাবলিক ইন্টারনেট</b> দিয়ে যায় (encrypted tunnel-এর মধ্যে)। এর তুলনায় VPC Endpoint আর VPC Peering AWS-এর প্রাইভেট নেটওয়ার্ক ব্যবহার করে।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ১৩.৩ (Scenario):</b> একটা কোম্পানির India, USA আর Japan-এ ৩টা ডেটা সেন্টার। সবগুলো AWS-এর সাথে VPN দিয়ে যুক্ত হবে এবং একে অপরের সাথেও কথা বলতে পারবে। কোন সমাধান?
+<details><summary>উত্তর দেখো</summary><div class="ans"><b>AWS VPN CloudHub</b> — hub-and-spoke model।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ১৩.৪:</b> সাধারণ Site-to-Site VPN আর CloudHub-এর পার্থক্য কী?
+<details><summary>উত্তর দেখো</summary><div class="ans">Site-to-Site-এ প্রতিটা ডেটা সেন্টার AWS-এর সাথে আলাদা one-to-one কানেকশন পায়, কিন্তু ডেটা সেন্টারগুলো একে অপরের সাথে কথা বলতে পারে না। CloudHub-এ সবগুলো একটা হাবের মাধ্যমে একে অপরের সাথেও যুক্ত হয়ে যায় (mesh-এর মতো)।</div></details></div>
+
+<!-- ================= TOPIC 14 ================= -->
+<h2 id="t14">Topic 14: Quick Revision Cheat Sheet</h2>
+<table>
+<tr><th>বিষয়</th><th>মনে রাখার কথা</th></tr>
+<tr><td>CIDR সূত্র</td><td>IP সংখ্যা = 2<sup>(32 − mask)</sup>; /32=1, /28=16, /24=256, /16=65,536, /0=সব</td></tr>
+<tr><td>Private IP range</td><td>10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16</td></tr>
+<tr><td>VPC</td><td>Regional; ডিফল্টে প্রতি রিজিয়নে ৫টা; CIDR /28 থেকে /16; ডিফল্টে সর্বোচ্চ ৫টা CIDR; overlap নয়</td></tr>
+<tr><td>Subnet</td><td>এক AZ-এ থাকে; AWS ৫টা IP রাখে (প্রথম ৪ + শেষ ১); ব্যবহারযোগ্য = মোট − 5</td></tr>
+<tr><td>Internet Gateway</td><td>VPC-র সাথে 1:1; route table-এ 0.0.0.0/0 → IGW ছাড়া কাজ করে না</td></tr>
+<tr><td>Public subnet</td><td>Route-এ IGW + public IP</td></tr>
+<tr><td>Bastion Host</td><td>Public subnet-এ; বাইরে থেকে private server-এ ঢোকার পথ</td></tr>
+<tr><td>NAT Gateway</td><td>Public subnet-এ; Elastic IP লাগে; private server-কে শুধু বাইরে যেতে দেয়; 5→100 Gbps; ঘণ্টা ও ডেটা অনুযায়ী বিল</td></tr>
+<tr><td>Security Group</td><td>Instance level, stateful, শুধু allow, সব রুল দেখে</td></tr>
+<tr><td>NACL</td><td>Subnet level, stateless, allow+deny, ছোট নম্বর আগে, প্রথম match জেতে; default=সব allow, নতুন=সব deny</td></tr>
+<tr><td>VPC Peering</td><td>Transitive নয়; CIDR overlap নয়; cross-region ও cross-account চলে; route table আপডেট লাগে</td></tr>
+<tr><td>Gateway Endpoint</td><td>ফ্রি; শুধু S3 ও DynamoDB</td></tr>
+<tr><td>Interface Endpoint</td><td>পেইড; PrivateLink; on-prem/অন্য রিজিয়ন/অন্য VPC</td></tr>
+<tr><td>Flow Logs</td><td>VPC/Subnet/ENI level; S3, CloudWatch Logs, Kinesis Data Firehose</td></tr>
+<tr><td>Site-to-Site VPN</td><td>Customer Gateway + VPN Gateway; পাবলিক ইন্টারনেট দিয়ে</td></tr>
+<tr><td>VPN CloudHub</td><td>Hub-and-spoke; অনেক সাইট একে অপরের সাথে</td></tr>
+</table>
+
+<h3>পুরো আর্কিটেকচার এক লাইনে</h3>
+<p>Internet ⇄ <b>IGW</b> ⇄ Public Route Table ⇄ <b>Public Subnet</b> [NACL → SG → Bastion / Web Server / <b>NAT Gateway</b>] ⇄ local route ⇄ <b>Private Subnet</b> [NACL → SG → Backend/DB] → Private Route Table → NAT Gateway → IGW → Internet (শুধু বাইরে যাওয়া)</p>
+
+<h3>Practice টিপ</h3>
+<p>শিক্ষক বলেছেন step-by-step নিজে practice না করলে মাথা থেকে বের হয়ে যাবে। Practice শেষে অবশ্যই <b>NAT Gateway মুছে দাও এবং Elastic IP release করো</b>, নইলে বিল আসবে।</p>
+
+
+<!-- ================= MCQ PRACTICE ================= -->
+<h2 id="t15">Topic 15: MCQ Practice Test (১০টি গুরুত্বপূর্ণ প্রশ্ন)</h2>
+
+<div class="q"><b class="qt">প্রশ্ন ১৫.১ (MCQ):</b> AWS VPC এবং Subnet-এর বিস্তৃতি সম্পর্কে নিচের কোন তথ্যটি সঠিক?<br>
+ক) একটি Subnet একাধিক Availability Zone জুড়ে থাকতে পারে<br>
+খ) একটি VPC একটি রিজিয়নের একাধিক Availability Zone জুড়ে থাকতে পারে<br>
+গ) একটি রিজিয়নে মাত্র ১টি VPC তৈরি করা যায়<br>
+ঘ) VPC একটি Global সার্ভিস
+<details><summary>উত্তর দেখো</summary><div class="ans"><b>খ)</b> সঠিক। VPC একটি Regional সার্ভিস যা ওই রিজিয়নের একাধিক AZ জুড়ে থাকতে পারে, কিন্তু একটি Subnet সবসময় একটি নির্দিষ্ট AZ-এর ভেতরেই সীমাবদ্ধ থাকে।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ১৫.২ (MCQ):</b> তোমার একটি প্রাইভেট সাবনেটে ২৯টি EC2 ইনস্ট্যান্স চালু করতে হবে। AWS-এর রিজার্ভড আইপি বাদ দিয়ে সবচেয়ে ছোট কোন CIDR মাস্কটি নিলে সবগুলো ইনস্ট্যান্স রাখা যাবে?<br>
+ক) /28<br>
+খ) /27<br>
+গ) /26<br>
+ঘ) /25
+<details><summary>উত্তর দেখো</summary><div class="ans"><b>গ) /26</b> সঠিক। /27-এ মোট ৩২টি IP থাকলেও AWS ৫টি রিজার্ভ রাখায় ব্যবহারযোগ্য থাকে ২৭টি। তাই ২৯টি ইনস্ট্যান্সের জন্য /26 (৬৪ − ৫ = ৫৯টি ব্যবহারযোগ্য IP) নিতে হবে।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ১৫.৩ (MCQ):</b> AWS-এ একটি কাস্টম VPC তৈরি করার সময় CIDR ব্লকের সর্বনিম্ন এবং সর্বোচ্চ অনুমোদিত আকার কত?<br>
+ক) সর্বনিম্ন /30 এবং সর্বোচ্চ /8<br>
+খ) সর্বনিম্ন /28 এবং সর্বোচ্চ /16<br>
+গ) সর্বনিম্ন /24 এবং সর্বোচ্চ /16<br>
+ঘ) সর্বনিম্ন /29 এবং সর্বোচ্চ /12
+<details><summary>উত্তর দেখো</summary><div class="ans"><b>খ) সর্বনিম্ন /28 এবং সর্বোচ্চ /16</b> সঠিক। AWS VPC-র CIDR ব্লক /28 (১৬টি IP)-এর চেয়ে ছোট এবং /16 (৬৫,৫৩৬টি IP)-এর চেয়ে বড় হতে পারে না।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ১৫.৪ (MCQ):</b> নিচের কোন আইপি অ্যাড্রেসটি স্ট্যান্ডার্ড Private IP রেঞ্জের অন্তর্ভুক্ত নয়?<br>
+ক) 10.25.14.8<br>
+খ) 172.20.10.5<br>
+গ) 192.168.100.1<br>
+ঘ) 11.0.0.5
+<details><summary>উত্তর দেখো</summary><div class="ans"><b>ঘ) 11.0.0.5</b> সঠিক। Private IP রেঞ্জগুলো হলো <code>10.0.0.0/8</code>, <code>172.16.0.0/12</code> এবং <code>192.168.0.0/16</code>; তাই 11 দিয়ে শুরু হওয়া আইপিটি একটি Public IP।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ১৫.৫ (MCQ):</b> তুমি একটি কাস্টম VPC-তে পাবলিক সাবনেট তৈরি করে EC2-তে Public IP দিয়েছো, Security Group-এ Port 22 খুলেছো এবং Internet Gateway (IGW) তৈরি করে VPC-তে attach করেছো। তবুও SSH কানেক্ট না হওয়ার প্রধান কারণ কী হতে পারে?<br>
+ক) Route Table-এ 0.0.0.0/0 -> IGW রুট যোগ করে সাবনেটের সাথে associate করা হয়নি<br>
+খ) প্রাইভেট সাবনেটে NAT Gateway বসানো হয়নি<br>
+গ) VPC-তে একাধিক IGW যুক্ত করা হয়েছে<br>
+ঘ) Security Group-এ Outbound রুল আলাদাভাবে যোগ করা হয়নি
+<details><summary>উত্তর দেখো</summary><div class="ans"><b>ক)</b> সঠিক। শুধু IGW তৈরি করে attach করলেই ইন্টারনেট কাজ করে না; Route Table-এ <code>0.0.0.0/0 -> IGW</code> রুট যোগ করে সেটি সাবনেটের সাথে associate করতে হয়।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ১৫.৬ (MCQ):</b> Bastion Host এবং NAT Gateway-এর মূল কাজের পার্থক্য কোনটি?<br>
+ক) Bastion Host প্রাইভেট সাবনেটে থাকে, আর NAT Gateway পাবলিক সাবনেটে থাকে<br>
+খ) Bastion Host বাইরে থেকে ভেতরে (Inbound) ঢুকতে সাহায্য করে, আর NAT Gateway ভেতর থেকে বাইরে (Outbound) যেতে সাহায্য করে<br>
+গ) Bastion Host সম্পূর্ণ ফ্রি, কিন্তু NAT Gateway-তে কোনো বিল আসে না<br>
+ঘ) Bastion Host AWS-managed সার্ভিস, আর NAT Gateway একটি সাধারণ EC2 ইনস্ট্যান্স
+<details><summary>উত্তর দেখো</summary><div class="ans"><b>খ)</b> সঠিক। দুটোই পাবলিক সাবনেটে থাকে; Bastion Host অ্যাডমিনকে বাইরে থেকে প্রাইভেট সার্ভারে SSH করতে দেয়, আর NAT Gateway প্রাইভেট সার্ভারকে ইন্টারনেটে আউটবাউন্ড রিকোয়েস্ট পাঠাতে দেয়।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ১৫.৭ (MCQ):</b> তুমি একটি নতুন Custom Network ACL (NACL) তৈরি করে একটি সাবনেটের সাথে যুক্ত করলে এবং সাথে সাথে ওই সাবনেটের সব EC2-এর নেটওয়ার্ক সংযোগ বন্ধ হয়ে গেল। এর কারণ কী?<br>
+ক) Security Group-এর সব রুল স্বয়ংক্রিয়ভাবে মুছে গেছে<br>
+খ) একটি সাবনেটে একাধিক NACL যুক্ত করা যায় না<br>
+গ) নতুন তৈরি করা Custom NACL ডিফল্টভাবে সব ইনবাউন্ড ও আউটবাউন্ড ট্রাফিক Deny করে রাখে<br>
+ঘ) NACL স্টেটফুল হওয়ায় রিটার্ন ট্রাফিক আটকে দিচ্ছে
+<details><summary>উত্তর দেখো</summary><div class="ans"><b>গ)</b> সঠিক। Default NACL সব ট্রাফিক Allow করলেও নতুন তৈরি করা Custom NACL ডিফল্টভাবে সব ইনবাউন্ড ও আউটবাউন্ড ট্রাফিক Deny করে রাখে।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ১৫.৮ (MCQ):</b> একটি NACL-এ Rule #100-এ Port 22 DENY করা আছে এবং Rule #200-এ Port 22 ALLOW করা আছে। এক্ষেত্রে বাইরে থেকে SSH ট্রাফিক এলে কী ঘটবে?<br>
+ক) SSH কাজ করবে, কারণ বড় নম্বরের রুলটি সর্বশেষ হিসেবে প্রাধান্য পায়<br>
+খ) SSH কাজ করবে না, কারণ NACL ছোট নম্বর থেকে চেক করে এবং প্রথম যে রুলটি মেলে সেটিই কার্যকর হয়<br>
+গ) SSH কাজ করবে, কারণ Security Group NACL-কে ওভাররাইড করে<br>
+ঘ) ট্রাফিকটি পেন্ডিং অবস্থায় থাকবে যতক্ষণ না রুল নম্বর পরিবর্তন করা হয়
+<details><summary>উত্তর দেখো</summary><div class="ans"><b>খ)</b> সঠিক। NACL রুলগুলো ছোট নম্বর থেকে বড় নম্বরের ক্রমে চেক করে এবং প্রথম যে রুলটি মিলে যায় সেটিই চূড়ান্ত সিদ্ধান্ত হিসেবে কার্যকর হয়।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ১৫.৯ (MCQ):</b> VPC-A এবং VPC-B-এর মধ্যে এবং VPC-B ও VPC-C-এর মধ্যে VPC Peering কানেকশন তৈরি করা আছে। সব রাউট টেবিল আপডেট করা থাকলে VPC-A কি সরাসরি VPC-C-এর সাথে যোগাযোগ করতে পারবে?<br>
+ক) হ্যাঁ, কারণ VPC-B মাঝখানে রাউটার হিসেবে কাজ করবে<br>
+খ) না, কারণ VPC Peering ট্রানজিটিভ (Transitive) নয়; A এবং C-এর মধ্যে আলাদা পিয়ারিং করতে হবে<br>
+গ) হ্যাঁ, যদি তিনটি VPC একই রিজিয়নে অবস্থিত হয়<br>
+ঘ) না, কারণ একটি VPC সর্বোচ্চ একটির বেশি Peering কানেকশন রাখতে পারে না
+<details><summary>উত্তর দেখো</summary><div class="ans"><b>খ)</b> সঠিক। VPC Peering ট্রানজিটিভ (Transitive) নয়—অর্থাৎ A↔B এবং B↔C যুক্ত থাকলেও A সরাসরি C-এর সাথে কথা বলতে পারবে না, আলাদা A↔C পিয়ারিং লাগবে।</div></details></div>
+
+<div class="q"><b class="qt">প্রশ্ন ১৫.১০ (MCQ):</b> প্রাইভেট সাবনেটে থাকা একটি EC2 ইনস্ট্যান্স থেকে পাবলিক ইন্টারনেট ব্যবহার না করে এবং কোনো অতিরিক্ত খরচ ছাড়াই Amazon S3 বা DynamoDB-তে ডেটা পাঠাতে কোনটি ব্যবহার করা উচিত?<br>
+ক) NAT Gateway<br>
+খ) Interface VPC Endpoint<br>
+গ) Gateway VPC Endpoint<br>
+ঘ) AWS VPN CloudHub
+<details><summary>উত্তর দেখো</summary><div class="ans"><b>গ) Gateway VPC Endpoint</b> সঠিক। শুধুমাত্র Amazon S3 এবং DynamoDB-র জন্য Gateway VPC Endpoint ব্যবহৃত হয় এবং এটি সম্পূর্ণ ফ্রি।</div></details></div>
+</body>
+</html>
