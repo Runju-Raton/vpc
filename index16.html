@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS Class 16 – Organizations, IAM Advanced & Security</title>
+<style>
+:root{--b:#e8f1ff;--bb:#2563eb;--y:#fff8d6;--yb:#e0b400;--r:#ffecec;--rb:#d33}
+*{box-sizing:border-box}
+body{font-family:'Hind Siliguri','Noto Sans Bengali','Segoe UI',sans-serif;background:#f4f6fb;color:#1f2937;margin:0;line-height:1.75;font-size:17px}
+header{background:linear-gradient(135deg,#7c2d12,#ea580c);color:#fff;padding:30px 16px;text-align:center}
+header h1{margin:0;font-size:1.7em}header p{margin:6px 0 0;opacity:.9}
+.wrap{max-width:920px;margin:auto;padding:14px}
+.card,section{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.07);padding:18px 20px;margin:18px 0}
+h2{color:#9a3412;border-bottom:2px solid #e5e7eb;padding-bottom:6px;margin-top:0;font-size:1.3em}
+h3{color:#334155;font-size:1.08em;margin:16px 0 6px}
+.concept{background:var(--b);border-left:5px solid var(--bb);padding:10px 14px;border-radius:8px;margin-bottom:12px}
+.concept b.t{color:var(--bb)}
+.q{border:1px solid #e5e7eb;border-radius:10px;padding:10px 14px;margin:10px 0;background:#fafafa}
+.q.y{background:var(--y);border-color:var(--yb)}
+.red{background:var(--r);border-left:5px solid var(--rb);padding:10px 14px;border-radius:8px;margin:10px 0}
+.note{background:#ecfdf5;border-left:5px solid #10b981;padding:10px 14px;border-radius:8px;margin:10px 0}
+.legend span{display:block;margin:4px 0}
+details summary{cursor:pointer;color:#2563eb;font-weight:600;margin-top:4px}
+details[open] summary{margin-bottom:6px}
+table{border-collapse:collapse;width:100%;font-size:.93em;display:block;overflow-x:auto;margin:8px 0}
+th,td{border:1px solid #d1d5db;padding:6px 9px;text-align:left;vertical-align:top}th{background:#eef2ff}
+pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;overflow-x:auto;font-size:.82em;line-height:1.5}
+code{font-family:Consolas,Menlo,monospace}
+p code,li code,td code{background:#eef2ff;padding:1px 5px;border-radius:4px;font-size:.9em;color:#1e3a8a}
+.top{display:inline-block;margin-top:10px;font-size:.9em;color:#64748b;text-decoration:none}
+.toc ol{columns:2;column-gap:30px;padding-left:22px}.toc a{color:#9a3412;text-decoration:none}.toc a:hover{text-decoration:underline}
+.mcq{border:1px solid #e5e7eb;border-radius:10px;padding:10px 14px;margin:12px 0}
+.mcq p{margin:0 0 6px;font-weight:600}
+.mcq ol{padding-left:0;margin:0;list-style:none}
+.mcq li{cursor:pointer;padding:7px 11px;border:1px solid #d1d5db;border-radius:8px;margin:6px 0;background:#fff}
+.mcq li:hover{background:#f1f5f9}
+.mcq li.ok{background:#dcfce7;border-color:#16a34a}.mcq li.bad{background:#fee2e2;border-color:#dc2626}
+.ex{display:none;background:#f0f9ff;border-radius:8px;padding:8px 12px;margin-top:6px;font-size:.95em}
+#score{position:sticky;top:0;background:#9a3412;color:#fff;padding:8px;border-radius:8px;text-align:center;z-index:5}
+@media(max-width:640px){body{font-size:16px}.toc ol{columns:1}.card,section{padding:14px}header h1{font-size:1.35em}}
+</style>
+</head>
+<body>
+<header>
+<h1>AWS Class 16: Organizations, Advanced IAM ও AWS Security</h1>
+<p>রিভিউ (Snowball Edge, Route 53) · Organizations · SCP · Permission Boundary · Identity Center · Directory Service · Control Tower · KMS · SSM Parameter Store · Secrets Manager · ACM · WAF · Shield · Firewall Manager · GuardDuty · Inspector · Macie</p>
+</header>
+<div class="wrap">
+
+<div class="card">
+<div class="concept">প্রতিটা topic-এ আগে ছোট করে মূল ধারণা, তারপর প্রশ্ন। প্রথমে নিজে উত্তর ভাবো, তারপর "উত্তর দেখো" তে ক্লিক করো।</div>
+<div class="legend">
+<span>🟨 হলুদ বক্স = পরীক্ষায় আসার সম্ভাবনা বেশি (শিক্ষক নিজে বলেছেন)।</span>
+<span>🟥 লাল বক্স = ক্লাসে মুখে বলতে গিয়ে যেটা একটু উল্টাপাল্টা হয়েছিল, তার সঠিক রূপ।</span>
+</div>
+<div class="note">📝 <b>পরীক্ষা নিয়ে শিক্ষকের নির্দেশনা:</b> আজকের অনেক সার্ভিস exam perspective থেকে খুব ডিটেইলে জানার দরকার নেই। Overall, very high-level জ্ঞান থাকলেই চলবে (যেমন Macie PII নিয়ে সতর্ক করে, Inspector instance/container/Lambda লেভেলে দেখে, GuardDuty লগ থেকে anomaly ধরে)। <b>"Consolidated billing"</b> শব্দটা পরীক্ষায় পাবে। <b>DDoS দেখলেই Shield</b>। আগের মডিউল এক্সামের URL সবসময় live, তাই আবার প্র্যাকটিস করা যাবে (না পেলে শিক্ষককে নক দিতে হবে)।</div>
+</div>
+
+<div class="card toc"><h2>সূচিপত্র</h2><ol>
+<li><a href="#t1">রিভিউ: Snowball Edge (Edge Computing বনাম Migration)</a></li>
+<li><a href="#t2">রিভিউ: Route 53 Simple (Multiple Value) বনাম Multivalue Answer</a></li>
+<li><a href="#t3">রিভিউ: Geoproximity Routing ও Bias</a></li>
+<li><a href="#t4">AWS Organizations</a></li>
+<li><a href="#t5">Service Control Policy (SCP)</a></li>
+<li><a href="#t6">IAM Permission Boundary</a></li>
+<li><a href="#t7">IAM Identity Center</a></li>
+<li><a href="#t8">Active Directory ও AWS Directory Service</a></li>
+<li><a href="#t9">AWS Control Tower ও Guardrails</a></li>
+<li><a href="#t10">Encryption in Flight বনাম at Rest</a></li>
+<li><a href="#t11">AWS KMS: Symmetric বনাম Asymmetric</a></li>
+<li><a href="#t12">KMS Multi-Region Keys</a></li>
+<li><a href="#t13">S3 Replication ও Encryption</a></li>
+<li><a href="#t14">Encrypted AMI অন্য অ্যাকাউন্টে শেয়ার</a></li>
+<li><a href="#t15">SSM Parameter Store</a></li>
+<li><a href="#t16">AWS Secrets Manager</a></li>
+<li><a href="#t17">AWS Certificate Manager (ACM)</a></li>
+<li><a href="#t18">API Gateway Endpoint ও ACM</a></li>
+<li><a href="#t19">AWS WAF</a></li>
+<li><a href="#t20">AWS Shield</a></li>
+<li><a href="#t21">Firewall Manager ও WAF/Shield/FM তুলনা</a></li>
+<li><a href="#t22">GuardDuty, Inspector, Macie</a></li>
+<li><a href="#t23">🛠️ Practical Guide (হাতে-কলমে)</a></li>
+<li><a href="#t24">📝 MCQ অনুশীলন (২০টা)</a></li>
+<li><a href="#t25">Quick Revision Cheat Sheet</a></li>
+</ol></div>
+
+<section id="t1"><h2>১. রিভিউ: Snowball Edge (Edge Computing বনাম Data Migration)</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> ছাত্রের প্রশ্ন: Snowball Edge-কে migration আর edge computing দুই জায়গায় দেখা গেছে, পার্থক্য কী?<br>শিক্ষকের উত্তর: <b>Migration</b> হলো শুধু ডেটা নিয়ে যাওয়া (হার্ডডিস্কে কপি করে নিয়ে যাওয়ার মতো), প্রসেস করে না। <b>Edge computing</b> হলো যেখানে বিদ্যুৎ বা ইন্টারনেট নেই (দুর্গম জায়গা) সেখানে ডিভাইসেই <b>real-time প্রসেস</b> (যেমন ML model চালানো), তারপর ফলাফল ক্লাউডে পাঠানো।<br><b>শিক্ষকের গল্প:</b> বাসায় কাজ করো, বেড়াতে গিয়ে হোটেলে কম্পিউটার ভাড়া নিয়ে কাজ করলে, পরে ফাইল বাসায় ট্রান্সফার করলে। ভাড়ার কম্পিউটার দিয়ে কাজ করা (computing) আর ফাইল নেওয়া (transfer) দুটোই হলো। এটাই Snowball Edge।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> Snow Family-তে migration আর edge computing-এর মূল পার্থক্য কী?
+<details><summary>উত্তর দেখো</summary><div>Migration = শুধু ডেটা পরিবহন। Edge computing = ডিভাইসেই compute বা প্রসেস (সাথে পরে ডেটা ক্লাউডে পাঠানো)।</div></details></div>
+<div class="q"><b>প্রশ্ন ২:</b> ছাত্রের প্রশ্নে Snow ডিভাইসের সাইজ কীভাবে বলা হয়েছিল?
+<details><summary>উত্তর দেখো</summary><div>Snowball Edge = মাঝারি সাইজের বাক্স, Snowcone = আরও ছোট, Snowmobile = বিশাল ট্রাক। শিক্ষক বলেছেন Snowball Edge-এর "সাইজ দুইটা"।</div></details></div>
+<div class="red">🟥 <b>ক্লাসে বলা হয়েছে:</b> "সাইজ দুইটা।"<br>✅ <b>সঠিক:</b> সাইজ না, Snowball Edge-এর <b>দুটো টাইপ</b>: <b>Storage Optimized</b> (বেশি storage) আর <b>Compute Optimized</b> (বেশি CPU/GPU, edge computing-এর জন্য)।<br>⚠️ <b>বর্তমান বাস্তবতা:</b> <b>Snowmobile</b> (২০২৪) আর <b>Snowcone</b> (২০২৪) বন্ধ হয়ে গেছে। AWS Snowball Edge-ও নতুন কাস্টমারদের জন্য সীমিত করেছে বলে ঘোষণা দিয়েছে, আর অনলাইন মাইগ্রেশনে <b>DataSync</b> বা Data Transfer Terminal সাজেস্ট করে। পুরনো প্রশ্নব্যাংকে এগুলো আসতে পারে, তাই ধারণা জেনে রাখো।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t2"><h2>২. রিভিউ: Route 53 Simple (Multiple Value) বনাম Multivalue Answer</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b>
+<table><tr><th></th><th>Simple routing (একাধিক value সহ)</th><th>Multivalue Answer routing</th></tr>
+<tr><td>Health check</td><td><b>নেই</b></td><td><b>আছে</b></td></tr>
+<tr><td>কী ফেরত দেয়</td><td>সব IP দিয়ে দেয়, ক্লায়েন্ট যেকোনো একটা বেছে নেয়</td><td>শুধু <b>healthy</b> IP-গুলো দেয় (সর্বোচ্চ ৮টা)</td></tr>
+<tr><td>সমস্যা</td><td>প্রথম সার্ভার ডাউন হলেও কেউ জানে না, তাই "server down" দেখায়</td><td>ডাউন সার্ভার বাদ পড়ে</td></tr></table></div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> একাধিক IP থেকে শুধু healthy গুলো DNS উত্তরে দিতে চাও। কোন routing policy?
+<details><summary>উত্তর দেখো</summary><div><b>Multivalue Answer Routing</b> (health check সহ)।</div></details></div>
+<div class="q"><b>প্রশ্ন ২:</b> Simple routing-এ একাধিক IP থাকলে একটা ডাউন হলে কী হয়?
+<details><summary>উত্তর দেখো</summary><div>Route 53 health check করে না, তাই ডাউন IP-ও উত্তরে থাকে। ক্লায়েন্ট সেটা নিলে সার্ভার ডাউন দেখায়।</div></details></div>
+<div class="red">🟥 <b>ছাত্রের প্রশ্নে বলা হয়েছে:</b> "মাল্টিপল ভ্যালু হলে সে মাল্টিপল থেকে রেন্ডমলি কোন একটা পাঠাইতো।"<br>✅ <b>সঠিক:</b> Simple routing <b>সব value</b> একসাথে ফেরত দেয়, আর <b>ক্লায়েন্ট</b> (browser/resolver) র‍্যান্ডমভাবে একটা বেছে নেয়। Route 53 নিজে একটা বেছে দেয় না। শিক্ষকের ব্যাখ্যাও এটাই ছিল: "সবগুলোই দিয়ে দিবে"।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t3"><h2>৩. রিভিউ: Geoproximity Routing ও Bias</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> ইউজার আর resource-এর <b>ভৌগোলিক দূরত্ব</b> দেখে ট্রাফিক পাঠায়। <b>Bias</b> দিয়ে একটা region-এর "এলাকা" বড় বা ছোট করা যায়। Bias বাড়ালে সীমারেখা (ক্লাসের ছবির কমলা লাইন) অন্য দিকে সরে, ফলে বেশি ইউজার সেই region-এ যায়।<br><b>Geolocation</b> বনাম <b>Geoproximity</b>: Geolocation হলো ইউজার কোন দেশ বা মহাদেশ থেকে এসেছে সেই অনুযায়ী। Geoproximity হলো দূরত্ব + bias অনুযায়ী।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> একটা region-এ বেশি ট্রাফিক টানতে Geoproximity-তে কী বাড়াবে?
+<details><summary>উত্তর দেখো</summary><div>সেই resource-এর <b>Bias</b> (positive value)।</div></details></div>
+<div class="q"><b>প্রশ্ন ২:</b> ছাত্র জানতে চেয়েছেন ট্রাফিক কিসের ভিত্তিতে ভাগ হয়। শিক্ষক কী বললেন, আর সঠিক উত্তর কী?
+<details><summary>উত্তর দেখো</summary><div>শিক্ষক বলেছেন টেকনিক্যাল ডিটেইল জানেন না (কোনো algorithm)। সঠিক উত্তর: ইউজারের লোকেশন (IP থেকে অনুমান) আর resource-এর লোকেশনের <b>দূরত্ব</b>, যা bias দিয়ে সমন্বয় করা হয়।</div></details></div>
+<div class="red">🟥 <b>ক্লাসে বলা হয়েছে:</b> "জিরো জিরো থাকলে বা ওয়ান ওয়ান থাকলে ৫০%, ওয়ান এন্ড জিরো হলে ক্যালকুলেশন হবে।" আর ছাত্র ধরেছেন "West-এ ৬০%, East-এ ৪০%"।<br>✅ <b>সঠিক:</b> Bias-এর মান <b>-৯৯ থেকে +৯৯</b> (bias 0 = শুধু দূরত্ব)। Positive মান এলাকা বড় করে, negative ছোট করে। এটা <b>শতাংশ ভাগ না</b> (শতাংশ ভাগ হলো <b>Weighted routing</b>)। আর এটা দুই resource-এর মাঝামাঝি ৫০-৫০ ভাগও না, দূরত্ব অনুযায়ী ভাগ হয়।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t4"><h2>৪. AWS Organizations</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> বড় কোম্পানিতে (৫০০–৬০০ ডেভেলপার) আলাদা আলাদা AWS account লাগে: Dev, Prod, Sales, Retail, Finance, বা Project 1/2/3। Organizations এদের একটা <b>hierarchy</b>-তে আনে: একটা <b>Management Account</b> (super admin), আর তার নিচে <b>OU (Organizational Unit)</b> এবং member account। এটা <b>Global</b> সার্ভিস।<br>সুবিধা: <b>Consolidated Billing</b> (সব বিল এক জায়গায়), volume discount, <b>Reserved/Savings Plan শেয়ার</b>, Tag দিয়ে account-ভিত্তিক খরচ দেখা, CloudTrail দিয়ে কেন্দ্রীয় logging/monitoring, cross-account role।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> প্রশ্নে "consolidated billing" দেখলে কোন সার্ভিস?
+<details><summary>উত্তর দেখো</summary><div><b>AWS Organizations</b>। শিক্ষক বলেছেন এই শব্দটা পরীক্ষায় পাবে।</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ২:</b> একটা member account কি একসাথে দুটো Organization-এ থাকতে পারে?
+<details><summary>উত্তর দেখো</summary><div><b>না</b>। একসময়ে কেবল <b>একটা</b> Organization-এ থাকতে পারে। অন্যটায় যেতে আগেরটা ছাড়তে হবে।</div></details></div>
+<div class="q"><b>প্রশ্ন ৩:</b> Sales account-এর ৩ বছরের Reserved EC2 এক বছর পর লাগছে না। কী করা যায়?
+<details><summary>উত্তর দেখো</summary><div>একই Organization-এ থাকলে Reserved Instance-এর discount অন্য account (যেমন Retail)-এ শেয়ার হয়।</div></details></div>
+<div class="q"><b>প্রশ্ন ৪:</b> Organizations কি regional?
+<details><summary>উত্তর দেখো</summary><div>না, <b>Global</b>। Account-এর ভেতরের সার্ভিস regional হলেও পুরো account বা Organization global।</div></details></div>
+<div class="red">🟥 <b>ক্লাসে বলা হয়েছে:</b> "এডবএস একাউন্ট কি? এটা একটা গ্লোবাল সার্ভিস।"<br>✅ <b>সঠিক:</b> বলতে চেয়েছেন <b>AWS Organizations</b> একটা global সার্ভিস। আর "ইসিটু… স্পট ইন্স্ট্যান্স শেয়ার": শেয়ার হয় <b>Reserved Instance ও Savings Plans</b>-এর discount। Spot-এর কোনো শেয়ারিং নেই।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t5"><h2>৫. Service Control Policy (SCP)</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> OU বা account-এ এমন policy বসানো, যা বলে দেয় সেই account <b>সর্বোচ্চ কী কী</b> করতে পারবে। <b>Management account-এ SCP কাজ করে না</b>। কিছু <b>explicitly allow</b> না থাকলে কেউ পারমিশন পায় না (ডিফল্টে <code>FullAWSAccess</code> SCP লাগানো থাকে)। <b>Deny সবসময় জেতে</b>: একবার deny হলে উপরে-নিচে যতই allow থাকুক, deny থাকবে।<br><b>শিক্ষকের উদাহরণ:</b> Sales OU-তে শুধু S3 allow, তার নিচে Sales Account 1-এ শুধু EC2 allow। Venn diagram-এ কোনো মিল নেই, তাই Account 1 <b>কোনো পারমিশনই পাবে না</b>।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> SCP কি management account-কে আটকাতে পারে?
+<details><summary>উত্তর দেখো</summary><div><b>না</b>। Management account super admin, এর উপর SCP প্রযোজ্য না।</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ২:</b> OU-তে "S3 allow", তার নিচের account-এ "EC2 allow"। Account কী পাবে?
+<details><summary>উত্তর দেখো</summary><div>কিছুই না। কার্যকর পারমিশন হলো সব লেভেলের <b>ছেদ (intersection)</b>, আর S3 ∩ EC2 = খালি।</div></details></div>
+<div class="q"><b>প্রশ্ন ৩:</b> এক জায়গায় "S3 deny", পরে "S3 allow"। ফল কী?
+<details><summary>উত্তর দেখো</summary><div><b>Deny</b>। Explicit deny সবসময় allow-এর চেয়ে শক্তিশালী।</div></details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t6"><h2>৬. IAM Permission Boundary</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> Permission (policy) বলে "তুমি এগুলো করতে পারবে"। <b>Boundary</b> বলে "তোমাকে যা-ই দেওয়া হোক, এর <b>বাইরে</b> কিছু করতে পারবে না"। Boundary নিজে কোনো পারমিশন দেয় না।<br><b>কার্যকর পারমিশন = Policy ∩ Boundary</b>।<br><b>শিক্ষকের উদাহরণ:</b> Boundary: S3 + CloudWatch + EC2 full access। Policy: <code>iam:CreateUser</code>। ছেদ খালি, তাই <b>কোনো পারমিশন নেই</b>। Policy যদি "S3 full access" হতো, তাহলে শুধু S3 পেত।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> Boundary = S3, CloudWatch, EC2। Identity policy = iam:CreateUser। ইউজার কী পারবে?
+<details><summary>উত্তর দেখো</summary><div><b>কিছুই না</b>। iam:CreateUser boundary-র বাইরে।</div></details></div>
+<div class="q"><b>প্রশ্ন ২:</b> শুধু Boundary সেট করলে কি ইউজার S3 ব্যবহার করতে পারবে?
+<details><summary>উত্তর দেখো</summary><div>না। Boundary পারমিশন দেয় না, শুধু সীমা ঠিক করে। আলাদা policy দিয়ে allow করতে হবে।</div></details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t7"><h2>৭. IAM Identity Center</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> পুরনো <b>AWS Single Sign-On (SSO)</b>-এর উত্তরসূরি। <b>একবার লগইন করে Organization-এর সব account</b> (আর business app, যেমন Salesforce, Microsoft 365) এ ঢোকা যায়। এটা এক ধরনের <b>federation</b>। Identity source হতে পারে Identity Center-এর নিজস্ব directory, Active Directory, বা external IdP (Okta, Entra ID)।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> সব AWS account-এ এক লগইনে ঢুকতে চাও। কোন সার্ভিস?
+<details><summary>উত্তর দেখো</summary><div><b>IAM Identity Center</b> (আগে AWS SSO)।</div></details></div>
+<div class="q"><b>প্রশ্ন ২:</b> Identity Center ইউজারকে কীভাবে যাচাই করে?
+<details><summary>উত্তর দেখো</summary><div>ইউজার sign in করলে কেন্দ্রীয় identity store (বা যুক্ত IdP/AD)-এ তার identity আছে কি না দেখে, থাকলে authenticate করে নির্দিষ্ট account/permission set-এ ঢুকতে দেয়।</div></details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t8"><h2>৮. Active Directory ও AWS Directory Service</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> <b>Microsoft Active Directory (AD)</b> হলো user, computer, printer-এর একটা <b>কেন্দ্রীয় ডেটাবেস</b> (Domain Controller)। কেউ লগইন করলে AD থেকে দেখা হয় সে অনুমোদিত কি না, অর্থাৎ "single source of truth"।
+<table><tr><th>অপশন</th><th>কী</th></tr>
+<tr><td><b>AWS Managed Microsoft AD</b></td><td>ক্লাউডে আসল AD। On-prem AD-এর সাথে <b>trust</b> সম্পর্ক করা যায়। Local অনুরোধ on-prem AD-এ, ক্লাউডের অনুরোধ AWS AD-এ authenticate হয়।</td></tr>
+<tr><td><b>AD Connector</b></td><td>ক্লাউডে কোনো ডেটাবেস নেই, শুধু <b>proxy/gateway</b>। ক্লাউডের অনুরোধ on-prem AD-তে পাঠায়।</td></tr>
+<tr><td><b>Simple AD</b></td><td>পুরো ক্লাউডে, AD-compatible। <b>On-prem-এর সাথে কোনো সংযোগ নেই</b>।</td></tr></table></div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> ক্লাউডে কোনো directory রাখতে চাও না, শুধু on-prem AD ব্যবহার করবে। কোনটা?
+<details><summary>উত্তর দেখো</summary><div><b>AD Connector</b>।</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ২:</b> On-prem নেই, শুধু ক্লাউডে সাধারণ directory লাগবে। কোনটা?
+<details><summary>উত্তর দেখো</summary><div><b>Simple AD</b>।</div></details></div>
+<div class="q"><b>প্রশ্ন ৩:</b> ক্লাউড আর on-prem দুই জায়গায় AD চাই, পরস্পর trust সহ। কোনটা?
+<details><summary>উত্তর দেখো</summary><div><b>AWS Managed Microsoft AD</b>।</div></details></div>
+<div class="red">🟥 <b>ক্লাসে বলা হয়েছে:</b> "কিছু আপডেট হলে দুইটার মধ্যে রেপ্লিকেশন হয়ে যাবে।"<br>✅ <b>সঠিক:</b> AWS Managed AD আর on-prem AD-এর মধ্যে সাধারণত <b>trust relationship</b> হয়। দুটো আলাদা directory থাকে, স্বয়ংক্রিয় ডেটা replication হয় না (একই domain-এ replication চাইলে on-prem-এ নিজে AD চালাতে হয়)।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t9"><h2>৯. AWS Control Tower ও Guardrails</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> Organizations-এর উপর বসানো, বেস্ট প্র্যাকটিস মেনে <b>multi-account environment</b> অটো সেটআপ করে। এক ড্যাশবোর্ড থেকে governance আর compliance দেখা যায়।<br><b>Guardrails</b> (এখন নাম <b>Controls</b>):
+<ul style="margin:4px 0"><li><b>Preventive</b>: আটকায় (ভেতরে SCP)। যেমন India region-এ কিছু বানাতে দেবে না।</li>
+<li><b>Detective</b>: হতে দেয়, কিন্তু ধরে ফেলে আর সতর্ক করে (ভেতরে AWS Config)।</li></ul>
+সতর্কবার্তা ড্যাশবোর্ডে দেখা যায়, আর EventBridge দিয়ে email/Slack/SNS-এ পাঠানো যায়।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> Preventive আর Detective guardrail-এর পার্থক্য কী?
+<details><summary>উত্তর দেখো</summary><div>Preventive কাজটা <b>আটকায়</b> (SCP)। Detective কাজটা <b>হতে দেয়</b> কিন্তু ধরে ফেলে warning দেয় (Config)।</div></details></div>
+<div class="q"><b>প্রশ্ন ২:</b> ছাত্রের প্রশ্ন: যে ভুল করে resource বানিয়েছে, সে কি জানবে?
+<details><summary>উত্তর দেখো</summary><div>Preventive হলে তো আটকেই যাবে। Detective-এ EventBridge rule লিখে event-এর metadata (কোন account, কোন ইমেইল) থেকে সেই account-এর মালিককেও SNS দিয়ে ইমেইল পাঠানো যায়। Root/চেয়ারম্যানকেও পাঠানো যায়।</div></details></div>
+<div class="q"><b>প্রশ্ন ৩:</b> Port 80 খোলা না রেখে শুধু HTTPS রাখার নিয়ম সব account-এ কীভাবে চাপাবে?
+<details><summary>উত্তর দেখো</summary><div>Control Tower guardrail/control (বা Firewall Manager-এর security group policy) দিয়ে।</div></details></div>
+<div class="red">🟥 <b>বর্তমান বাস্তবতা:</b> AWS এখন "guardrails"-কে <b>"controls"</b> বলে, আর তৃতীয় একটা টাইপ যোগ হয়েছে: <b>Proactive</b> (CloudFormation Hooks দিয়ে resource তৈরির আগেই যাচাই)। পরীক্ষায় preventive (SCP) আর detective (Config) সবচেয়ে বেশি আসে।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t10"><h2>১০. Encryption in Flight বনাম at Rest</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> <b>In flight (in transit):</b> ডেটা পথে চলার সময় encrypted, যেমন ক্রেডিট কার্ড নম্বর ইন্টারনেট দিয়ে সার্ভারে যাওয়ার সময় (HTTPS/TLS)। <b>At rest:</b> ডেটা কোথাও রাখা অবস্থায় encrypted, যেমন S3 bucket, EBS, ল্যাপটপের disk।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> HTTPS দিয়ে ওয়েবসাইট ব্রাউজ করা কোন ধরনের encryption?
+<details><summary>উত্তর দেখো</summary><div><b>Encryption in flight</b>।</div></details></div>
+<div class="q"><b>প্রশ্ন ২:</b> S3-তে KMS দিয়ে রাখা ফাইল কোন ধরনের?
+<details><summary>উত্তর দেখো</summary><div><b>Encryption at rest</b>।</div></details></div>
+<div class="red">🟥 <b>ক্লাসে বলা হয়েছে:</b> "ইনক্রিপশন ইনভেস্ট / এটলিস্ট।"<br>✅ <b>সঠিক:</b> ট্রান্সক্রিপশনের ভুল। শব্দটা হলো Encryption <b>at Rest</b>।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t11"><h2>১১. AWS KMS: Symmetric বনাম Asymmetric</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> Encryption-এর কথা এলেই প্রায় সবসময় <b>KMS</b> (Key Management Service)। প্রায় সব AWS সার্ভিসের সাথে integrated। Key দুই ধরনের: <b>AWS managed</b> বা <b>Customer managed</b>। Key ব্যবহার বা rotation <b>CloudTrail</b>-এ দেখা যায়। উদাহরণ: EBS-এ sensitive ডেটা plain text রাখা ঠিক না, KMS দিয়ে encrypt করো।
+<table><tr><th>Symmetric</th><th>Asymmetric</th></tr>
+<tr><td>একটাই key দিয়ে encrypt ও decrypt</td><td>দুটো key: Public (encrypt) + Private (decrypt)</td></tr>
+<tr><td>Key কখনো তুমি দেখতে পাও না, KMS-এর ভেতরেই থাকে, API call দিয়ে ব্যবহার করতে হয়</td><td><b>Public key ডাউনলোড</b> করা যায়, Private key কখনো বের হয় না</td></tr>
+<tr><td>AWS সার্ভিসের সাথে integration-এ default</td><td>AWS-এর বাইরের ইউজার (যারা KMS API ডাকতে পারে না) encrypt করবে, বা sign/verify</td></tr></table></div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> KMS symmetric key-এর আসল key material কি তুমি ডাউনলোড করতে পারো?
+<details><summary>উত্তর দেখো</summary><div><b>না</b>। AWS কখনো দেয় না। ব্যবহার করতে হয় KMS API দিয়ে।</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ২:</b> Asymmetric-এ কোন key দিয়ে encrypt আর কোনটা দিয়ে decrypt?
+<details><summary>উত্তর দেখো</summary><div>সাধারণত <b>Public key দিয়ে encrypt</b>, <b>Private key দিয়ে decrypt</b>। Public key ডাউনলোড করা যায়, Private key KMS-এর ভেতরে থাকে।</div></details></div>
+<div class="red">🟥 <b>ক্লাসে বলা হয়েছে:</b> "KMS দুই ধরনের: একটা সিমেট্রিক আরেকটা সিমেট্রিক… কিন্তু সিমেট্রিক ইনক্রিপশনে দুই ধরনের কি আছে, পাবলিক আর প্রাইভেট।" আর "এটা মোর সিকিউর দেন সিমেট্রিক।"<br>✅ <b>সঠিক:</b> দ্বিতীয়টা হবে <b>Asymmetric</b> (public/private key)। আর "asymmetric বেশি secure" ঢালাওভাবে বলা ঠিক না, দুটোর <b>ব্যবহার ভিন্ন</b>। Symmetric (AES-256) দ্রুত, আর AWS সার্ভিস encryption-এর জন্য এটাই ব্যবহৃত হয়।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t12"><h2>১২. KMS Multi-Region Keys</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> KMS key সাধারণত <b>regional</b>: US-East-এ বানানো key US-West-এ ব্যবহার করা যায় না। <b>Multi-Region Key</b> = একটা <b>primary</b> + অন্য region-এ <b>replica</b>। এদের <b>key ID আর key material একই</b>, rotation-ও sync হয়। ফলে এক region-এ encrypt করে অন্য region-এ decrypt করা যায়।<br>এটা global না, একটা primary আর বাকিগুলো replica। প্রতিটা আলাদাভাবে manage করা যায় (key policy ইত্যাদি)।<br>ব্যবহার: <b>Global DynamoDB / Global Aurora</b>-তে client-side encryption, global client-side encryption।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> এক region-এ encrypt করা ডেটা অন্য region-এ decrypt করতে চাও। কী লাগবে?
+<details><summary>উত্তর দেখো</summary><div><b>KMS Multi-Region Key</b>।</div></details></div>
+<div class="q"><b>প্রশ্ন ২:</b> Multi-region key কি global key?
+<details><summary>উত্তর দেখো</summary><div>না। একটা primary আর বাকিগুলো replica। একই key material, কিন্তু প্রতিটা region-এ আলাদা resource।</div></details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t13"><h2>১৩. S3 Replication ও Encryption</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b>
+<table><tr><th>Object-এর ধরন</th><th>Replication</th></tr>
+<tr><td>Unencrypted, <b>SSE-S3</b></td><td>বাই ডিফল্ট replicate হয়</td></tr>
+<tr><td><b>SSE-KMS</b></td><td>নিজে option চালু করতে হয় (কোন KMS key দিয়ে target-এ encrypt হবে বলে দিতে হয়)</td></tr>
+<tr><td><b>SSE-C</b> (কাস্টমারের দেওয়া key)</td><td>Replicate করা যায় (বাড়তি কনফিগ)</td></tr></table>
+Multi-region KMS key দিলেও <b>S3 এদের স্বতন্ত্র key হিসেবে দেখে</b>: source-এ decrypt করে target-এ আবার encrypt করে।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> SSE-KMS দিয়ে encrypted object কি বাই ডিফল্ট replicate হয়?
+<details><summary>উত্তর দেখো</summary><div>না। Replication rule-এ SSE-KMS option <b>নিজে চালু</b> করতে হয়।</div></details></div>
+<div class="q"><b>প্রশ্ন ২:</b> S3 replication-এ multi-region KMS key দিলে কি decrypt ছাড়াই কপি হয়?
+<details><summary>উত্তর দেখো</summary><div>না। S3 এদের আলাদা key ধরে: decrypt করে, target-এ আবার encrypt করে।</div></details></div>
+<div class="red">🟥 <b>অস্পষ্ট অংশ:</b> ক্লাসে বলা হয়েছে "কাস্টমার ম্যানেজড যেগুলা… এসএসসি সি… রেপ্লিকেশন ডিফল্ট হয় না"। "এসএসসি" বলতে <b>SSE</b>।<br>✅ <b>সঠিক:</b> SSE-C = <b>customer-provided key</b> (customer-managed KMS key না)। আর বাস্তবে ২০২৩ থেকে S3-এর সব নতুন object বাই ডিফল্ট <b>SSE-S3</b> দিয়ে encrypted হয়, তাই "unencrypted" object এখন বিরল।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t14"><h2>১৪. Encrypted AMI অন্য অ্যাকাউন্টে শেয়ার</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> AMI = server-এর টেমপ্লেট (Ubuntu + Nginx + কনফিগ)। Encrypted AMI অন্য account-এ শেয়ার করার ধাপ:
+<ol style="margin:4px 0"><li>Source account-এ AMI <b>KMS (customer managed key)</b> দিয়ে encrypt।</li>
+<li>AMI-র <b>launch permission</b>-এ target account-কে যোগ।</li>
+<li>KMS key-এর <b>key policy</b>-তে target account-কে ব্যবহারের অনুমতি (key share)।</li>
+<li>Target account-এ যে user/role launch করবে, তাকে IAM-এ সেই key ব্যবহারের পারমিশন।</li>
+<li>তারপর EC2 launch।</li></ol>
+মূল কথা: প্রতিটা ধাপে, প্রতিটা দিক থেকে পারমিশন লাগে।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> Encrypted AMI শেয়ার করতে কোন দুটো জিনিসে পারমিশন দিতে হয়?
+<details><summary>উত্তর দেখো</summary><div>(১) AMI-র <b>launch permission</b>, (২) <b>KMS key</b>-এর key policy। সাথে target-এ IAM permission।</div></details></div>
+<div class="red">🟥 <b>অসম্পূর্ণ তথ্য:</b> ক্লাসে key-এর ধরন বলা হয়নি।<br>✅ <b>সঠিক:</b> <b>AWS managed key</b> (aws/ebs) দিয়ে encrypted AMI অন্য account-এ শেয়ার করা <b>যায় না</b>। <b>Customer managed key</b> লাগবে, কারণ শুধু এর key policy বদলানো যায়।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t15"><h2>১৫. SSM Parameter Store</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> অ্যাপের কনফিগ আর secret রাখার জায়গা। কম sensitive (DB host, port) আর বেশি sensitive (username, password), দুটোই রাখা যায় (key-value, <b>SecureString</b> হলে KMS দিয়ে encrypted)। API call দিয়ে অ্যাপ নিয়ে আসে।<br><b>Hierarchy:</b> শিক্ষকের উদাহরণ <code>/google-cloud/gke/dev/db-pass</code>, <code>/google-cloud/gke/prod/db-user</code>, <code>/google-cloud/glb/dev/...</code>। Path ধরে পারমিশন দেওয়া যায়, যেমন GKE টিম শুধু dev পড়বে।
+<table><tr><th></th><th>Standard</th><th>Advanced</th></tr>
+<tr><td>সর্বোচ্চ value size</td><td><b>4 KB</b></td><td><b>8 KB</b></td></tr>
+<tr><td>Parameter সংখ্যা/account/region</td><td><b>10,000</b></td><td><b>100,000</b></td></tr>
+<tr><td>দাম</td><td>Free</td><td>Paid</td></tr>
+<tr><td>Parameter policy (TTL/expiration)</td><td>না</td><td>হ্যাঁ</td></tr></table></div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> Standard tier-এ সর্বোচ্চ সাইজ আর সংখ্যা কত?
+<details><summary>উত্তর দেখো</summary><div><b>4 KB</b>, <b>10,000</b> parameter, free।</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ২:</b> Parameter ১০ দিন পর অটো expire করতে চাও। কী লাগবে?
+<details><summary>উত্তর দেখো</summary><div><b>Advanced tier</b>-এর <b>Parameter Policy</b> (Expiration/TTL)।</div></details></div>
+<div class="q"><b>প্রশ্ন ৩:</b> Hierarchy-র সুবিধা কী?
+<details><summary>উত্তর দেখো</summary><div>Path ধরে granular পারমিশন দেওয়া যায় (যেমন শুধু <code>/app/dev/*</code>) আর একসাথে সব parameter আনা যায় (GetParametersByPath)।</div></details></div>
+<div class="red">🟥 <b>ক্লাসে বলা হয়েছে:</b> "Advanced… ম্যাক্সিমাম সাইজ আ কিলোবাইট… টোটাল হেড থাউজ।" আর "Parameter-এ TTL দেওয়া যায়" (tier উল্লেখ ছাড়া)।<br>✅ <b>সঠিক:</b> Advanced = <b>8 KB</b> আর <b>100,000</b> parameter। TTL/expiration শুধু <b>Advanced tier</b>-এ।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t16"><h2>১৬. AWS Secrets Manager</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> খুব গোপন secret-এর জন্য আরও শক্তিশালী সমাধান। প্রচলিত প্র্যাকটিস: কম sensitive জিনিস (DB host/port) Parameter Store-এ, আর <b>super secret</b> জিনিস Secrets Manager-এ। বিশেষ ফিচার: <b>Automatic rotation</b> (Lambda দিয়ে, যেমন প্রতি ২ মাসে র‍্যান্ডম নতুন পাসওয়ার্ড)। <b>RDS-এর সাথে চমৎকার integration</b>: RDS-এর পাসওয়ার্ড অটো বদলায় আর অ্যাপ API দিয়ে সবসময় আপডেটেড পাসওয়ার্ড পায়। KMS দিয়ে encrypted।<br><b>Multi-Region Secrets:</b> primary region-এ secret, অন্য region-এ replica। দুই region-এর EC2 একই RDS-এর সাথে যুক্ত হতে পারে।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> RDS পাসওয়ার্ড প্রতি ৩০ দিনে অটো বদলাতে চাও। কোন সার্ভিস?
+<details><summary>উত্তর দেখো</summary><div><b>Secrets Manager</b> (Lambda-ভিত্তিক automatic rotation)।</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ২:</b> Parameter Store বনাম Secrets Manager: কোনটায় কী রাখবে?
+<details><summary>উত্তর দেখো</summary><div>Config/কম sensitive তথ্য Parameter Store-এ (Standard free)। পাসওয়ার্ড/API key যেগুলো rotation দরকার, সেগুলো Secrets Manager-এ (paid)।</div></details></div>
+<div class="q"><b>প্রশ্ন ৩:</b> দুই region-এর অ্যাপ একই secret ব্যবহার করবে। কী?
+<details><summary>উত্তর দেখো</summary><div><b>Multi-Region Secrets</b> (replica secret)।</div></details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t17"><h2>১৭. AWS Certificate Manager (ACM)</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> ব্রাউজারে 🔒 "Connection secure" আসে <b>SSL/TLS certificate</b>-এর জন্য, যা দেয় Certificate Authority। ACM হলো AWS-এর সার্ভিস যা <b>public TLS certificate</b> দেয় (free) আর <b>auto renew</b> করে। এতে in-flight encryption হয়।<br><b>Integration:</b> ELB (ALB/NLB), CloudFront, API Gateway। <b>EC2-তে সরাসরি না</b>।<br><b>বাইরের (third-party) cert import</b> করা যায়, কিন্তু <b>auto renew হয় না</b>। ACM মেয়াদ শেষ হওয়ার <b>৪৫ দিন আগে</b> থেকে EventBridge-এ প্রতিদিন event দেয়, ফলে EventBridge → SNS/Lambda দিয়ে নোটিফিকেশন পাঠানো যায়। <b>AWS Config</b> rule <code>acm-certificate-expiration-check</code> দিয়েও non-compliant ধরা যায়।<br><b>ALB:</b> HTTP (80) থেকে HTTPS (443)-এ <b>redirect</b> করা যায়।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> Import করা cert-এর মেয়াদ নিয়ে কীভাবে সতর্ক থাকবে?
+<details><summary>উত্তর দেখো</summary><div>(১) ACM ৪৫ দিন আগে থেকে যে event দেয় তা EventBridge → SNS দিয়ে ইমেইলে আনো, অথবা (২) AWS Config rule দিয়ে non-compliant হলে EventBridge → SNS/Lambda।</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ২:</b> ACM কোন কোন সার্ভিসের সাথে যায়? কার সাথে যায় না?
+<details><summary>উত্তর দেখো</summary><div>যায়: <b>ELB, CloudFront, API Gateway</b>। <b>EC2-তে সরাসরি যায় না</b>।</div></details></div>
+<div class="q"><b>প্রশ্ন ৩:</b> কেউ http:// দিয়ে ঢুকলে https:// এ পাঠাতে কী করবে?
+<details><summary>উত্তর দেখো</summary><div>ALB-এর port 80 listener-এ <b>Redirect to HTTPS (301)</b> action দাও।</div></details></div>
+<div class="red">🟥 <b>ক্লাসে বলা হয়েছে:</b> "এসিএম… সিমেট্রিক ইনক্রিপশন মাধ্যমে।"<br>✅ <b>সঠিক:</b> TLS-এ <b>handshake-এর সময় asymmetric</b> (public/private key, certificate) ব্যবহার হয়, তারপর আসল ডেটা <b>symmetric</b> session key দিয়ে encrypt হয়। দুটোই থাকে।<br>⚠️ <b>বর্তমান বাস্তবতা:</b> ২০২৫ থেকে ACM-এ <b>exportable public certificate</b> (paid) এসেছে, যা EC2-এর মতো জায়গাতেও ব্যবহার করা যায়। তবে পরীক্ষার ক্লাসিক উত্তর: "ACM সরাসরি EC2-তে না"।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t18"><h2>১৮. API Gateway Endpoint ও ACM</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b>
+<table><tr><th>Endpoint</th><th>কী</th><th>ACM cert কোথায়</th></tr>
+<tr><td><b>Edge-Optimized</b></td><td>এক region-এ API, কিন্তু <b>CloudFront</b> edge দিয়ে বিশ্বজুড়ে (latency কম)</td><td><b>us-east-1</b>-এ (CloudFront-এর জন্য)</td></tr>
+<tr><td><b>Regional</b></td><td>এক region-এর ইউজার, CloudFront নেই (চাইলে নিজে যুক্ত করো)</td><td>API Gateway-এর <b>একই region</b>-এ</td></tr>
+<tr><td><b>Private</b></td><td>শুধু VPC-র ভেতরে, public না</td><td>Public cert লাগে না</td></tr></table>
+Custom domain যুক্ত করতে Route 53-এ <b>Alias বা CNAME</b> record।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> Edge-optimized API-তে custom domain + ACM দিতে হলে cert কোন region-এ?
+<details><summary>উত্তর দেখো</summary><div><b>us-east-1 (N. Virginia)</b>।</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ২:</b> Regional API-তে cert কোথায়?
+<details><summary>উত্তর দেখো</summary><div>API Gateway যে region-এ, <b>সেই একই region</b>-এ।</div></details></div>
+<div class="red">🟥 <b>ক্লাসে বলা হয়েছে:</b> "এসিএম যে ক্লাউডফ্রন্টের সাথে ইন্টিগ্রেট করতেছি তাদেরকে সেম রিজিয়নেই থাকতে হবে।"<br>✅ <b>সঠিক:</b> CloudFront global সার্ভিস। এর জন্য ACM cert <b>সবসময় us-east-1</b>-এ বানাতে হয়, API যে region-এই থাকুক। "একই region" নিয়মটা শুধু <b>Regional</b> endpoint (আর ALB)-এর জন্য।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t19"><h2>১৯. AWS WAF (Web Application Firewall)</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> শুধু <b>Layer 7 (HTTP/HTTPS)</b>-এ সাধারণ web exploit থেকে সুরক্ষা। UDP অ্যাপের সাথে WAF-এর কাজ নেই।<br><b>Deploy:</b> ALB, API Gateway, CloudFront, AppSync (GraphQL), Cognito User Pool। <b>NLB-তে না</b> (NLB layer 4)।<br><b>Rule:</b> request size limit (যেমন ৫০০ KB-এর বেশি না), geo-match (কোন দেশ ঢুকতে পারবে), <b>rate-based</b> (layer 7 DDoS), SQL injection, XSS। <b>IP Set</b>-এ সর্বোচ্চ <b>10,000</b> IP। Rule (rule group) <b>reusable</b>, security group rule-এর মতো।<br>WAF সাধারণত regional, কিন্তু <b>CloudFront-এর সাথে global</b>।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> SQL injection আর XSS থেকে বাঁচতে কোন সার্ভিস?
+<details><summary>উত্তর দেখো</summary><div><b>AWS WAF</b>।</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ২:</b> NLB-এর সাথে কি WAF লাগানো যায়?
+<details><summary>উত্তর দেখো</summary><div><b>না</b>। NLB layer 4 (TCP/UDP), আর WAF শুধু layer 7।</div></details></div>
+<div class="q"><b>প্রশ্ন ৩:</b> একটা IP set-এ সর্বোচ্চ কয়টা IP?
+<details><summary>উত্তর দেখো</summary><div><b>10,000</b>। বেশি লাগলে একাধিক IP set বা rule।</div></details></div>
+<div class="red">🟥 <b>ক্লাসে বলা হয়েছে:</b> "WAF-এর ফিক্সড IP লাগবে, ALB ফিক্সড IP দেয় না, তাই WAF ALB-এর সাথে সরাসরি হবে না, Global Accelerator লাগবে।"<br>✅ <b>সঠিক:</b> WAF <b>সরাসরি ALB-তে attach</b> হয়, কোনো fixed IP লাগে না। আসল পরীক্ষার প্রশ্নটা হলো: "<b>অ্যাপের জন্য fixed IP চাই আর WAF-ও চাই</b>"। তখন <b>Global Accelerator</b> (fixed static IP) → ALB, আর <b>WAF ALB-তে</b>। কারণ fixed IP দেয় NLB, কিন্তু NLB-তে WAF বসে না।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t20"><h2>২০. AWS Shield</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> <b>DDoS</b> (Distributed Denial of Service: অসংখ্য request পাঠিয়ে অ্যাপ ওভারলোড করা) থেকে সুরক্ষা। <b>DDoS দেখলেই Shield</b>।
+<table><tr><th></th><th>Shield Standard</th><th>Shield Advanced</th></tr>
+<tr><td>দাম</td><td><b>Free</b>, সবার জন্য অটো চালু</td><td><b>$3,000/মাস</b> (প্রতি organization)</td></tr>
+<tr><td>সুরক্ষা</td><td>Layer 3/4: SYN/UDP flood, reflection attack</td><td>আরও শক্তিশালী: EC2, ELB, CloudFront, Global Accelerator, Route 53</td></tr>
+<tr><td>সাপোর্ট</td><td>নেই</td><td><b>২৪/৭ Shield Response Team</b>, DDoS-এর কারণে বাড়তি বিল (cost) থেকে সুরক্ষা</td></tr></table></div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> Shield Advanced-এর মাসিক খরচ কত, আর বিশেষ কী পাবে?
+<details><summary>উত্তর দেখো</summary><div><b>$3,000/মাস</b>। সাথে ২৪/৭ DDoS response team আর DDoS-এর কারণে বাড়তি খরচ থেকে সুরক্ষা।</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ২:</b> কোনো টাকা খরচ না করে সবাই কোন DDoS সুরক্ষা পায়?
+<details><summary>উত্তর দেখো</summary><div><b>Shield Standard</b> (layer 3/4)।</div></details></div>
+<div class="red">🟥 <b>ক্লাসে বলা হয়েছে:</b> "ডিডস রেসপন্স টিম ডিআরপি", আর "শিলড… ম্যাটার কোন লেয়ার" (সব লেয়ারে)।<br>✅ <b>সঠিক:</b> টিমের পুরনো নাম <b>DRT</b> (DDoS Response Team), এখন <b>SRT (Shield Response Team)</b>। Shield Standard শুধু L3/L4। Layer 7 DDoS-এর জন্য Shield Advanced + WAF (rate-based rule) লাগে।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t21"><h2>২১. Firewall Manager ও WAF/Shield/FM তুলনা</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> <b>Firewall Manager</b>: Organizations-এর <b>সব account</b>-এ এক জায়গা থেকে security policy চাপানো: WAF rule, Shield Advanced, Security Group, VPC Network Firewall, Route 53 Resolver DNS Firewall। <b>নতুন resource তৈরি হলেই নিয়ম অটো প্রযোজ্য</b> হয়। Single source of truth, single dashboard।
+<table><tr><th>সার্ভিস</th><th>কখন</th></tr>
+<tr><td>WAF</td><td>Layer 7 rule, granular সুরক্ষা (+ L7 DDoS rate limiting)</td></tr>
+<tr><td>Shield Advanced</td><td>শক্তিশালী DDoS সুরক্ষা, ২৪/৭ টিম</td></tr>
+<tr><td>Firewall Manager</td><td>অনেক account-এ একই নিয়ম একসাথে</td></tr></table>
+পূর্ণ সুরক্ষার জন্য তিনটাই একসাথে।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> ১০টা account-এ একই WAF rule আর security group নিয়ম চাপাতে চাও। কোন সার্ভিস?
+<details><summary>উত্তর দেখো</summary><div><b>AWS Firewall Manager</b>।</div></details></div>
+<div class="q"><b>প্রশ্ন ২:</b> Firewall Manager চালু করার পর নতুন account বা resource এলে কী হয়?
+<details><summary>উত্তর দেখো</summary><div>নিয়ম <b>অটো প্রযোজ্য</b> হয়, যেমন নতুন security group-এ নিষিদ্ধ port খোলা থাকবে না।</div></details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t22"><h2>২২. GuardDuty, Inspector, Macie</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b>
+<table><tr><th>সার্ভিস</th><th>কী করে</th></tr>
+<tr><td><b>GuardDuty</b></td><td>ML দিয়ে <b>লগ</b> (CloudTrail, VPC Flow Logs, DNS logs…) বিশ্লেষণ করে <b>অস্বাভাবিক কার্যকলাপ বা হুমকি</b> (threat) ধরে। EventBridge → Lambda/SNS দিয়ে alert।</td></tr>
+<tr><td><b>Inspector</b></td><td>Resource লেভেলে <b>vulnerability scan</b>: EC2 (OS vulnerability, network exposure), ECR <b>container image</b>, <b>Lambda</b> code/package।</td></tr>
+<tr><td><b>Macie</b></td><td>ML দিয়ে <b>S3</b>-এ <b>sensitive ডেটা/PII</b> (ক্রেডিট কার্ড, NID) খোঁজে আর EventBridge দিয়ে জানায়।</td></tr></table></div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> S3-এ ক্রেডিট কার্ড নম্বর আছে কি না খুঁজতে কোন সার্ভিস?
+<details><summary>উত্তর দেখো</summary><div><b>Amazon Macie</b>।</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ২:</b> EC2-এর OS-এ known vulnerability (CVE) আছে কি না দেখতে কোন সার্ভিস?
+<details><summary>উত্তর দেখো</summary><div><b>Amazon Inspector</b>।</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ৩:</b> Account-এ অস্বাভাবিক API call বা crypto-mining traffic ধরতে কোন সার্ভিস?
+<details><summary>উত্তর দেখো</summary><div><b>Amazon GuardDuty</b>।</div></details></div>
+<div class="red">🟥 <b>ক্লাসে বলা হয়েছে:</b> "Macie… ইডিএস/ইবিএস ভলিউম আছে, এস3 ভলিউম আছে, ওখানে সেনসিটিভ ডেটা খোঁজে।" আর "Inspector চেক করবে AMI রাইট কিনা, ল্যামডায় বেস্ট প্র্যাকটিস।"<br>✅ <b>সঠিক:</b> Macie <b>শুধু S3</b>-এ কাজ করে, EBS-এ না। Inspector দেখে <b>software vulnerability ও network reachability</b> (CVE): EC2, ECR image, Lambda function ও code। এটা সাধারণ "best practice" চেকার না (সেটা Trusted Advisor/Config/Security Hub)।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t23"><h2>২৩. 🛠️ Practical Guide (হাতে-কলমে)</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> ক্লাসের ধারণাগুলো (SCP, boundary, KMS, Parameter Store, Secrets Manager, ACM + ALB, WAF) নিজে করে দেখার ল্যাব। শিক্ষকের উদাহরণ (India region restricted, S3/EC2/CloudWatch boundary, Google-এর hierarchy) এখানে সত্যিকারের কোডে রূপান্তর করা হয়েছে। ⚠️ ল্যাব শেষে resource ডিলিট করো (KMS key ডিলিটে ৭–৩০ দিন অপেক্ষা লাগে, Secrets Manager পেইড)।</div>
+
+<h3>ল্যাব ১: SCP: "India (Mumbai) region-এ কিছু বানানো যাবে না" (Preventive guardrail-এর মতো)</h3>
+<pre>{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Sid": "DenyIndiaRegion",
+    "Effect": "Deny",
+    "Action": "*",
+    "Resource": "*",
+    "Condition": {
+      "StringEquals": { "aws:RequestedRegion": ["ap-south-1", "ap-south-2"] }
+    }
+  }]
+}</pre>
+<p>Organizations → Policies → Service control policies → Create → উপরের JSON → OU-তে attach। Management account-এ এটা কাজ করবে না (মনে রাখো!)।</p>
+
+<h3>ল্যাব ২: Permission Boundary (শিক্ষকের উদাহরণ)</h3>
+<pre># boundary.json: শুধু S3, CloudWatch, EC2 পর্যন্ত সীমা
+{
+  "Version": "2012-10-17",
+  "Statement": [{ "Effect": "Allow",
+    "Action": ["s3:*", "cloudwatch:*", "ec2:*"], "Resource": "*" }]
+}
+
+aws iam create-policy --policy-name DevBoundary \
+  --policy-document file://boundary.json
+aws iam put-user-permissions-boundary --user-name rahim \
+  --permissions-boundary arn:aws:iam::111122223333:policy/DevBoundary
+
+# এখন rahim-কে IAMFullAccess দিলেও iam:CreateUser কাজ করবে না!
+aws iam attach-user-policy --user-name rahim \
+  --policy-arn arn:aws:iam::aws:policy/IAMFullAccess</pre>
+<p>টেস্ট: rahim হিসেবে <code>aws iam create-user --user-name test</code> চালালে <b>AccessDenied</b> আসবে, কারণ এটা boundary-র বাইরে।</p>
+
+<h3>ল্যাব ৩: KMS দিয়ে Encrypt/Decrypt (Symmetric)</h3>
+<pre>aws kms create-key --description "lab key"        # KeyId নোট করো
+aws kms create-alias --alias-name alias/lab --target-key-id &lt;KeyId&gt;
+
+echo "my-db-password" &gt; secret.txt
+aws kms encrypt --key-id alias/lab --plaintext fileb://secret.txt \
+  --query CiphertextBlob --output text | base64 --decode &gt; secret.enc
+
+aws kms decrypt --ciphertext-blob fileb://secret.enc \
+  --query Plaintext --output text | base64 --decode
+# আউটপুট: my-db-password   (key কখনো তোমার হাতে আসেনি, শুধু API!)</pre>
+
+<h3>ল্যাব ৪: Parameter Store: hierarchy সহ</h3>
+<pre>aws ssm put-parameter --name /myapp/dev/db-host --value "dev-db.local" --type String
+aws ssm put-parameter --name /myapp/dev/db-pass --value "S3cret!" --type SecureString
+aws ssm put-parameter --name /myapp/prod/db-host --value "prod-db.local" --type String
+
+# dev-এর সব parameter একসাথে, decrypt সহ
+aws ssm get-parameters-by-path --path /myapp/dev --with-decryption</pre>
+<p>IAM policy-তে Resource <code>arn:aws:ssm:*:*:parameter/myapp/dev/*</code> দিলে সেই টিম শুধু dev দেখবে, prod না।</p>
+
+<h3>ল্যাব ৫: Secrets Manager থেকে অ্যাপে পাসওয়ার্ড আনা (Python)</h3>
+<pre>aws secretsmanager create-secret --name prod/rds/app \
+  --secret-string '{"username":"admin","password":"Xy9#long"}'
+
+# app.py
+import boto3, json
+sm = boto3.client("secretsmanager", region_name="ap-south-1")
+s = json.loads(sm.get_secret_value(SecretId="prod/rds/app")["SecretString"])
+print(s["username"])   # rotation হলেও সবসময় নতুন পাসওয়ার্ড পাবে</pre>
+<p>Console → secret → <b>Rotation</b> → Enable → প্রতি ৩০ দিন (RDS secret হলে AWS নিজেই rotation Lambda বানিয়ে দেয়)।</p>
+
+<h3>ল্যাব ৬: ACM + ALB-তে HTTPS আর HTTP→HTTPS redirect</h3>
+<ol><li>ACM (ALB যে region-এ, সেখানে) → Request public certificate → <code>app.example.com</code> → <b>DNS validation</b>।</li>
+<li>"Create records in Route 53" চাপো (CNAME বসবে), কয়েক মিনিটে status হবে <b>Issued</b>।</li>
+<li>EC2 → Load Balancer → Listeners → <b>Add listener HTTPS:443</b> → certificate বাছাই → target group-এ forward।</li>
+<li>HTTP:80 listener edit → Default action: <b>Redirect to URL</b> → HTTPS, port 443, status <b>301</b>।</li>
+<li>Route 53-এ <code>app.example.com</code> → ALB-এর জন্য <b>Alias</b> record।</li></ol>
+<p>✅ এখন <code>http://app.example.com</code> লিখলে অটো <code>https://</code>-এ যাবে, আর 🔒 দেখাবে।</p>
+
+<h3>ল্যাব ৭: WAF rate-based rule (layer 7 DDoS ঠেকানো)</h3>
+<ol><li>WAF &amp; Shield → Web ACLs → Create → Resource type: <b>Regional</b> → ALB-টা যুক্ত করো।</li>
+<li>Add rules → <b>AWS managed rule groups</b> → Core rule set + SQL database (SQLi সুরক্ষা)।</li>
+<li>Add my own rule → <b>Rate-based</b> → limit: ৫ মিনিটে একই IP থেকে ১০০০ request → Action: Block।</li>
+<li>চাইলে Geo match rule: নির্দিষ্ট দেশ ছাড়া Block।</li></ol>
+<div class="q"><b>প্রশ্ন ১:</b> ল্যাব ২-এ IAMFullAccess দেওয়ার পরও কেন user বানাতে পারছে না?
+<details><summary>উত্তর দেখো</summary><div>কারণ কার্যকর পারমিশন = policy ∩ boundary, আর boundary-তে IAM নেই।</div></details></div>
+<div class="q"><b>প্রশ্ন ২:</b> ল্যাব ৬-এ CloudFront-এ cert লাগাতে চাইলে কোন region-এ বানাবে?
+<details><summary>উত্তর দেখো</summary><div><b>us-east-1</b>।</div></details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t24"><h2>২৪. 📝 MCQ অনুশীলন (২০টা)</h2>
+<div id="score">স্কোর: <span id="sc">0</span> / <span id="tot">0</span> উত্তর দেওয়া হয়েছে</div>
+<div class="concept">অপশনে ক্লিক করো। সঠিক উত্তর সবুজ হবে, ভুল হলে লাল হবে, সাথে ব্যাখ্যা দেখাবে।</div>
+<div class="mcq"><p>১. একাধিক account-এর বিল এক জায়গায় (consolidated billing) কোন সার্ভিসে?</p><ol><li>Control Tower</li><li data-c="1">AWS Organizations</li><li>Cost Explorer</li><li>IAM</li></ol><div class="ex">Organizations = consolidated billing, volume discount।</div></div>
+<div class="mcq"><p>২. SCP কার উপর প্রযোজ্য <b>নয়</b>?</p><ol><li>OU</li><li>Member account</li><li data-c="1">Management account</li><li>Member account-এর root user</li></ol><div class="ex">Management account-এ SCP কাজ করে না।</div></div>
+<div class="mcq"><p>৩. OU-তে S3 allow, account-এ EC2 allow। কার্যকর পারমিশন কী?</p><ol><li>S3 + EC2</li><li>শুধু S3</li><li>শুধু EC2</li><li data-c="1">কিছুই না</li></ol><div class="ex">Intersection খালি।</div></div>
+<div class="mcq"><p>৪. Boundary = S3/EC2/CloudWatch, policy = iam:CreateUser। ফল কী?</p><ol><li>User বানাতে পারবে</li><li data-c="1">কোনো পারমিশন নেই</li><li>সব পারবে</li><li>শুধু S3</li></ol><div class="ex">Policy ∩ Boundary = খালি।</div></div>
+<div class="mcq"><p>৫. AWS SSO-র উত্তরসূরি কোনটা?</p><ol><li>Cognito</li><li data-c="1">IAM Identity Center</li><li>Directory Service</li><li>STS</li></ol><div class="ex">IAM Identity Center = সব account-এ single sign-on।</div></div>
+<div class="mcq"><p>৬. ক্লাউডে directory না রেখে on-prem AD-তে proxy করতে?</p><ol><li>Simple AD</li><li>Managed Microsoft AD</li><li data-c="1">AD Connector</li><li>Cognito</li></ol><div class="ex">AD Connector হলো শুধু gateway/proxy।</div></div>
+<div class="mcq"><p>৭. Control Tower-এর detective guardrail ভেতরে কী ব্যবহার করে?</p><ol><li>SCP</li><li data-c="1">AWS Config</li><li>WAF</li><li>GuardDuty</li></ol><div class="ex">Preventive = SCP, Detective = Config।</div></div>
+<div class="mcq"><p>৮. HTTPS দিয়ে ডেটা পাঠানো কোন encryption?</p><ol><li data-c="1">In flight</li><li>At rest</li><li>Client-side only</li><li>Envelope</li></ol><div class="ex">পথে চলার সময় = in flight/in transit।</div></div>
+<div class="mcq"><p>৯. KMS symmetric key সম্পর্কে কোনটা সত্য?</p><ol><li>Key ডাউনলোড করা যায়</li><li data-c="1">Key কখনো KMS ছেড়ে বের হয় না, API দিয়ে ব্যবহার</li><li>দুটো key থাকে</li><li>শুধু S3-এর জন্য</li></ol><div class="ex">Asymmetric-এ public key ডাউনলোড করা যায়, symmetric-এ কিছুই না।</div></div>
+<div class="mcq"><p>১০. এক region-এ encrypt করে অন্য region-এ decrypt করতে?</p><ol><li>Asymmetric key</li><li data-c="1">KMS Multi-Region Key</li><li>SSE-S3</li><li>CloudHSM</li></ol><div class="ex">Multi-Region Key: একই key ID ও key material।</div></div>
+<div class="mcq"><p>১১. S3 replication-এ কোনটা বাই ডিফল্ট replicate হয় না (option চালু করতে হয়)?</p><ol><li>Unencrypted</li><li>SSE-S3</li><li data-c="1">SSE-KMS</li><li>সবগুলো হয়</li></ol><div class="ex">SSE-KMS-এর জন্য replication rule-এ option চালু করতে হয়।</div></div>
+<div class="mcq"><p>১২. Encrypted AMI অন্য account-এ শেয়ার করতে কোন key লাগবে?</p><ol><li>AWS managed key (aws/ebs)</li><li data-c="1">Customer managed KMS key</li><li>SSE-S3 key</li><li>যেকোনো</li></ol><div class="ex">শুধু customer managed key-এর policy অন্য account-কে দেওয়া যায়।</div></div>
+<div class="mcq"><p>১৩. Parameter Store Standard tier-এর সীমা কত?</p><ol><li data-c="1">4 KB, 10,000 parameter, free</li><li>8 KB, 100,000, free</li><li>64 KB, unlimited</li><li>4 KB, 100,000, paid</li></ol><div class="ex">Advanced = 8 KB, 100,000, paid, parameter policy।</div></div>
+<div class="mcq"><p>১৪. RDS পাসওয়ার্ড Lambda দিয়ে অটো rotation করতে?</p><ol><li>Parameter Store</li><li data-c="1">Secrets Manager</li><li>KMS</li><li>ACM</li></ol><div class="ex">Secrets Manager-এ automatic rotation, RDS integration।</div></div>
+<div class="mcq"><p>১৫. ACM সরাসরি কার সাথে ব্যবহার করা যায় <b>না</b> (ক্লাসিক উত্তর)?</p><ol><li>ALB</li><li>CloudFront</li><li>API Gateway</li><li data-c="1">EC2</li></ol><div class="ex">ACM public cert EC2-তে সরাসরি না (ক্লাসিক)।</div></div>
+<div class="mcq"><p>১৬. Import করা third-party cert-এর ক্ষেত্রে কোনটা সত্য?</p><ol><li>Auto renew হয়</li><li data-c="1">Auto renew হয় না, ACM ৪৫ দিন আগে থেকে expiry event দেয়</li><li>Import করা যায় না</li><li>শুধু us-east-1</li></ol><div class="ex">EventBridge বা Config rule দিয়ে notification সেট করো।</div></div>
+<div class="mcq"><p>১৭. CloudFront-এর জন্য ACM certificate কোন region-এ?</p><ol><li>যেকোনো</li><li>Origin-এর region</li><li data-c="1">us-east-1</li><li>ap-south-1</li></ol><div class="ex">CloudFront (আর edge-optimized API) মানে us-east-1।</div></div>
+<div class="mcq"><p>১৮. WAF কোথায় deploy করা যায় <b>না</b>?</p><ol><li>ALB</li><li>API Gateway</li><li>CloudFront</li><li data-c="1">NLB</li></ol><div class="ex">NLB layer 4, WAF layer 7।</div></div>
+<div class="mcq"><p>১৯. Shield Advanced সম্পর্কে কোনটা সঠিক?</p><ol><li>Free</li><li data-c="1">$3,000/মাস, ২৪/৭ response team</li><li>শুধু S3-এর জন্য</li><li>SQL injection আটকায়</li></ol><div class="ex">DDoS দেখলেই Shield। SQLi আটকায় WAF।</div></div>
+<div class="mcq"><p>২০. S3-এ PII/ক্রেডিট কার্ড নম্বর খুঁজে জানাতে?</p><ol><li>GuardDuty</li><li>Inspector</li><li data-c="1">Macie</li><li>Shield</li></ol><div class="ex">Macie = S3 sensitive data discovery। GuardDuty = threat (লগ থেকে), Inspector = vulnerability।</div></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t25"><h2>২৫. Quick Revision Cheat Sheet</h2>
+<ul>
+<li><b>Snowball Edge:</b> migration = শুধু ডেটা পরিবহন, edge computing = ডিভাইসে প্রসেস। টাইপ: Storage Optimized / Compute Optimized। (Snowmobile ও Snowcone বন্ধ।)</li>
+<li><b>Route 53:</b> Simple (multi-value) = সব IP দেয়, health check নেই · <b>Multivalue Answer</b> = শুধু healthy (সর্বোচ্চ ৮) · <b>Geoproximity</b> = দূরত্ব + bias (-99…+99) · শতাংশে ভাগ = Weighted।</li>
+<li><b>Organizations:</b> global, management account (SCP প্রযোজ্য না), OU, একসময়ে এক org, <b>consolidated billing</b>, RI/Savings Plan শেয়ার।</li>
+<li><b>SCP:</b> explicit allow লাগে, <b>deny সবসময় জেতে</b>, কার্যকর = সব লেভেলের ছেদ।</li>
+<li><b>Permission Boundary:</b> সর্বোচ্চ সীমা, নিজে কিছু দেয় না। কার্যকর = policy ∩ boundary।</li>
+<li><b>IAM Identity Center</b> (আগে SSO) = এক লগইনে সব account।</li>
+<li><b>Directory:</b> Managed MS AD (ক্লাউডে আসল AD + trust) · AD Connector (proxy) · Simple AD (শুধু ক্লাউড, on-prem সংযোগ নেই)।</li>
+<li><b>Control Tower:</b> multi-account best practice। Guardrails/Controls: Preventive = SCP, Detective = Config (+ Proactive)।</li>
+<li><b>Encryption:</b> in flight = TLS/HTTPS · at rest = S3/EBS-এ KMS।</li>
+<li><b>KMS:</b> symmetric (একটা key, কখনো বের হয় না) · asymmetric (public ডাউনলোড করা যায়, private থাকে)। CloudTrail-এ key usage দেখা যায়।</li>
+<li><b>Multi-Region Key:</b> primary + replica, একই ID/material, region-ভেদে encrypt/decrypt। S3 replication-এ তবুও decrypt → re-encrypt হয়।</li>
+<li><b>S3 replication:</b> unencrypted/SSE-S3 default · SSE-KMS-এ option চালু করতে হয়।</li>
+<li><b>Encrypted AMI share:</b> customer managed key + AMI launch permission + key policy + target IAM।</li>
+<li><b>Parameter Store:</b> Standard 4 KB/10k/free · Advanced 8 KB/100k/paid/TTL policy · hierarchy path।</li>
+<li><b>Secrets Manager:</b> auto rotation (Lambda), RDS integration, multi-region secrets, KMS encrypted।</li>
+<li><b>ACM:</b> free public TLS, auto renew। ELB/CloudFront/API GW-তে (EC2-তে সরাসরি না)। Import করা cert = no auto renew, ৪৫ দিন আগে থেকে EventBridge event, Config rule। ALB-তে HTTP → HTTPS redirect।</li>
+<li><b>API GW:</b> Edge-optimized (CloudFront, cert <b>us-east-1</b>) · Regional (cert একই region) · Private (VPC)।</li>
+<li><b>WAF:</b> L7, ALB/API GW/CloudFront/AppSync/Cognito, <b>NLB না</b>। SQLi, XSS, geo, size, rate-based। IP set ১০,০০০। CloudFront-এর সাথে global। Fixed IP + WAF = Global Accelerator → ALB(+WAF)।</li>
+<li><b>Shield:</b> Standard free (L3/L4) · Advanced $3,000/মাস, ২৪/৭ SRT, cost protection। <b>DDoS মানেই Shield</b>।</li>
+<li><b>Firewall Manager:</b> সব account-এ WAF/Shield/SG/Network Firewall policy, নতুন resource-এ অটো।</li>
+<li><b>GuardDuty</b> = লগ থেকে threat/anomaly (ML) · <b>Inspector</b> = EC2/ECR/Lambda vulnerability · <b>Macie</b> = S3-এ PII।</li>
+</ul>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+</div>
+<script>
+(function(){var a=0,t=0,tot=document.querySelectorAll('.mcq').length;document.getElementById('tot').textContent=tot;
+document.querySelectorAll('.mcq').forEach(function(q){q.querySelectorAll('li').forEach(function(li){li.onclick=function(){if(q.dataset.done)return;q.dataset.done=1;t++;
+q.querySelectorAll('li').forEach(function(x){if(x.dataset.c)x.classList.add('ok')});if(li.dataset.c)a++;else li.classList.add('bad');
+q.querySelector('.ex').style.display='block';document.getElementById('sc').textContent=a;document.getElementById('score').firstChild.textContent='স্কোর: ';
+document.getElementById('score').lastChild.textContent=' সঠিক (মোট '+t+'টা উত্তর দিয়েছ)';};});});})();
+</script>
+</body>
+</html>

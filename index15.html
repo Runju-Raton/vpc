@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS Class 15 – ML Services & Monitoring</title>
+<style>
+:root{--b:#e8f1ff;--bb:#2563eb;--y:#fff8d6;--yb:#e0b400;--r:#ffecec;--rb:#d33}
+*{box-sizing:border-box}
+body{font-family:'Hind Siliguri','Noto Sans Bengali','Segoe UI',sans-serif;background:#f4f6fb;color:#1f2937;margin:0;line-height:1.75;font-size:17px}
+header{background:linear-gradient(135deg,#065f46,#059669);color:#fff;padding:30px 16px;text-align:center}
+header h1{margin:0;font-size:1.7em}header p{margin:6px 0 0;opacity:.9}
+.wrap{max-width:920px;margin:auto;padding:14px}
+.card,section{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.07);padding:18px 20px;margin:18px 0}
+h2{color:#065f46;border-bottom:2px solid #e5e7eb;padding-bottom:6px;margin-top:0;font-size:1.3em}
+h3{color:#334155;font-size:1.08em;margin:16px 0 6px}
+.concept{background:var(--b);border-left:5px solid var(--bb);padding:10px 14px;border-radius:8px;margin-bottom:12px}
+.concept b.t{color:var(--bb)}
+.q{border:1px solid #e5e7eb;border-radius:10px;padding:10px 14px;margin:10px 0;background:#fafafa}
+.q.y{background:var(--y);border-color:var(--yb)}
+.red{background:var(--r);border-left:5px solid var(--rb);padding:10px 14px;border-radius:8px;margin:10px 0}
+.note{background:#ecfdf5;border-left:5px solid #10b981;padding:10px 14px;border-radius:8px;margin:10px 0}
+.legend span{display:block;margin:4px 0}
+details summary{cursor:pointer;color:#2563eb;font-weight:600;margin-top:4px}
+details[open] summary{margin-bottom:6px}
+table{border-collapse:collapse;width:100%;font-size:.93em;display:block;overflow-x:auto;margin:8px 0}
+th,td{border:1px solid #d1d5db;padding:6px 9px;text-align:left;vertical-align:top}th{background:#eef2ff}
+pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;overflow-x:auto;font-size:.82em;line-height:1.5}
+code{font-family:Consolas,Menlo,monospace}
+p code,li code,td code{background:#eef2ff;padding:1px 5px;border-radius:4px;font-size:.9em;color:#1e3a8a}
+.top{display:inline-block;margin-top:10px;font-size:.9em;color:#64748b;text-decoration:none}
+.toc ol{columns:2;column-gap:30px;padding-left:22px}.toc a{color:#065f46;text-decoration:none}.toc a:hover{text-decoration:underline}
+.mcq{border:1px solid #e5e7eb;border-radius:10px;padding:10px 14px;margin:12px 0}
+.mcq p{margin:0 0 6px;font-weight:600}
+.mcq ol{padding-left:0;margin:0;list-style:none}
+.mcq li{cursor:pointer;padding:7px 11px;border:1px solid #d1d5db;border-radius:8px;margin:6px 0;background:#fff}
+.mcq li:hover{background:#f1f5f9}
+.mcq li.ok{background:#dcfce7;border-color:#16a34a}.mcq li.bad{background:#fee2e2;border-color:#dc2626}
+.ex{display:none;background:#f0f9ff;border-radius:8px;padding:8px 12px;margin-top:6px;font-size:.95em}
+#score{position:sticky;top:0;background:#065f46;color:#fff;padding:8px;border-radius:8px;text-align:center;z-index:5}
+@media(max-width:640px){body{font-size:16px}.toc ol{columns:1}.card,section{padding:14px}header h1{font-size:1.35em}}
+</style>
+</head>
+<body>
+<header>
+<h1>AWS Class 15: Machine Learning Services ও Monitoring (CloudWatch, EventBridge, CloudTrail, Config)</h1>
+<p>Rekognition · Transcribe · Polly · Translate · Lex · Connect · Comprehend · SageMaker · Forecast · Kendra · Personalize · Textract · CloudWatch · EventBridge · CloudTrail · Config</p>
+</header>
+<div class="wrap">
+
+<div class="card">
+<div class="concept">প্রতিটা topic-এ আগে ছোট করে মূল ধারণা, তারপর প্রশ্ন। প্রথমে নিজে উত্তর ভাবো, তারপর "উত্তর দেখো" তে ক্লিক করো।</div>
+<div class="legend">
+<span>🟨 হলুদ বক্স = পরীক্ষায় আসার সম্ভাবনা বেশি (শিক্ষক নিজে বলেছেন)।</span>
+<span>🟥 লাল বক্স = ক্লাসে মুখে বলতে গিয়ে যেটা একটু উল্টাপাল্টা হয়েছিল, তার সঠিক রূপ।</span>
+</div>
+<div class="note">📝 <b>পরীক্ষা নিয়ে শিক্ষকের নির্দেশনা:</b> শেষের দিকের ক্লাসগুলো খুব ডিটেইলে জানার দরকার নেই। <b>কোন সার্ভিস কী কাজ করে আর কী অপশন আছে</b>, শুধু very high-level ওভারভিউ জানলেই হবে। ML সার্ভিসগুলোর এক-লাইনের কাজ পরীক্ষায় প্রায়ই আসে। পরের এক্সাম: <b>মঙ্গলবার, ৬ তারিখ রাত ১০টা</b>। কোর্স মোট ২০টা ক্লাসের, এর মধ্যেই সিলেবাস শেষ হবে।</div>
+</div>
+
+<div class="card toc"><h2>সূচিপত্র</h2><ol>
+<li><a href="#t1">শুরুর কথা: এক্সাম প্রস্তুতি</a></li>
+<li><a href="#t2">Amazon Rekognition</a></li>
+<li><a href="#t3">Amazon Transcribe</a></li>
+<li><a href="#t4">Amazon Polly</a></li>
+<li><a href="#t5">Amazon Translate</a></li>
+<li><a href="#t6">Amazon Lex ও Amazon Connect</a></li>
+<li><a href="#t7">Amazon Comprehend</a></li>
+<li><a href="#t8">SageMaker, Forecast, Kendra</a></li>
+<li><a href="#t9">Personalize ও Textract</a></li>
+<li><a href="#t10">ML সার্ভিস সামারি (এক্সাম)</a></li>
+<li><a href="#t11">CloudWatch Metrics ও Custom Metric (RAM)</a></li>
+<li><a href="#t12">CloudWatch Metric Streams</a></li>
+<li><a href="#t13">CloudWatch Logs ও Logs Insights</a></li>
+<li><a href="#t14">Logs: S3 Export বনাম Subscription</a></li>
+<li><a href="#t15">CloudWatch Logs Agent বনাম Unified Agent</a></li>
+<li><a href="#t16">CloudWatch Alarms ও Composite Alarm</a></li>
+<li><a href="#t17">Amazon EventBridge</a></li>
+<li><a href="#t18">Container / Lambda / Contributor / Application Insights</a></li>
+<li><a href="#t19">AWS CloudTrail</a></li>
+<li><a href="#t20">CloudTrail + EventBridge Integration</a></li>
+<li><a href="#t21">AWS Config</a></li>
+<li><a href="#t22">ছাত্রদের প্রশ্নোত্তর ও ক্লাসের শেষ নির্দেশনা</a></li>
+<li><a href="#t23">🛠️ Practical Guide (হাতে-কলমে)</a></li>
+<li><a href="#t24">📝 MCQ অনুশীলন (২০টা)</a></li>
+<li><a href="#t25">Quick Revision Cheat Sheet</a></li>
+</ol></div>
+
+<section id="t1"><h2>১. শুরুর কথা: এক্সাম প্রস্তুতি</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> ক্লাসের শুরুতে শিক্ষক ছাত্রের (শুভ ভাই) প্রস্তুতি জিজ্ঞেস করেন। উত্তর ছিল: ৮–৯ নম্বর মডিউল পর্যন্ত পড়া হয়েছে। শিক্ষক জানান, শেষের দিকের ক্লাসগুলোতে যেসব সার্ভিস আসবে সেগুলোর খুব ডিটেইল লাগবে না, তাই সেগুলো তিনি শেষে রেখেছেন।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> শেষের দিকের সার্ভিসগুলো কতটা গভীরে পড়তে হবে?
+<details><summary>উত্তর দেখো</summary><div>Very high-level: কোন সার্ভিস কী কাজ করে আর কী কী অপশন আছে।</div></details></div>
+<div class="q"><b>প্রশ্ন ২:</b> শিক্ষক কেন এই সার্ভিসগুলো শেষে রেখেছেন?
+<details><summary>উত্তর দেখো</summary><div>কারণ এগুলো খুব ডিটেইলে জানার প্রয়োজন নেই। গুরুত্বপূর্ণ বড় টপিক আগে শেষ করা হয়েছে।</div></details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t2"><h2>২. Amazon Rekognition</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> ছবি বা ভিডিও দিলে বলে দেয় সেখানে কী কী <b>object, text, মানুষ, পশুপাখি</b> আছে। ভিডিওতে পাখি উড়ে গেলে চারপাশে আয়তক্ষেত্র (bounding box) এঁকে দেখানোর মতো কাজ। মুখ দেখে <b>লিঙ্গ, বয়স (আনুমানিক), আবেগ</b> অনুমান করতে পারে। অনলাইনে বেশি ছবি আছে এমন <b>সেলিব্রিটি চিনতে</b> পারে (Celebrity Recognition)।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> Face detection, labeling, celebrity recognition: কোন সার্ভিস?
+<details><summary>উত্তর দেখো</summary><div><b>Amazon Rekognition</b>। শিক্ষক বলেছেন এটা পরীক্ষায় প্রায়ই আসে।</div></details></div>
+<div class="q"><b>প্রশ্ন ২:</b> একটা মানুষের মুখের ছবি থেকে Rekognition কী কী বলতে পারে?
+<details><summary>উত্তর দেখো</summary><div>এটা মানুষ কি না, gender, আনুমানিক age range, emotion (খুশি/দুঃখী), আর সেলিব্রিটি হলে নাম।</div></details></div>
+<div class="q"><b>প্রশ্ন ৩ (নিজের উদাহরণ):</b> একটা ছবি শেয়ারিং অ্যাপে আপত্তিকর ছবি আটকাতে চাও। কোনটা?
+<details><summary>উত্তর দেখো</summary><div>Rekognition-এর <b>Content Moderation</b> ফিচার।</div></details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t3"><h2>৩. Amazon Transcribe</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> <b>Audio → Text</b> (speech to text)। বিশেষ ফিচার: <b>PII Redaction</b>। PII = Personally Identifiable Information (ব্যাংক অ্যাকাউন্ট নম্বর, পাসওয়ার্ড, ID ইত্যাদি)। Transcribe এগুলো text থেকে লুকিয়ে বা মুছে দেয়। অনেক ভাষা সাপোর্ট করে।<br>ব্যবহার: কল সেন্টারের কথোপকথন text বানিয়ে ম্যানেজমেন্ট বা কাস্টমারকে দেওয়া (যেমন Google Form সাবমিট করলে পুরো রেসপন্সের কপি পাওয়া যায়), আর ভিডিও/মুভির <b>caption</b> তৈরি।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> Transcribe কী করে?
+<details><summary>উত্তর দেখো</summary><div><b>Audio থেকে text</b>।</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ২:</b> কল রেকর্ডিং text-এ রূপান্তর করবে, কিন্তু কাস্টমারের কার্ড নম্বর যেন text-এ না থাকে। কী ব্যবহার করবে?
+<details><summary>উত্তর দেখো</summary><div>Transcribe-এর <b>PII Redaction</b> ফিচার।</div></details></div>
+<div class="q"><b>প্রশ্ন ৩:</b> শিক্ষক কোন দুটো ইউজকেস বলেছেন?
+<details><summary>উত্তর দেখো</summary><div>(১) কল সেন্টার কথোপকথন text করে analyze করা বা কাস্টমারকে পাঠানো। (২) মুভি/ভিডিওর caption বানানো।</div></details></div>
+<div class="red">🟥 <b>ট্রান্সক্রিপশন নোট:</b> ক্লাসে একবার "এড সাবস্ক্রাইব" শোনা গেছে।<br>✅ <b>সঠিক:</b> এটা <b>Amazon Transcribe</b>। "Subscribe" নামে কোনো ML সার্ভিস নেই।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t4"><h2>৪. Amazon Polly</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> Transcribe-এর ঠিক উল্টো: <b>Text → Audio</b> (text to speech)। Google Translate-এর "শুনুন" বাটনের মতো।<br>কাস্টমাইজেশন:
+<ul style="margin:4px 0"><li><b>Lexicon</b>: বিশেষ বানান কীভাবে পড়বে, যেমন "st3ph4n"-এ 3 মানে e, 4 মানে a। আবার "AWS" পড়বে "Amazon Web Services"।</li>
+<li><b>SSML</b> (Speech Synthesis Markup Language): ফিসফিস (whispering), শ্বাসের শব্দ (breathing), উচ্চারণ (phonetics), জোর দেওয়া, <b>newscaster style</b>।</li></ul></div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> Polly আর Transcribe-এর সম্পর্ক কী?
+<details><summary>উত্তর দেখো</summary><div>একে অপরের উল্টো। Polly = text → speech, Transcribe = speech → text।</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ২:</b> Polly-কে "AWS" পড়তে বলবে "Amazon Web Services" হিসেবে। কোন ফিচার?
+<details><summary>উত্তর দেখো</summary><div><b>Pronunciation Lexicon</b>।</div></details></div>
+<div class="q"><b>প্রশ্ন ৩:</b> খবর পাঠকের ঢঙে বা ফিসফিস করে পড়াতে কী লাগবে?
+<details><summary>উত্তর দেখো</summary><div><b>SSML</b> tag ব্যবহার করে, যেমন whispered effect, newscaster speaking style।</div></details></div>
+<div class="red">🟥 <b>অস্পষ্ট অংশ:</b> ক্লাসে "এসটিথ আছে… পিএইচফর আছে… থ্রি কে তুমি ই হিসেবে ধরবা" শোনা গেছে।<br>✅ <b>সঠিক:</b> এটা AWS-এর ক্লাসিক উদাহরণ <b>"St3ph4ne" → "Stephane"</b>। Lexicon দিয়ে বলে দেওয়া হয় 3 = e আর 4 = a। ফিচারটার নাম <b>Pronunciation Lexicons</b>, আর উচ্চারণ/স্টাইল নিয়ন্ত্রণ হয় <b>SSML</b> দিয়ে।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t5"><h2>৫. Amazon Translate</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> এক ভাষার text আরেক ভাষায় অনুবাদ করে, Google Translate-এর মতো। নাম দেখেই কাজ বোঝা যায়।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> ওয়েবসাইটের বাংলা কনটেন্ট ইংরেজিতে অটো অনুবাদ করতে কোন সার্ভিস?
+<details><summary>উত্তর দেখো</summary><div><b>Amazon Translate</b>।</div></details></div>
+<div class="q"><b>প্রশ্ন ২:</b> বাংলা অডিওকে ইংরেজি অডিও বানাতে কোন কোন সার্ভিস চেইন করবে?
+<details><summary>উত্তর দেখো</summary><div>Transcribe (audio → বাংলা text) → Translate (বাংলা → ইংরেজি text) → Polly (ইংরেজি text → audio)।</div></details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t6"><h2>৬. Amazon Lex ও Amazon Connect</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> <b>Lex</b> = <b>Chatbot</b> বানানোর সার্ভিস। Amazon <b>Alexa</b>-র পেছনের প্রযুক্তি এটাই। Text আর <b>speech</b> দুটোই বোঝে। Facebook, Slack ইত্যাদিতে deploy করা যায়।<br><b>Connect</b> = <b>Virtual / cloud call center</b>। "১ চাপুন… বাংলায় শুনতে ২ চাপুন" ধরনের IVR। Lex আর Connect একসাথে বলার কারণ: Connect-এর ভেতরে Lex chatbot বসিয়ে ফোনে কথা বুঝে উত্তর দেওয়া যায়।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> Lex কী তৈরি করে?
+<details><summary>উত্তর দেখো</summary><div><b>Chatbot</b> (text ও voice)।</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ২:</b> Connect কী দেয়?
+<details><summary>উত্তর দেখো</summary><div><b>Cloud call center</b>।</div></details></div>
+<div class="q"><b>প্রশ্ন ৩:</b> শিক্ষক Lex ট্রাই করার সময় কী দেখেছিলেন?
+<details><summary>উত্তর দেখো</summary><div>বিভিন্ন অ্যাপ্লিকেশনের সাথে integration-এর অপশন ছিল, যেমন Facebook-এ deploy করা।</div></details></div>
+<div class="red">🟥 <b>ক্লাসে বলা হয়েছে:</b> "Google Chat-এ deploy করতে চাই কিনা অপশন ছিল।"<br>✅ <b>সঠিক:</b> Lex-এর built-in channel integration হলো <b>Facebook Messenger, Slack, Twilio SMS</b> (আর Amazon Connect)। Google Chat-এর জন্য নিজে API/SDK দিয়ে যুক্ত করতে হয়।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t7"><h2>৭. Amazon Comprehend</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> <b>NLP</b> (Natural Language Processing)। Text পড়ে বোঝে: <b>sentiment</b> (positive/negative), key phrases, মানুষ, জায়গা, ব্র্যান্ড (entities), ভাষা।<br>শিক্ষকের ইউজকেস: কল সেন্টারের সব কথোপকথন Comprehend-এ দিয়ে বের করা কোন কথোপকথন positive আর কোনটা negative দিকে যাচ্ছে, অর্থাৎ কোন এজেন্ট ভালোভাবে কথা বলছে আর কে সিরিয়াস না।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> Customer review-এর sentiment বের করবে। কোন সার্ভিস?
+<details><summary>উত্তর দেখো</summary><div><b>Amazon Comprehend</b>।</div></details></div>
+<div class="red">🟥 <b>ক্লাসে বলা হয়েছে:</b> "Comprehend-কে text না, একটা audio দিব, সেখান থেকে text রিড করবে।" আর ট্রান্সক্রিপ্টে "ন্যাশনাল ল্যাঙ্গুয়েজ প্রসেসিং"।<br>✅ <b>সঠিক:</b> Comprehend <b>শুধু text</b> নেয়, audio নেয় না। Audio হলে আগে <b>Transcribe</b> দিয়ে text বানাতে হবে, তারপর Comprehend। আর শব্দটা <b>Natural</b> Language Processing।</div>
+<div class="q"><b>প্রশ্ন ২:</b> কল রেকর্ডিং থেকে কাস্টমার রাগী কি না জানতে কোন চেইন?
+<details><summary>উত্তর দেখো</summary><div>Transcribe (audio → text) → Comprehend (sentiment)।</div></details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t8"><h2>৮. SageMaker, Forecast, Kendra</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b>
+<ul style="margin:4px 0"><li><b>SageMaker</b>: নিজের ML model build, train, deploy করার প্ল্যাটফর্ম। সার্ভার চালাতে যেমন EC2, ML model চালাতে তেমন SageMaker।</li>
+<li><b>Forecast</b>: ভবিষ্যৎ অনুমান, যেমন sales forecast।</li>
+<li><b>Kendra</b>: fully managed, ML-powered <b>document search engine</b>। PDF, HTML, Word ইত্যাদি ফাইলের ভেতরে natural ভাষায় খুঁজে উত্তর দেয়।</li></ul></div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> নিজের ML model ট্রেইন আর deploy করতে কোন সার্ভিস?
+<details><summary>উত্তর দেখো</summary><div><b>Amazon SageMaker</b>।</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ২:</b> কোম্পানির হাজার হাজার PDF/HTML ডকুমেন্টের ভেতরে সার্চ করবে। কোন সার্ভিস?
+<details><summary>উত্তর দেখো</summary><div><b>Amazon Kendra</b>।</div></details></div>
+<div class="red">🟥 <b>ট্রান্সক্রিপশন নোট:</b> "সার্চ মেকার", "পেজমেকার", "এডবএস কেন", "এডবএস গেম" শোনা গেছে।<br>✅ <b>সঠিক:</b> সার্চ মেকার/পেজমেকার = <b>SageMaker</b>। কেন/গেম = <b>Kendra</b>।<br>⚠️ <b>বর্তমান বাস্তবতা:</b> <b>Amazon Forecast</b> জুলাই ২০২৪ থেকে নতুন কাস্টমারের জন্য বন্ধ। AWS এখন forecasting-এর জন্য <b>SageMaker Canvas</b> সাজেস্ট করে। পরীক্ষায় "forecasting → Forecast" ধরেই উত্তর দাও।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t9"><h2>৯. Personalize ও Textract</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> <b>Personalize</b> হলো <b>recommendation engine</b>। Facebook-এ কিছু ব্রাউজ করলে একই ধরনের অ্যাড আসে, অনলাইন শপে কিনলে একই ধরনের পণ্য সাজেস্ট করে। ব্যবহারকারীর আচরণ আর ব্রাউজিং হিস্ট্রি দেখে কাজ করে। Amazon.com নিজেও এই প্রযুক্তি ব্যবহার করে।<br><b>Textract</b>: ছবি বা স্ক্যান থেকে <b>text extract</b> করে, এমনকি <b>হাতের লেখা</b> থেকেও। ফলাফল editable হয়। উদাহরণ: হাতে লেখা ফাইলের ডিজিটাল ব্যাকআপ, NID-এর ছবি থেকে তথ্য নিয়ে ডেটাবেসে রাখা (এই NID-এর বিপরীতে এই ফোন নম্বর)।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> ই-কমার্সে "আপনার জন্য সাজেস্টেড পণ্য" দেখাতে কোন সার্ভিস?
+<details><summary>উত্তর দেখো</summary><div><b>Amazon Personalize</b>।</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ২:</b> NID কার্ডের ছবি থেকে নাম আর নম্বর বের করতে কোন সার্ভিস?
+<details><summary>উত্তর দেখো</summary><div><b>Amazon Textract</b>।</div></details></div>
+<div class="q"><b>প্রশ্ন ৩:</b> Rekognition-ও তো ছবিতে text চেনে। তাহলে Textract কেন?
+<details><summary>উত্তর দেখো</summary><div>Rekognition ছবিতে অল্প text (যেমন সাইনবোর্ড) চেনে। Textract ডকুমেন্ট, ফর্ম, টেবিল, হাতের লেখা থেকে গঠনসহ বিস্তারিত text বের করতে বিশেষজ্ঞ।</div></details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t10"><h2>১০. ML সার্ভিস সামারি (এক্সামের জন্য)</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> শিক্ষক শেষে এক-লাইনে সামারি দিয়েছেন। এটা মুখস্থ রাখো।
+<table><tr><th>সার্ভিস</th><th>এক কথায়</th></tr>
+<tr><td>Rekognition</td><td>Face detection, labeling, celebrity recognition</td></tr>
+<tr><td>Transcribe</td><td>Audio → Text</td></tr>
+<tr><td>Polly</td><td>Text → Audio</td></tr>
+<tr><td>Translate</td><td>অনুবাদ</td></tr>
+<tr><td>Lex</td><td>Chatbot</td></tr>
+<tr><td>Connect</td><td>Cloud call center</td></tr>
+<tr><td>Comprehend</td><td>NLP (sentiment)</td></tr>
+<tr><td>SageMaker</td><td>ML model build/run</td></tr>
+<tr><td>Forecast</td><td>Forecasting</td></tr>
+<tr><td>Kendra</td><td>ML-powered document search</td></tr>
+<tr><td>Personalize</td><td>Personalized recommendation</td></tr>
+<tr><td>Textract</td><td>Image/scan → Text</td></tr></table></div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> "Real-time-এ কলারের কথা text করে chatbot উত্তর দেবে, call center-এ।" কোন কোন সার্ভিস?
+<details><summary>উত্তর দেখো</summary><div>Amazon <b>Connect</b> (call center) + <b>Lex</b> (chatbot, speech বোঝে)।</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ২:</b> Transcribe আর Textract-এর পার্থক্য কী?
+<details><summary>উত্তর দেখো</summary><div>Transcribe হলো <b>audio</b> → text। Textract হলো <b>ছবি/ডকুমেন্ট</b> → text।</div></details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t11"><h2>১১. CloudWatch Metrics ও Custom Metric (RAM)</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> অ্যাপ deploy করার পর তার স্বাস্থ্য দেখতে হয়: CPU কত, RAM কত, অ্যাপ ডাউন কি না। এটাই monitoring। <b>CloudWatch Metrics</b> সব AWS সার্ভিসের (EC2, Lambda, ELB, VPC, S3, Lex, Kendra…) metric দেয়। Default metric: CPU Utilization, Network, Disk I/O, S3 bucket size ইত্যাদি। কিন্তু <b>RAM (memory) বাই ডিফল্ট দেয় না</b>, এর জন্য <b>Custom Metric</b> বানাতে হয় (CloudWatch Agent দিয়ে)। Metric থেকে Grafana-র মতো <b>Dashboard</b> বানানো যায়। On-prem সার্ভারের metric-ও <b>Agent</b> চালিয়ে CloudWatch-এ পাঠানো যায়। EC2-এর নিজের ড্যাশবোর্ড খুব ডিটেইল না, ডিটেইলের জন্য CloudWatch লাগে।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১ (হট কোশ্চেন):</b> "CPU, network, storage সব দেখছি, কিন্তু RAM দেখছি না কেন? কীভাবে সমাধান করব?"
+<details><summary>উত্তর দেখো</summary><div>কারণ EC2 memory metric AWS <b>বাই ডিফল্ট দেয় না</b> (hypervisor OS-এর ভেতরে দেখতে পারে না)। সমাধান: <b>CloudWatch (Unified) Agent</b> install করে <b>custom metric</b> হিসেবে memory পাঠানো। শিক্ষক বলেছেন এটা খুব পপুলার প্রশ্ন।</div></details></div>
+<div class="q"><b>প্রশ্ন ২:</b> Docker container-এর metric কীভাবে পাবে?
+<details><summary>উত্তর দেখো</summary><div>Container-এর metric ভিন্নভাবে সংগ্রহ করতে হয়। CloudWatch এর সাপোর্ট দেয় (Container Insights, টপিক ১৮ দেখো)।</div></details></div>
+<div class="q"><b>প্রশ্ন ৩:</b> On-prem সার্ভারের metric CloudWatch-এ নেওয়া যায় কি?
+<details><summary>উত্তর দেখো</summary><div>হ্যাঁ, সার্ভারে <b>CloudWatch Agent</b> চালিয়ে।</div></details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t12"><h2>১২. CloudWatch Metric Streams</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> Kinesis-এর মতো CloudWatch metric অন্য জায়গায় <b>stream</b> করা। উদাহরণ: EC2-এর CPU utilization বছরের পর বছর S3-এ রাখা (বাড়ছে না কমছে দেখতে), Redshift-এ রাখা, OpenSearch-এ রাখা, বা S3 থেকে Athena দিয়ে query। পথ: <b>CloudWatch Metric Stream → Kinesis Data Firehose → S3 / Redshift / OpenSearch</b>। সরাসরি third party-তেও পাঠানো যায়: <b>Datadog, Dynatrace, New Relic, Splunk, Sumo Logic</b>।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> Metric S3-এ near real-time পাঠাতে মাঝে কোন সার্ভিস লাগে?
+<details><summary>উত্তর দেখো</summary><div><b>Kinesis Data Firehose</b> (এখন নাম Amazon Data Firehose)।</div></details></div>
+<div class="q"><b>প্রশ্ন ২:</b> কোন third party-তে metric stream করা যায়?
+<details><summary>উত্তর দেখো</summary><div>Datadog, Dynatrace, New Relic, Splunk, Sumo Logic।</div></details></div>
+<div class="red">🟥 <b>ট্রান্সক্রিপশন নোট:</b> "ডেটাড ডাইনাটস নিউরলিক্স প্লাগ" শোনা গেছে।<br>✅ <b>সঠিক:</b> <b>Datadog, Dynatrace, New Relic, Splunk</b>।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t13"><h2>১৩. CloudWatch Logs ও Logs Insights</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> CloudWatch একই সাথে <b>monitoring আর logging</b> সলিউশন। অ্যাপ, Lambda, EC2, AWS সার্ভিসের লগ <b>near real-time</b>-এ CloudWatch Logs-এ আসে (শিক্ষকের অভিজ্ঞতায় প্রায় ১ সেকেন্ডে)। লগ বাই ডিফল্ট <b>encrypted</b> থাকে।<br><b>Log source:</b> SDK, CloudWatch Logs Agent/Unified Agent, Route 53, CloudTrail, API Gateway, Lambda, ECS, VPC Flow Logs ইত্যাদি।<br><b>Destination:</b> S3, Kinesis Data Streams, Firehose, Lambda, OpenSearch।<br><b>Logs Insights:</b> S3/Athena-তে না নিয়ে CloudWatch-এর ভেতরেই লগে query চালানো।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> লগ S3-এ না পাঠিয়ে CloudWatch-এর মধ্যেই query করতে চাও। কোন ফিচার?
+<details><summary>উত্তর দেখো</summary><div><b>CloudWatch Logs Insights</b>।</div></details></div>
+<div class="q"><b>প্রশ্ন ২:</b> SDK কী, আর এর সাথে লগের সম্পর্ক কী?
+<details><summary>উত্তর দেখো</summary><div>SDK = Software Development Kit। Code (Python, Java…) দিয়ে AWS সার্ভিসের সাথে কাজ করার লাইব্রেরি। SDK দিয়ে সরাসরি CloudWatch Logs-এ লগ পাঠানো যায়।</div></details></div>
+<div class="q"><b>প্রশ্ন ৩:</b> CloudWatch Logs কি বাই ডিফল্ট encrypted?
+<details><summary>উত্তর দেখো</summary><div>হ্যাঁ। চাইলে নিজের KMS key দিয়েও encrypt করা যায়।</div></details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t14"><h2>১৪. Logs: S3 Export বনাম Subscription (ও Cross-Account)</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b>
+<table><tr><th></th><th>S3 Export</th><th>Logs Subscription</th></tr>
+<tr><td>গতি</td><td>ধীর, <b>সর্বোচ্চ ~১২ ঘণ্টা</b> লাগতে পারে</td><td><b>Real-time</b></td></tr>
+<tr><td>কখন</td><td>খরচ কম রাখতে চাও, দেরিতে সমস্যা নেই</td><td>দ্রুত analysis দরকার (app performance)</td></tr>
+<tr><td>গন্তব্য</td><td>S3</td><td>Kinesis Data Streams, Firehose (→ S3/Redshift/OpenSearch/3rd party), Lambda</td></tr></table>
+<b>Subscription Filter</b>: সব লগ না, শুধু নির্দিষ্ট ধরনের লগ (যেমন ERROR) পাঠানো।<br><b>Cross-account aggregation</b>: ২টা বা ১০টা অ্যাকাউন্টের লগ subscription দিয়ে এক অ্যাকাউন্টে এনে একসাথে analyze করা। এর জন্য সঠিক IAM role/permission (destination policy) লাগে।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> লগ S3-এ রাখতে হবে, real-time লাগবে না, খরচ কম চাও। কোনটা?
+<details><summary>উত্তর দেখো</summary><div><b>S3 Export</b> (CreateExportTask)। সর্বোচ্চ ১২ ঘণ্টা পর্যন্ত লাগতে পারে।</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ২:</b> লগ real-time-এ analysis করতে হবে। কোনটা?
+<details><summary>উত্তর দেখো</summary><div><b>CloudWatch Logs Subscription</b> (Kinesis/Firehose/Lambda-তে)।</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ৩:</b> শুধু নির্দিষ্ট pattern-এর লগ S3-এ পাঠাতে কী লাগে?
+<details><summary>উত্তর দেখো</summary><div><b>Subscription Filter</b> (filter pattern দিয়ে)।</div></details></div>
+<div class="q"><b>প্রশ্ন ৪:</b> ১০টা অ্যাকাউন্টের লগ এক জায়গায় কীভাবে আনবে?
+<details><summary>উত্তর দেখো</summary><div>প্রতিটা অ্যাকাউন্টে subscription filter দিয়ে কেন্দ্রীয় অ্যাকাউন্টের destination-এ (যেমন Kinesis/Firehose) পাঠাও, সঠিক IAM role ও permission কনফিগার করে।</div></details></div>
+<div class="red">🟥 <b>ক্লাসে বলা হয়েছে:</b> "S3-এ যেতে অলমোস্ট ১২ ঘণ্টার মতো সময় লাগে।"<br>✅ <b>সঠিক:</b> AWS docs অনুযায়ী export হতে <b>সর্বোচ্চ ১২ ঘণ্টা পর্যন্ত</b> লাগতে পারে। প্রতিবার ১২ ঘণ্টা লাগে এমন না, তবে real-time না। আর ক্লাসে বলা "Firehose আবার Athena দিয়ে তৈরি করতে পারবো" মানে S3-এ রাখার পর Athena দিয়ে <b>query</b>।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t15"><h2>১৫. CloudWatch Logs Agent বনাম Unified Agent</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> EC2 বাই ডিফল্ট কোনো লগ CloudWatch-এ পাঠায় না। EC2-এ (বা ল্যাপটপ/on-prem সার্ভারে) একটা <b>agent</b> (ছোট সফটওয়্যার) চালাতে হয়, আর তাকে সঠিক <b>IAM permission</b> দিতে হয়।
+<table><tr><th>Logs Agent (পুরনো, deprecated)</th><th>Unified Agent (নতুন, AWS-এর সাজেশন)</th></tr>
+<tr><td>শুধু লগ পাঠায়</td><td>লগ + <b>বাড়তি metric</b> (RAM, disk, processes, swap…)</td></tr>
+<tr><td>RAM detail পাঠাতে পারে না</td><td>RAM পাঠাতে পারে</td></tr></table></div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> EC2 থেকে লগ আর memory দুটোই CloudWatch-এ পাঠাতে কোন agent?
+<details><summary>উত্তর দেখো</summary><div><b>CloudWatch Unified Agent</b>।</div></details></div>
+<div class="q"><b>প্রশ্ন ২:</b> Agent ছাড়া আর কী লাগে?
+<details><summary>উত্তর দেখো</summary><div>সঠিক <b>IAM permission</b>: EC2-তে IAM role (যেমন <code>CloudWatchAgentServerPolicy</code>), on-prem হলে access key।</div></details></div>
+<div class="red">🟥 <b>ক্লাসে বলা হয়েছে (একটা জায়গায়):</b> "ইজিটুতে বাই ডিফল্ট লগ গুলা ক্লাডও লগে পাঠায়।" (আগে বলেছিলেন পাঠায় না।)<br>✅ <b>সঠিক:</b> EC2 <b>বাই ডিফল্ট কোনো লগ পাঠায় না</b>। এই কানেকশনের জন্যই CloudWatch Agent লাগে।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t16"><h2>১৬. CloudWatch Alarms ও Composite Alarm</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> শর্ত দাও, যেমন "CPU ৫০%-এর বেশি হলে জানাও" বা "S3 bucket ৫০ GB পার হলে মেসেজ পাঠাও"। Alarm বাজলে action: EC2 action, <b>Auto Scaling group scale</b>, <b>SNS notification</b> (email/SMS)।<br><b>৩টা state:</b> <b>OK</b> (শর্তের নিচে), <b>ALARM</b> (শর্ত পার), <b>INSUFFICIENT_DATA</b> (যথেষ্ট ডেটা নেই)।<br><b>Composite Alarm:</b> একাধিক alarm/metric মিলিয়ে <b>AND / OR</b> শর্ত। যেমন RAM &gt; ৪ GB (৮ GB-এর মধ্যে) <b>AND</b> CPU &gt; ৫০% হলে তবেই notification।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> CloudWatch Alarm-এর তিনটা state কী কী?
+<details><summary>উত্তর দেখো</summary><div><b>OK, ALARM, INSUFFICIENT_DATA</b>।</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ২:</b> CPU আর RAM দুটো একসাথে বেশি হলেই alert চাও। কোনটা?
+<details><summary>উত্তর দেখো</summary><div><b>Composite Alarm</b> (AND শর্ত)। এতে false alarm-ও কমে।</div></details></div>
+<div class="q"><b>প্রশ্ন ৩:</b> S3 bucket ৫০ GB-এর নিচে থাকলে কোন state, উপরে গেলে কোন state?
+<details><summary>উত্তর দেখো</summary><div>নিচে থাকলে OK, উপরে গেলে ALARM।</div></details></div>
+<div class="red">🟥 <b>ক্লাসে বলা হয়েছে:</b> "Alarm বাজলে EC2 instance ক্রিয়েট করতে পারি, ডিলিট করতে পারি।" আর "টার্গেট হিসেবে SMS নোটিফিকেশন।"<br>✅ <b>সঠিক:</b> Alarm সরাসরি নতুন EC2 <b>create করে না</b>। EC2 action হলো <b>stop, terminate, reboot, recover</b>। নতুন instance আসে <b>Auto Scaling group scale</b> করলে। Notification যায় <b>SNS</b> (Simple Notification Service) দিয়ে, যেটা email/SMS পাঠায়। ক্লাসে কয়েক জায়গায় "এসএমএস" বলতে আসলে <b>SNS</b> বোঝানো হয়েছে।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t17"><h2>১৭. Amazon EventBridge</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> আগের নাম <b>CloudWatch Events</b>। দুইভাবে কাজ করে:
+<ul style="margin:4px 0"><li><b>Schedule (cron):</b> Linux cron job-এর মতো: প্রতিদিন সকাল ১০টায়, প্রতি মাসের ১০ তারিখে Lambda চালাও।</li>
+<li><b>Event pattern:</b> কোনো ঘটনা ঘটলে, যেমন IAM user sign-in বা পাসওয়ার্ড পরিবর্তন হলে admin-কে ইমেইল।</li></ul>
+<b>Source উদাহরণ:</b> EC2 start/stop/terminating, CodeBuild fail/warning, S3 object create/update, CloudTrail-এর যেকোনো API call। দরকার মতো filter করা যায়।<br><b>Target:</b> Lambda, ECS task (container), SQS, SNS, Kinesis Data Stream, CodePipeline, Step Functions ইত্যাদি।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> প্রতিদিন রাত ২টায় একটা Lambda চালাতে হবে। কোন সার্ভিস?
+<details><summary>উত্তর দেখো</summary><div><b>Amazon EventBridge</b> (scheduled rule / EventBridge Scheduler, cron expression দিয়ে)।</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ২:</b> EventBridge-এর আগের নাম কী?
+<details><summary>উত্তর দেখো</summary><div><b>CloudWatch Events</b>।</div></details></div>
+<div class="q"><b>প্রশ্ন ৩:</b> কোনো EC2 terminate হলেই Slack/email-এ জানাতে চাও। কীভাবে?
+<details><summary>উত্তর দেখো</summary><div>EventBridge rule দাও (event pattern: EC2 state-change "terminated") আর target দাও SNS বা Lambda।</div></details></div>
+<div class="q"><b>প্রশ্ন ৪:</b> পরীক্ষার জন্য source/target-এর প্রতিটা ডিটেইল কি মুখস্থ লাগবে?
+<details><summary>উত্তর দেখো</summary><div>না। শিক্ষক বলেছেন শুধু জানতে হবে কারা source হতে পারে আর কারা destination।</div></details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t18"><h2>১৮. Container / Lambda / Contributor / Application Insights</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b>
+<table><tr><th>ফিচার</th><th>কী করে</th></tr>
+<tr><td><b>Container Insights</b></td><td>ECS, EKS, Kubernetes (EC2-তে), Fargate-এর <b>container-level</b> metric/log সংগ্রহ। এর জন্য একটা agent container চলে।</td></tr>
+<tr><td><b>Lambda Insights</b></td><td>প্রতিটা Lambda-র CPU, memory, disk, performance।</td></tr>
+<tr><td><b>Contributor Insights</b></td><td>লগ থেকে time series বানিয়ে <b>Top-N contributor</b> দেখায়, যেমন ১০০টা EC2-এর মধ্যে কোন ১০টা সবচেয়ে বেশি CPU/network খাচ্ছে।</td></tr>
+<tr><td><b>Application Insights</b></td><td>EC2 বা অন্য জায়গায় চলা <b>অ্যাপ্লিকেশন লেভেলের</b> metric/log আর সমস্যা চিহ্নিত করা।</td></tr></table></div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> ECS-এর ভেতরের container-এর লগ/metric বাই ডিফল্ট পাওয়া যায় না। কী ব্যবহার করবে?
+<details><summary>উত্তর দেখো</summary><div><b>CloudWatch Container Insights</b>।</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ২:</b> ১০০ EC2-এর মধ্যে Top 10 network ব্যবহারকারী খুঁজবে। কোনটা?
+<details><summary>উত্তর দেখো</summary><div><b>Contributor Insights</b>।</div></details></div>
+<div class="q"><b>প্রশ্ন ৩:</b> শিক্ষকের security উদাহরণটা কী ছিল?
+<details><summary>উত্তর দেখো</summary><div>Load balancing ঠিক থাকলে সব EC2-এর CPU প্রায় সমান হওয়ার কথা। একটার CPU অস্বাভাবিক বেশি হলে হয়তো কেউ hack করে সেখানে <b>Bitcoin mining</b> করছে। Contributor Insights দিয়ে এটা ধরা যায়।</div></details></div>
+<div class="red">🟥 <b>ট্রান্সক্রিপশন নোট:</b> "কন্ট্রিবিউটর ইনসার্ট", "কার্ডও অ্যাপ্লিকেশন ইনসার্ট" শোনা গেছে।<br>✅ <b>সঠিক:</b> CloudWatch <b>Contributor Insights</b> আর CloudWatch <b>Application Insights</b>। "Insert" না, "<b>Insights</b>"।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t19"><h2>১৯. AWS CloudTrail</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> অ্যাকাউন্টের <b>প্রতিটা API call</b> ট্র্যাক করে: কে login করল, কে S3 থেকে ছবি পড়ল, কে কী create/update/delete করল। এটা <b>Governance, Compliance, Audit</b> দেয়। <b>বাই ডিফল্ট চালু</b>।<br><b>Source:</b> Console, SDK (Python code), CLI (<code>aws s3 ls</code>), IAM user/role, AWS সার্ভিস নিজে (যেমন Auto Scaling যখন EC2 বানায়)।<br><b>Event history: ৯০ দিন</b>। এর বেশি রাখতে Trail বানিয়ে <b>S3 বা CloudWatch Logs</b>-এ পাঠাও (S3 থেকে Athena দিয়ে analyze)।
+<table><tr><th>Event type</th><th>কী</th><th>Default</th></tr>
+<tr><td>Management Events</td><td>Admin কাজ: security group, IAM policy, trail তৈরি। Read/Write আলাদা করা যায়।</td><td><b>চালু</b></td></tr>
+<tr><td>Data Events</td><td>S3 object get/put/delete, Lambda invoke (খুব বেশি সংখ্যায় হয়)</td><td><b>বন্ধ</b></td></tr>
+<tr><td>Insights Events</td><td>ML দিয়ে baseline বুঝে <b>অস্বাভাবিক API activity</b> ধরে</td><td>চালু করতে হয় (পেইড)</td></tr></table></div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> হঠাৎ একটা resource ডিলিট হয়ে গেছে। প্রথমে কী দেখবে?
+<details><summary>উত্তর দেখো</summary><div><b>CloudTrail</b> (Event history): কে আর কখন ডিলিট করেছে।</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ২:</b> CloudTrail event কত দিন থাকে? বেশি রাখতে কী করবে?
+<details><summary>উত্তর দেখো</summary><div><b>৯০ দিন</b>। বেশি রাখতে Trail বানিয়ে <b>S3</b> (বা CloudWatch Logs)-এ পাঠাও। যেমন এক বছর পর Athena দিয়ে analyze।</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ৩:</b> S3 object-level বা Lambda invoke কেন বাই ডিফল্ট লগ হয় না?
+<details><summary>উত্তর দেখো</summary><div>এগুলো <b>Data Events</b>। খুব ঘন ঘন আর বিপুল সংখ্যায় হয়, তাই default বন্ধ। দরকার হলে নিজে চালু করতে হয়।</div></details></div>
+<div class="q"><b>প্রশ্ন ৪:</b> CloudTrail Insights কী করে?
+<details><summary>উত্তর দেখো</summary><div>Management event analyze করে "স্বাভাবিক" baseline বানায়। অস্বাভাবিক API activity (যেমন হঠাৎ অনেক IAM কাজ) পেলে আলাদা Insight event দেয়, ফলে sensitive লগ এক জায়গায় দেখা যায়।</div></details></div>
+<div class="red">🟥 <b>ক্লাসে বলা হয়েছে:</b> "ক্লাউড ট্রেল সব রিজিয়নে applied থাকে বাই ডিফল্ট, চাইলে single region করতে পারি।"<br>✅ <b>সঠিক:</b> Event history সব region-এর জন্য বাই ডিফল্ট। Trail বানালে console-এ <b>multi-region trail</b> ডিফল্ট, CLI/API দিয়ে single-region trail বানানো যায়। আর ক্লাসে "ক্লাউডেল / ক্রাউড ট্রেল / ক্লাউড ট্রেন" সবই <b>CloudTrail</b>।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t20"><h2>২০. CloudTrail + EventBridge Integration</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> শিক্ষকের উদাহরণ: ওয়েবসাইটে নতুন ইউজার রেজিস্টার করলে DynamoDB-তে নাম আর ইমেইল লেখা হয়। সেই API call CloudTrail ধরে, তারপর EventBridge rule ট্রিগার হয়, তারপর SNS দিয়ে <b>Welcome email</b> যায়।<br>সাধারণত এই কাজ <b>DynamoDB Streams</b> দিয়ে আরও সরাসরি করা হয়। কিন্তু যেখানে streaming অপশন নেই, সেখানে CloudTrail + EventBridge দিয়ে যেকোনো AWS সার্ভিসের ঘটনা ধরা যায়।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> যে সার্ভিসের নিজস্ব event/stream নেই, তার কোনো API call হলে action নিতে চাও। কীভাবে?
+<details><summary>উত্তর দেখো</summary><div><b>CloudTrail → EventBridge rule → target</b> (Lambda/SNS…)।</div></details></div>
+<div class="q"><b>প্রশ্ন ২:</b> DynamoDB-তে নতুন item এলে welcome email পাঠানোর সাধারণ (বেশি সরাসরি) পদ্ধতি কী?
+<details><summary>উত্তর দেখো</summary><div>DynamoDB Streams → Lambda → SNS/SES।</div></details></div>
+<div class="red">🟥 <b>নোট:</b> CloudTrail সাধারণত control-plane (management) API ধরে। DynamoDB-তে item লেখা (PutItem) হলো <b>data event</b>, যা আলাদা করে চালু করতে হয়। আর ইমেইল পাঠাতে AWS-এ <b>SNS</b> বা <b>SES</b> (Simple Email Service) ব্যবহার হয়। ক্লাসে "এসএমএস" বলতে SNS বোঝানো হয়েছে।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t21"><h2>২১. AWS Config</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> Resource-গুলো নির্দিষ্ট কনফিগারেশনে আছে কি না <b>monitor ও audit</b> করে। উদাহরণ: সব security group-এ SSH (port 22) বন্ধ থাকবে, কোনো S3 bucket public থাকবে না, EC2-তে একাধিক public IP থাকবে না।<br><b>গুরুত্বপূর্ণ:</b> Config কোনো কাজ <b>আটকায় না (prevent করে না)</b>। শুধু দেখে, dashboard-এ <b>non-compliant</b> দেখায় আর সতর্ক করে (configuration drift)। ফলাফল S3-এ রেখে Athena দিয়ে analyze করা যায়, SNS notification দেওয়া যায়। Multi-account থেকে এক অ্যাকাউন্টে <b>aggregate</b> করা যায়। <b>Regional সার্ভিস</b>: প্রতি region-এ আলাদা চালু করতে হয়।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> AWS Config কি public S3 bucket তৈরি হওয়া আটকাবে?
+<details><summary>উত্তর দেখো</summary><div><b>না</b>। Config prevent করে না, শুধু detect করে non-compliant দেখায়/জানায়। (আটকাতে চাইলে SCP, Block Public Access ইত্যাদি লাগবে।)</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ২:</b> ভারত আর জাপানে EC2 আছে। এক Config দিয়ে দুই region মনিটর করা যাবে?
+<details><summary>উত্তর দেখো</summary><div>না। Config <b>regional</b>, প্রতি region-এ আলাদা। একসাথে দেখতে চাইলে <b>Config Aggregator</b> দিয়ে এক জায়গায় আনা যায়।</div></details></div>
+<div class="q"><b>প্রশ্ন ৩:</b> Bucket public হলেই ইমেইল চাও। কীভাবে?
+<details><summary>উত্তর দেখো</summary><div>Config rule (যেমন s3-bucket-public-read-prohibited) non-compliant হলে EventBridge/SNS দিয়ে ইমেইল যাবে।</div></details></div>
+<div class="red">🟥 <b>ক্লাসে বলা হয়েছে:</b> "এস3 কনফিগ গুলা… এস3 রিজিনাল সার্ভিস, ৫৩ যেমন গ্লোবাল…"<br>✅ <b>সঠিক:</b> এখানে বলতে চেয়েছেন <b>AWS Config</b> regional সার্ভিস, যেমন <b>Route 53</b> global সার্ভিস, Config সেরকম না। "এফ৩/এ৩" বলতে S3।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t22"><h2>২২. ছাত্রদের প্রশ্নোত্তর ও ক্লাসের শেষ নির্দেশনা</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> ক্লাসের মাঝে আর শেষে কয়েকটা প্রশ্ন হয়েছিল: ML model deploy, ML সার্ভিস অন্য অ্যাপে integration, পূর্ণ প্রজেক্ট deploy ডেমো, আর এক্সামের তারিখ।</div>
+<div class="q"><b>প্রশ্ন ১:</b> ছাত্র জিজ্ঞেস করলেন, AWS-এ ML model deploy করার প্রসিডিউর কোথায় পাবেন। শিক্ষক কী বললেন?
+<details><summary>উত্তর দেখো</summary><div>শিক্ষক নিজে কখনো AWS-এ ML model চালাননি। পরামর্শ দিয়েছেন YouTube-এ ML-এর কোর্স দেখতে। (আমার সংযোজন: AWS-এ এর জন্য SageMaker ব্যবহার হয়।)</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ২:</b> Translate/Lex/Polly কি নিজের অ্যাপের সাথে সরাসরি যুক্ত করা যায়?
+<details><summary>উত্তর দেখো</summary><div>হ্যাঁ, <b>SDK</b> দিয়ে। অ্যাপ SDK-র মাধ্যমে API call করে, ফাইল/টেক্সট সার্ভিসে যায়, সার্ভিস আউটপুট দেয়, আর তুমি ওয়েবসাইটে দেখাও। EC2 তৈরি/ডিলিট করার SDK-র মতোই। (Practical Guide-এ Python উদাহরণ আছে।)</div></details></div>
+<div class="q"><b>প্রশ্ন ৩:</b> ছাত্র অনুরোধ করলেন PHP/Java/Python/Node/Vue-এর পুরো প্রজেক্ট সার্ভারে deploy করে দেখাতে। উত্তর?
+<details><summary>উত্তর দেখো</summary><div>শিক্ষক বলেছেন পুরো প্রজেক্ট দেখানো সময়সাপেক্ষ, তবে চেষ্টা করবেন আর কথাটা মাথায় রাখবেন।</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ৪:</b> পরের এক্সাম কবে? কোর্সে মোট কয়টা ক্লাস?
+<details><summary>উত্তর দেখো</summary><div>মঙ্গলবার, <b>৬ তারিখ রাত ১০টা</b>। কোর্সে মোট <b>২০টা ক্লাস</b> (limit বাড়ানো সম্ভব হয়নি), এর মধ্যেই সিলেবাস শেষ হবে, শুধু hands-on একটু কম হবে।</div></details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t23"><h2>২৩. 🛠️ Practical Guide (হাতে-কলমে)</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> ক্লাসের ধারণাগুলো নিজে করে দেখার জন্য ধাপে ধাপে ল্যাব। কিছু উদাহরণ আমার যোগ করা। Region ধরেছি <code>ap-south-1</code> (Mumbai)। ⚠️ ল্যাব শেষে resource ডিলিট করো।</div>
+
+<h3>ল্যাব ১: EC2-এর RAM (Memory) CloudWatch-এ আনা (হট কোশ্চেনের সমাধান)</h3>
+<ol><li>IAM → Roles → Create role → EC2 → policy <code>CloudWatchAgentServerPolicy</code> → EC2-তে attach করো।</li>
+<li>EC2-তে SSH করে agent install করো (Amazon Linux 2023):</li></ol>
+<pre>sudo dnf install -y amazon-cloudwatch-agent
+
+# কনফিগ ফাইল বানাও
+sudo tee /opt/aws/amazon-cloudwatch-agent/etc/config.json &gt;/dev/null &lt;&lt;'EOF'
+{
+  "metrics": {
+    "append_dimensions": { "InstanceId": "${aws:InstanceId}" },
+    "metrics_collected": {
+      "mem":  { "measurement": ["mem_used_percent"] },
+      "disk": { "measurement": ["used_percent"], "resources": ["/"] }
+    }
+  },
+  "logs": { "logs_collected": { "files": { "collect_list": [
+    { "file_path": "/var/log/messages", "log_group_name": "ec2-syslog" }
+  ]}}}
+}
+EOF
+
+# agent চালু করো
+sudo /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl \
+  -a fetch-config -m ec2 -s \
+  -c file:/opt/aws/amazon-cloudwatch-agent/etc/config.json</pre>
+<p>✅ ৫ মিনিট পর CloudWatch → Metrics → <b>CWAgent</b> namespace-এ <code>mem_used_percent</code> দেখা যাবে, আর Logs-এ <code>ec2-syslog</code>। এটাই <b>Unified Agent</b> (লগ + metric)।</p>
+
+<h3>ল্যাব ২: CPU &gt; ৫০% হলে ইমেইল (Alarm + SNS)</h3>
+<pre># SNS topic + email subscribe (ইমেইলে confirm করতে হবে)
+aws sns create-topic --name cpu-alert
+aws sns subscribe --topic-arn arn:aws:sns:ap-south-1:111122223333:cpu-alert \
+  --protocol email --notification-endpoint you@example.com
+
+# Alarm: ৫ মিনিটের average CPU &gt; 50%
+aws cloudwatch put-metric-alarm --alarm-name cpu-high \
+  --namespace AWS/EC2 --metric-name CPUUtilization \
+  --dimensions Name=InstanceId,Value=i-0abc123 \
+  --statistic Average --period 300 --evaluation-periods 1 \
+  --threshold 50 --comparison-operator GreaterThanThreshold \
+  --alarm-actions arn:aws:sns:ap-south-1:111122223333:cpu-alert</pre>
+<p>টেস্ট: EC2-তে <code>sudo dnf install -y stress-ng &amp;&amp; stress-ng --cpu 2 --timeout 600</code> চালাও। প্রথমে state <b>INSUFFICIENT_DATA</b> → <b>OK</b> → লোড দিলে <b>ALARM</b> হবে, আর ইমেইল আসবে।</p>
+
+<h3>ল্যাব ৩: Logs Insights query</h3>
+<p>CloudWatch → Logs Insights → log group বাছাই করো (যেমন একটা Lambda-র) → চালাও:</p>
+<pre>fields @timestamp, @message
+| filter @message like /ERROR/
+| sort @timestamp desc
+| limit 20</pre>
+
+<h3>ল্যাব ৪: CloudTrail দিয়ে "কে bucket ডিলিট করল?"</h3>
+<pre>aws cloudtrail lookup-events \
+  --lookup-attributes AttributeKey=EventName,AttributeValue=DeleteBucket \
+  --max-results 5 --query "Events[].{Time:EventTime,User:Username}"</pre>
+<p>Console-এ: CloudTrail → <b>Event history</b> → filter "Event name = DeleteBucket"। (শুধু শেষ ৯০ দিন।)</p>
+
+<h3>ল্যাব ৫: EventBridge দিয়ে প্রতিদিন সকাল ১০টায় (ঢাকা সময়) Lambda</h3>
+<p>EventBridge cron <b>UTC</b>-তে চলে। ঢাকা UTC+6, তাই সকাল ১০টা = <b>04:00 UTC</b>।</p>
+<pre>aws events put-rule --name daily-10am-dhaka \
+  --schedule-expression "cron(0 4 * * ? *)"
+
+aws lambda add-permission --function-name myCleanupFn \
+  --statement-id evb-daily --action lambda:InvokeFunction \
+  --principal events.amazonaws.com \
+  --source-arn arn:aws:events:ap-south-1:111122223333:rule/daily-10am-dhaka
+
+aws events put-targets --rule daily-10am-dhaka \
+  --targets "Id"="1","Arn"="arn:aws:lambda:ap-south-1:111122223333:function:myCleanupFn"</pre>
+<p>💡 নতুন <b>EventBridge Scheduler</b>-এ সরাসরি timezone (Asia/Dhaka) দেওয়া যায়, আর AWS এখন schedule-এর জন্য এটাই সাজেস্ট করে।</p>
+
+<h3>ল্যাব ৬: SDK দিয়ে ML সার্ভিস অ্যাপে যুক্ত করা (ছাত্রের প্রশ্নের উত্তর)</h3>
+<pre># pip install boto3   (IAM-এ translate ও polly permission লাগবে)
+import boto3
+
+translate = boto3.client("translate", region_name="ap-south-1")
+polly = boto3.client("polly", region_name="ap-south-1")
+
+text_bn = "আমি AWS শিখছি"
+res = translate.translate_text(Text=text_bn,
+        SourceLanguageCode="bn", TargetLanguageCode="en")
+english = res["TranslatedText"]
+print("Translate:", english)
+
+audio = polly.synthesize_speech(Text=english,
+        OutputFormat="mp3", VoiceId="Joanna")
+with open("hello.mp3", "wb") as f:
+    f.write(audio["AudioStream"].read())
+print("Polly: hello.mp3 তৈরি হয়েছে")</pre>
+<p>✅ প্রথমে Translate (বাংলা → ইংরেজি), তারপর Polly (text → mp3)। ওয়েব অ্যাপে এই ফলাফলই দেখাবে বা বাজাবে।</p>
+<div class="q"><b>প্রশ্ন ১:</b> নতুন alarm বানানোর সাথে সাথে state কী দেখায়, কেন?
+<details><summary>উত্তর দেখো</summary><div><b>INSUFFICIENT_DATA</b>, কারণ তখনও মূল্যায়নের মতো যথেষ্ট ডেটা আসেনি।</div></details></div>
+<div class="q"><b>প্রশ্ন ২:</b> EventBridge-এ cron দিলে ঢাকার সময়ের সাথে মেলে না কেন?
+<details><summary>উত্তর দেখো</summary><div>EventBridge rule-এর cron <b>UTC</b>-তে চলে। ঢাকার সময় থেকে ৬ ঘণ্টা বিয়োগ করতে হবে, অথবা Scheduler-এ timezone দিতে হবে।</div></details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t24"><h2>২৪. 📝 MCQ অনুশীলন (২০টা)</h2>
+<div id="score">স্কোর: <span id="sc">0</span> / <span id="tot">0</span> উত্তর দেওয়া হয়েছে</div>
+<div class="concept">অপশনে ক্লিক করো। সঠিক উত্তর সবুজ হবে, ভুল হলে লাল হবে, সাথে ব্যাখ্যা দেখাবে।</div>
+<div class="mcq"><p>১. ছবিতে সেলিব্রিটি চিনতে কোন সার্ভিস?</p><ol><li>Textract</li><li data-c="1">Rekognition</li><li>Comprehend</li><li>Kendra</li></ol><div class="ex">Rekognition: face detection, labeling, celebrity recognition।</div></div>
+<div class="mcq"><p>২. Audio থেকে text, PII redaction সহ?</p><ol><li>Polly</li><li>Translate</li><li data-c="1">Transcribe</li><li>Lex</li></ol><div class="ex">Transcribe = speech → text, PII redaction আছে।</div></div>
+<div class="mcq"><p>৩. Text থেকে speech?</p><ol><li data-c="1">Polly</li><li>Transcribe</li><li>Connect</li><li>Comprehend</li></ol><div class="ex">Polly, Transcribe-এর উল্টো।</div></div>
+<div class="mcq"><p>৪. Polly-কে বিশেষ শব্দের উচ্চারণ শেখাতে কোন ফিচার?</p><ol><li>Personalize</li><li data-c="1">Pronunciation Lexicon</li><li>PII Redaction</li><li>SPICE</li></ol><div class="ex">Lexicon দিয়ে বলা হয় যেমন "AWS" = Amazon Web Services।</div></div>
+<div class="mcq"><p>৫. Alexa-র পেছনের প্রযুক্তি, chatbot বানাতে?</p><ol><li>Connect</li><li data-c="1">Lex</li><li>Kendra</li><li>Polly</li></ol><div class="ex">Lex = chatbot (text + voice)।</div></div>
+<div class="mcq"><p>৬. Customer review-এর sentiment analysis?</p><ol><li>Rekognition</li><li>Translate</li><li data-c="1">Comprehend</li><li>Forecast</li></ol><div class="ex">Comprehend = NLP, শুধু text নেয়।</div></div>
+<div class="mcq"><p>৭. কোম্পানির PDF/HTML ডকুমেন্টে ML-powered search?</p><ol><li>OpenSearch only</li><li data-c="1">Kendra</li><li>Textract</li><li>Personalize</li></ol><div class="ex">Kendra = intelligent document search।</div></div>
+<div class="mcq"><p>৮. হাতে লেখা ফর্মের ছবি থেকে text বের করতে?</p><ol><li data-c="1">Textract</li><li>Transcribe</li><li>Polly</li><li>Lex</li></ol><div class="ex">Textract = image/scan → text।</div></div>
+<div class="mcq"><p>৯. EC2-এর কোন metric বাই ডিফল্ট CloudWatch-এ আসে <b>না</b>?</p><ol><li>CPUUtilization</li><li>NetworkIn</li><li data-c="1">Memory (RAM) usage</li><li>Status check</li></ol><div class="ex">RAM-এর জন্য Unified Agent দিয়ে custom metric লাগে।</div></div>
+<div class="mcq"><p>১০. লগ আর memory metric দুটোই পাঠায় কোন agent?</p><ol><li>CloudWatch Logs Agent</li><li data-c="1">CloudWatch Unified Agent</li><li>SSM Agent only</li><li>X-Ray daemon</li></ol><div class="ex">Logs Agent (পুরনো) শুধু লগ পাঠায়।</div></div>
+<div class="mcq"><p>১১. CloudWatch Logs থেকে S3-এ export-এ সর্বোচ্চ কত সময় লাগতে পারে?</p><ol><li>১ সেকেন্ড</li><li>৫ মিনিট</li><li data-c="1">১২ ঘণ্টা পর্যন্ত</li><li>৭ দিন</li></ol><div class="ex">Real-time লাগলে Subscription ব্যবহার করো।</div></div>
+<div class="mcq"><p>১২. লগ real-time-এ Kinesis/Lambda-তে পাঠাতে?</p><ol><li>S3 Export</li><li data-c="1">Logs Subscription (filter)</li><li>Logs Insights</li><li>Config</li></ol><div class="ex">Subscription filter = real-time, নির্দিষ্ট pattern।</div></div>
+<div class="mcq"><p>১৩. CloudWatch Alarm-এর state কোনটা <b>নয়</b>?</p><ol><li>OK</li><li>ALARM</li><li>INSUFFICIENT_DATA</li><li data-c="1">PENDING</li></ol><div class="ex">শুধু তিনটা state: OK, ALARM, INSUFFICIENT_DATA।</div></div>
+<div class="mcq"><p>১৪. CPU &gt; ৫০% <b>AND</b> RAM &gt; ৪ GB হলে alert দিতে?</p><ol><li>Metric Stream</li><li data-c="1">Composite Alarm</li><li>Contributor Insights</li><li>CloudTrail Insights</li></ol><div class="ex">Composite Alarm-এ AND/OR শর্ত দেওয়া যায়।</div></div>
+<div class="mcq"><p>১৫. প্রতিদিন নির্দিষ্ট সময়ে Lambda চালাতে (cron)?</p><ol><li>CloudTrail</li><li>AWS Config</li><li data-c="1">EventBridge</li><li>SQS</li></ol><div class="ex">EventBridge (আগে CloudWatch Events)।</div></div>
+<div class="mcq"><p>১৬. ১০০ EC2-এর মধ্যে top 10 CPU ব্যবহারকারী বের করতে?</p><ol><li data-c="1">Contributor Insights</li><li>Lambda Insights</li><li>Container Insights</li><li>Inspector</li></ol><div class="ex">Contributor Insights = Top-N contributor।</div></div>
+<div class="mcq"><p>১৭. CloudTrail event history কত দিন থাকে?</p><ol><li>৩০ দিন</li><li data-c="1">৯০ দিন</li><li>১ বছর</li><li>চিরকাল</li></ol><div class="ex">৯০ দিন। বেশি রাখতে Trail → S3।</div></div>
+<div class="mcq"><p>১৮. CloudTrail-এ কোন event বাই ডিফল্ট <b>বন্ধ</b>?</p><ol><li>Management events</li><li data-c="1">Data events (S3 object, Lambda invoke)</li><li>Console sign-in</li><li>IAM changes</li></ol><div class="ex">Data events সংখ্যায় বিপুল, তাই default বন্ধ।</div></div>
+<div class="mcq"><p>১৯. AWS Config সম্পর্কে কোনটা সঠিক?</p><ol><li>Non-compliant কাজ আটকায়</li><li>Global সার্ভিস</li><li data-c="1">Detect করে জানায়, আটকায় না; regional</li><li>শুধু EC2 দেখে</li></ol><div class="ex">Config prevent করে না, আর regional সার্ভিস।</div></div>
+<div class="mcq"><p>২০. ECS/EKS container-এর metric ও লগ সংগ্রহ করতে?</p><ol><li>Application Insights</li><li data-c="1">Container Insights</li><li>Logs Agent</li><li>Personalize</li></ol><div class="ex">Container Insights: ECS, EKS, Kubernetes, Fargate।</div></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t25"><h2>২৫. Quick Revision Cheat Sheet</h2>
+<ul>
+<li><b>Rekognition</b> = ছবি/ভিডিওতে object, face, emotion, age, celebrity · <b>Transcribe</b> = audio → text (+PII redaction, caption) · <b>Polly</b> = text → audio (Lexicon, SSML)</li>
+<li><b>Translate</b> = অনুবাদ · <b>Lex</b> = chatbot (Alexa) · <b>Connect</b> = cloud call center · <b>Comprehend</b> = NLP/sentiment (শুধু text)</li>
+<li><b>SageMaker</b> = ML model · <b>Forecast</b> = forecasting · <b>Kendra</b> = document search · <b>Personalize</b> = recommendation · <b>Textract</b> = image → text (হাতের লেখাও)</li>
+<li>ML সার্ভিস নিজের অ্যাপে যুক্ত করতে <b>SDK</b> (যেমন boto3)।</li>
+<li><b>CloudWatch Metrics:</b> default CPU/network/disk/S3 size, <b>RAM default না</b> → Unified Agent দিয়ে custom metric। Dashboard আছে।</li>
+<li><b>Metric Streams</b> → Firehose → S3/Redshift/OpenSearch, বা Datadog/Dynatrace/New Relic/Splunk।</li>
+<li><b>Logs:</b> near real-time, default encrypted। Query = <b>Logs Insights</b>।</li>
+<li><b>S3 Export</b> = ১২ ঘণ্টা পর্যন্ত, সস্তা · <b>Subscription</b> = real-time (KDS/Firehose/Lambda), <b>Subscription Filter</b> = নির্দিষ্ট লগ, cross-account aggregation।</li>
+<li><b>Logs Agent</b> (পুরনো) = শুধু লগ · <b>Unified Agent</b> = লগ + metric (RAM)। EC2 default-এ লগ পাঠায় না, agent + IAM role লাগে।</li>
+<li><b>Alarm states:</b> OK / ALARM / INSUFFICIENT_DATA। Action: EC2 (stop/terminate/reboot/recover), ASG scale, SNS। <b>Composite</b> = AND/OR।</li>
+<li><b>EventBridge</b> (আগে CloudWatch Events) = cron schedule + event pattern। Target: Lambda, ECS task, SQS, SNS, KDS, CodePipeline।</li>
+<li><b>Container Insights</b> (ECS/EKS/K8s/Fargate) · <b>Lambda Insights</b> · <b>Contributor Insights</b> (Top-N, bitcoin mining উদাহরণ) · <b>Application Insights</b>।</li>
+<li><b>CloudTrail:</b> সব API call, default চালু, <b>৯০ দিন</b>। Management = default on · Data = default off · Insights = অস্বাভাবিক activity। দীর্ঘ রাখতে → S3 (+Athena)।</li>
+<li>Resource ডিলিট হলে প্রথমে <b>CloudTrail</b> দেখো।</li>
+<li><b>CloudTrail + EventBridge</b> = যেকোনো API call-এ action (stream না থাকলে)।</li>
+<li><b>AWS Config</b> = compliance monitor, <b>prevent করে না</b>, <b>regional</b>, multi-account aggregator, SNS notification।</li>
+<li>এক্সাম: মঙ্গলবার ৬ তারিখ রাত ১০টা · কোর্স ২০ ক্লাস।</li>
+</ul>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+</div>
+<script>
+(function(){var a=0,t=0,tot=document.querySelectorAll('.mcq').length;document.getElementById('tot').textContent=tot;
+document.querySelectorAll('.mcq').forEach(function(q){q.querySelectorAll('li').forEach(function(li){li.onclick=function(){if(q.dataset.done)return;q.dataset.done=1;t++;
+q.querySelectorAll('li').forEach(function(x){if(x.dataset.c)x.classList.add('ok')});if(li.dataset.c)a++;else li.classList.add('bad');
+q.querySelector('.ex').style.display='block';document.getElementById('sc').textContent=a;document.getElementById('score').firstChild.textContent='স্কোর: ';
+document.getElementById('score').lastChild.textContent=' সঠিক (মোট '+t+'টা উত্তর দিয়েছ)';};});});})();
+</script>
+</body>
+</html>

@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS Class 14 – Databases & Data Analytics</title>
+<style>
+:root{--b:#e8f1ff;--bb:#2563eb;--y:#fff8d6;--yb:#e0b400;--r:#ffecec;--rb:#d33}
+*{box-sizing:border-box}
+body{font-family:'Hind Siliguri','Noto Sans Bengali','Segoe UI',sans-serif;background:#f4f6fb;color:#1f2937;margin:0;line-height:1.75;font-size:17px}
+header{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;padding:30px 16px;text-align:center}
+header h1{margin:0;font-size:1.7em}header p{margin:6px 0 0;opacity:.9}
+.wrap{max-width:920px;margin:auto;padding:14px}
+.card,section{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.07);padding:18px 20px;margin:18px 0}
+h2{color:#1e3a8a;border-bottom:2px solid #e5e7eb;padding-bottom:6px;margin-top:0;font-size:1.3em}
+h3{color:#334155;font-size:1.08em;margin:16px 0 6px}
+.concept{background:var(--b);border-left:5px solid var(--bb);padding:10px 14px;border-radius:8px;margin-bottom:12px}
+.concept b.t{color:var(--bb)}
+.q{border:1px solid #e5e7eb;border-radius:10px;padding:10px 14px;margin:10px 0;background:#fafafa}
+.q.y{background:var(--y);border-color:var(--yb)}
+.red{background:var(--r);border-left:5px solid var(--rb);padding:10px 14px;border-radius:8px;margin:10px 0}
+.note{background:#ecfdf5;border-left:5px solid #10b981;padding:10px 14px;border-radius:8px;margin:10px 0}
+.legend span{display:block;margin:4px 0}
+details summary{cursor:pointer;color:#2563eb;font-weight:600;margin-top:4px}
+details[open] summary{margin-bottom:6px}
+details div{padding-left:4px}
+table{border-collapse:collapse;width:100%;font-size:.93em;display:block;overflow-x:auto;margin:8px 0}
+th,td{border:1px solid #d1d5db;padding:6px 9px;text-align:left;vertical-align:top}th{background:#eef2ff}
+pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;overflow-x:auto;font-size:.82em;line-height:1.5}
+code{font-family:Consolas,Menlo,monospace}
+p code,li code,td code{background:#eef2ff;padding:1px 5px;border-radius:4px;font-size:.9em;color:#1e3a8a}
+.top{display:inline-block;margin-top:10px;font-size:.9em;color:#64748b;text-decoration:none}
+.toc ol{columns:2;column-gap:30px;padding-left:22px}.toc a{color:#1e40af;text-decoration:none}.toc a:hover{text-decoration:underline}
+.mcq{border:1px solid #e5e7eb;border-radius:10px;padding:10px 14px;margin:12px 0}
+.mcq p{margin:0 0 6px;font-weight:600}
+.mcq ol{padding-left:0;margin:0;list-style:none}
+.mcq li{cursor:pointer;padding:7px 11px;border:1px solid #d1d5db;border-radius:8px;margin:6px 0;background:#fff}
+.mcq li:hover{background:#f1f5f9}
+.mcq li.ok{background:#dcfce7;border-color:#16a34a}.mcq li.bad{background:#fee2e2;border-color:#dc2626}
+.ex{display:none;background:#f0f9ff;border-radius:8px;padding:8px 12px;margin-top:6px;font-size:.95em}
+#score{position:sticky;top:0;background:#1e3a8a;color:#fff;padding:8px;border-radius:8px;text-align:center;z-index:5}
+.step{counter-increment:s}.steps{counter-reset:s}
+@media(max-width:640px){body{font-size:16px}.toc ol{columns:1}.card,section{padding:14px}header h1{font-size:1.35em}}
+</style>
+</head>
+<body>
+<header>
+<h1>AWS Class 14: Databases &amp; Data Analytics</h1>
+<p>RDS · Aurora · ElastiCache · DynamoDB · DocumentDB · Neptune · Keyspaces · QLDB · Timestream · Athena · Redshift · OpenSearch · EMR · QuickSight · Glue · Lake Formation · MSK</p>
+</header>
+<div class="wrap">
+
+<div class="card">
+<div class="concept">প্রতিটা topic-এ আগে ছোট করে মূল ধারণা, তারপর প্রশ্ন। প্রথমে নিজে উত্তর ভাবো, তারপর "উত্তর দেখো" তে ক্লিক করো।</div>
+<div class="legend">
+<span>🟨 হলুদ বক্স = পরীক্ষায় আসার সম্ভাবনা বেশি (শিক্ষক নিজে বলেছেন)।</span>
+<span>🟥 লাল বক্স = ক্লাসে মুখে বলতে গিয়ে যেটা একটু উল্টাপাল্টা হয়েছিল, তার সঠিক রূপ।</span>
+</div>
+<div class="note">📝 <b>পরীক্ষা নিয়ে শিক্ষকের নির্দেশনা:</b> এই সার্ভিসগুলোর খুব ডিটেইল জানার দরকার নেই। মূল বিষয় হলো <b>কোন সার্ভিস কখন ব্যবহার হয়</b> আর key-word চেনা (sub-millisecond, microsecond, data warehouse, ETL, time series)। প্রশ্নে "trillions of events" বা "billions" এর মতো সংখ্যা আসল বিষয় না। Key point (যেমন time series লাগবে কি না) দেখে উত্তর বাছাই করতে হবে। শিক্ষক বলেছেন, ক্লাসের এই ছোট ছোট overview পরীক্ষার জন্য "more than enough"।</div>
+</div>
+
+<div class="card toc"><h2>সূচিপত্র</h2><ol>
+<li><a href="#t1">AWS ডেটাবেস টাইপের ওভারভিউ</a></li>
+<li><a href="#t2">Amazon RDS (রিভিউ)</a></li>
+<li><a href="#t3">Amazon Aurora</a></li>
+<li><a href="#t4">Amazon ElastiCache</a></li>
+<li><a href="#t5">Amazon DynamoDB</a></li>
+<li><a href="#t6">Amazon S3 ডেটাবেস হিসেবে</a></li>
+<li><a href="#t7">Amazon DocumentDB</a></li>
+<li><a href="#t8">Amazon Neptune</a></li>
+<li><a href="#t9">Amazon Keyspaces</a></li>
+<li><a href="#t10">Amazon QLDB</a></li>
+<li><a href="#t11">Amazon Timestream</a></li>
+<li><a href="#t12">Amazon Athena ও Federated Query</a></li>
+<li><a href="#t13">Amazon Redshift</a></li>
+<li><a href="#t14">Amazon OpenSearch</a></li>
+<li><a href="#t15">Amazon EMR</a></li>
+<li><a href="#t16">Amazon QuickSight</a></li>
+<li><a href="#t17">AWS Glue</a></li>
+<li><a href="#t18">AWS Lake Formation</a></li>
+<li><a href="#t19">Amazon MSK বনাম Kinesis</a></li>
+<li><a href="#t20">Big Data Ingestion Pipeline</a></li>
+<li><a href="#t21">🛠️ Practical Guide (হাতে-কলমে)</a></li>
+<li><a href="#t22">📝 MCQ অনুশীলন (২০টা)</a></li>
+<li><a href="#t23">Quick Revision Cheat Sheet</a></li>
+</ol></div>
+
+<section id="t1"><h2>১. AWS ডেটাবেস টাইপের ওভারভিউ</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> AWS-এ কাজের ধরন অনুযায়ী আলাদা আলাদা ডেটাবেস আছে। দোকানের হিসাবের খাতা (transaction) এক জিনিস, আর বছরের বিক্রির বিশ্লেষণ (analytics) আরেক জিনিস।
+<table><tr><th>টাইপ</th><th>AWS সার্ভিস</th><th>কাজ</th></tr>
+<tr><td>RDBMS (SQL, OLTP)</td><td>RDS, Aurora</td><td>Transaction, JOIN ভালো</td></tr>
+<tr><td>NoSQL</td><td>DynamoDB, ElastiCache, DocumentDB, Keyspaces, Neptune</td><td>JOIN নেই, flexible schema</td></tr>
+<tr><td>Object Store</td><td>S3 (বড় অবজেক্ট), S3 Glacier (archive)</td><td>ফাইল/ব্যাকআপ</td></tr>
+<tr><td>Data Warehouse (OLAP)</td><td>Redshift, Athena, EMR</td><td>Analytics, BI</td></tr>
+<tr><td>Search</td><td>OpenSearch</td><td>Free-text, unstructured search</td></tr>
+<tr><td>Graph</td><td>Neptune</td><td>সম্পর্ক (social network)</td></tr>
+<tr><td>Time Series</td><td>Timestream</td><td>সময় ধরে ডেটা (Prometheus-এর মতো)</td></tr>
+<tr><td>Ledger</td><td>QLDB</td><td>অপরিবর্তনীয় রেকর্ড</td></tr></table></div>
+<div class="q"><b>প্রশ্ন ১:</b> OLTP মানে কী, আর কোন ধরনের ডেটাবেস এর জন্য ভালো?
+<details><summary>উত্তর দেখো</summary><div>OLTP = <b>Online Transaction Processing</b>, অর্থাৎ প্রতিদিনের ছোট ছোট transaction (অর্ডার, পেমেন্ট)। RDBMS (RDS, Aurora) এর জন্য ভালো, কারণ এগুলো <b>JOIN</b> সাপোর্ট করে।</div></details></div>
+<div class="q"><b>প্রশ্ন ২:</b> NoSQL ডেটাবেসে কি JOIN করা যায়?
+<details><summary>উত্তর দেখো</summary><div>সাধারণত না। শিক্ষক বলেছেন NoSQL-এ JOIN সম্ভব না। RDBMS JOIN-এর জন্য "great"।</div></details></div>
+<div class="q"><b>প্রশ্ন ৩:</b> S3 কে কি ডেটাবেস বলা যায়?
+<details><summary>উত্তর দেখো</summary><div>দুইভাবেই দেখা যায়। S3 একটা <b>storage service</b> (EBS, EFS এর মতো)। আবার S3-এ ডেটা <b>key-value</b> হিসেবে থাকে, তাই AWS একে <b>object storage database</b>-ও বলে।</div></details></div>
+<div class="q"><b>প্রশ্ন ৪:</b> লগিং এর ELK/EFK stack-এর "E" এর AWS বিকল্প কী? আর Prometheus-এর মতো time series DB-এর AWS বিকল্প কী?
+<details><summary>উত্তর দেখো</summary><div>E = Elasticsearch, যার AWS বিকল্প <b>Amazon OpenSearch</b>। Time series-এর জন্য <b>Amazon Timestream</b>। (Prometheus + Grafana দিয়ে monitoring হয়: Prometheus ডেটা রাখে, Grafana dashboard দেখায়।)</div></details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t2"><h2>২. Amazon RDS (রিভিউ)</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> RDS = Relational Database Service। Engine: PostgreSQL, MySQL, MariaDB, Oracle, SQL Server (আর Aurora)। Read Replica, Auto Scaling (storage), SSL/TLS, encryption, automated backup, <b>PITR</b> (Point-in-Time Restore) আর snapshot সাপোর্ট করে। <b>RDS Custom</b>-এ নিচের EC2/OS-এ ঢুকে কনফিগ করা যায়। ব্যবহার: OLTP, SQL query, transaction।</div>
+<div class="q"><b>প্রশ্ন ১:</b> RDS Custom সাধারণ RDS থেকে কোথায় আলাদা?
+<details><summary>উত্তর দেখো</summary><div>সাধারণ RDS-এ নিচের server/OS AWS manage করে, তুমি ঢুকতে পারো না। RDS Custom-এ underlying EC2 instance-এ access পাও, নিজে কনফিগার ও ম্যানেজ করতে পারো।</div></details></div>
+<div class="red">🟥 <b>ক্লাসে বলা হয়েছে:</b> "RDS-এর নরমালি সার্ভারলেস সার্ভারগুলা AWS ম্যানেজ করে।"<br>✅ <b>সঠিক:</b> RDS <b>serverless নয়</b>, এটা <b>managed</b> সার্ভিস। Instance type (যেমন db.t3.micro) তুমি বাছাই করো, কিন্তু OS/patching AWS করে। Serverless হলো Aurora Serverless। আরেকটা কথা: <b>RDS Custom শুধু Oracle আর SQL Server</b>-এর জন্য।</div>
+<div class="q y">🟨 <b>প্রশ্ন ২:</b> RDS কোন ধরনের workload-এর জন্য?
+<details><summary>উত্তর দেখো</summary><div>OLTP, অর্থাৎ SQL query আর transaction।</div></details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t3"><h2>৩. Amazon Aurora</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> AWS-এর নিজের relational DB, শুধু <b>MySQL ও PostgreSQL compatible</b>। একটা ডেটার <b>৬টা কপি, ৩টা AZ</b> জুড়ে রাখে। <b>Self-healing</b>: ডেটা নষ্ট হলে অন্য AZ থেকে নিয়ে নিজেকে ঠিক করে। আছে Aurora Serverless, Aurora Global (অন্য region-এ read replica, latency কম), ML integration (SageMaker, Comprehend), আর <b>Database Cloning</b> (snapshot restore থেকে দ্রুত)। RDS-এর চেয়ে দ্রুত।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> Aurora একটা ডেটার কয়টা কপি রাখে, কয়টা AZ-এ?
+<details><summary>উত্তর দেখো</summary><div><b>৬টা কপি, ৩টা AZ</b>-এ। একটা AZ ডাউন হলেও ডেটা বেঁচে থাকে।</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ২:</b> Production DB থেকে খুব দ্রুত একটা test DB বানাতে Aurora-তে কোনটা ব্যবহার করবে?
+<details><summary>উত্তর দেখো</summary><div><b>Aurora Database Cloning</b>। এটা snapshot নিয়ে restore করার চেয়ে দ্রুত, কারণ এটা copy-on-write পদ্ধতিতে কাজ করে: শুরুতে কপি হয় না, শুধু বদলানো অংশ আলাদা হয়।</div></details></div>
+<div class="q"><b>প্রশ্ন ৩:</b> Aurora Global কী সুবিধা দেয়?
+<details><summary>উত্তর দেখো</summary><div>অন্য region-এ read instance রাখে, তাই সারা বিশ্বের ইউজারের জন্য read latency কমে। Disaster recovery-ও ভালো হয়।</div></details></div>
+<div class="q"><b>প্রশ্ন ৪:</b> Self-healing কী?
+<details><summary>উত্তর দেখো</summary><div>ডেটা corrupt হলে Aurora অন্য AZ-এর কপি থেকে ডেটা টেনে নিজে ঠিক করে ফেলে।</div></details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t4"><h2>৪. Amazon ElastiCache</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> Managed <b>Redis (এখন Valkey-ও) / Memcached</b>। In-memory, তাই <b>sub-millisecond latency</b>। EC2-এর মতো node type বাছাই করা যায়। Redis-এ clustering, sharding, security আছে। বড় শর্ত: <b>application code পরিবর্তন করতে হয়</b>।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> ElastiCache-এর latency কোন key-word দিয়ে চিনবে?
+<details><summary>উত্তর দেখো</summary><div><b>Sub-millisecond latency</b>।</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ২:</b> প্রশ্নে বলা আছে "application code পরিবর্তন করতে কোনো সমস্যা নেই, cache লাগবে"। কোন সার্ভিস? আর যদি বলে "code বদলানো যাবে না"?
+<details><summary>উত্তর দেখো</summary><div>Code বদলানো চললে <b>ElastiCache</b>। Code বদলানো না গেলে ElastiCache না, অন্য অপশন ভাবতে হবে (যেমন DynamoDB হলে <b>DAX</b>, যা প্রায় কোনো code change ছাড়াই বসানো যায়)।</div></details></div>
+<div class="red">🟥 <b>ক্লাসে বলা হয়েছে:</b> "ElastiCache হলো managed RDS অথবা Memcached"। ট্রান্সক্রিপ্টে "Redis" এর জায়গায় "RDS" শোনা গেছে।<br>✅ <b>সঠিক:</b> ElastiCache = managed <b>Redis OSS / Valkey / Memcached</b>। RDS না।</div>
+<div class="red">🟥 <b>ক্লাসে বলা হয়েছে:</b> "ElastiCache-এ PITR করা যায়, ৩৫ দিনের window, গত রবিবার রাত ২টার ডেটা ফেরত আনা যায়।"<br>✅ <b>সঠিক:</b> ElastiCache-এ <b>PITR নেই</b>। Redis/Valkey-তে <b>backup/snapshot</b> নিয়ে সেখান থেকে নতুন cluster বানানো যায় (automatic backup retention সর্বোচ্চ ৩৫ দিন)। শিক্ষক যে "৩৫ দিনের PITR" বর্ণনা করেছেন সেটা আসলে <b>RDS/Aurora/DynamoDB</b>-এর ফিচার।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t5"><h2>৫. Amazon DynamoDB</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> Serverless NoSQL (key-value)। খুব দ্রুত। Backup আর <b>PITR ৩৫ দিন পর্যন্ত</b>। Cache-এর জন্য নিজস্ব <b>DAX</b> cluster, যা <b>microsecond latency</b> দেয়। S3-তে export করা যায়, আর এতে read capacity খরচ হয় না। Schema প্রতিটা item (row)-এ আলাদা হতে পারে, তাই "rapidly evolving schema"-র জন্য ভালো।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> ElastiCache বনাম DAX: latency key-word কী?
+<details><summary>উত্তর দেখো</summary><div>ElastiCache হলো <b>sub-millisecond</b>, DAX হলো <b>microsecond</b>।</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ২:</b> DynamoDB-এর ডেটা S3-তে export করলে কি read capacity unit খরচ হয়?
+<details><summary>উত্তর দেখো</summary><div>না। Export to S3 টেবিলের RCU খরচ করে না, তাই performance-এ সমস্যা হয় না। (শর্ত: PITR চালু থাকতে হবে।)</div></details></div>
+<div class="red">🟥 <b>ক্লাসে বলা হয়েছে:</b> "S3-তে CSV ফরম্যাটে বা যেকোনো ফরম্যাটে পাঠানো যায়।"<br>✅ <b>সঠিক:</b> DynamoDB Export to S3 শুধু <b>DynamoDB JSON</b> বা <b>Amazon Ion</b> ফরম্যাটে হয়। CSV সরাসরি হয় না। CSV লাগলে পরে Glue/Athena দিয়ে রূপান্তর করতে হবে।</div>
+<div class="q"><b>প্রশ্ন ৩:</b> "Schema per row" মানে কী?
+<details><summary>উত্তর দেখো</summary><div>SQL-এ পুরো টেবিলের একটাই schema থাকে। DynamoDB-তে প্রতিটা item-এ আলাদা attribute থাকতে পারে, schema পুরো টেবিলের উপর জোর করে বসানো থাকে না।</div></details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t6"><h2>৬. Amazon S3 ডেটাবেস হিসেবে</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> Key = ফাইলের নাম/পাথ, Value = ফাইলের কনটেন্ট। একটা object সর্বোচ্চ <b>৫ TB</b>। বড় ফাইলে <b>Multipart Upload</b> লাগে। Logging, security, encryption আছে। <b>S3 Event Notification</b> দিয়ে Lambda/SQS/SNS চালানো যায়। Static website hosting করা যায় (HTML/CSS), আর dynamic কাজের জন্য API Gateway + Lambda।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> S3 object-এর সর্বোচ্চ সাইজ কত? কখন multipart upload লাগে?
+<details><summary>উত্তর দেখো</summary><div>সর্বোচ্চ <b>৫ TB</b>। AWS-এর পরামর্শ: ১০০ MB-এর বেশি হলে multipart ব্যবহার করো। <b>৫ GB-এর বেশি হলে multipart বাধ্যতামূলক</b>, কারণ এক PUT-এ সর্বোচ্চ ৫ GB আপলোড হয়।</div></details></div>
+<div class="q"><b>প্রশ্ন ২:</b> নতুন ফাইল আপলোড হলেই একটা Lambda চালাতে চাও (শুধু create হলে)। কীভাবে?
+<details><summary>উত্তর দেখো</summary><div><b>S3 Event Notification</b>-এ event type <code>s3:ObjectCreated:*</code> দিয়ে destination হিসেবে Lambda দাও।</div></details></div>
+<div class="q"><b>প্রশ্ন ৩:</b> বছরের পর বছর রাখা থাকবে, খুব কম পড়া হবে, এমন ডেটা কোথায় রাখবে?
+<details><summary>উত্তর দেখো</summary><div><b>S3 Glacier</b> storage class-এ।</div></details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t7"><h2>৭. Amazon DocumentDB</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> <b>MongoDB-compatible</b> managed NoSQL। JSON ডেটা রাখে। ধারণা অনেকটা Aurora-র মতো: managed, highly available, replication। Storage <b>১০ GB করে বাড়ে</b> (সর্বোচ্চ ১২৮ TiB)। উপমা: RDS/Aurora যেমন MySQL/PostgreSQL-এর জন্য, DocumentDB তেমন MongoDB-এর জন্য।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> On-prem MongoDB AWS-এ managed অবস্থায় নিতে চাও। কোন সার্ভিস?
+<details><summary>উত্তর দেখো</summary><div><b>Amazon DocumentDB</b>।</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ২:</b> DocumentDB-র storage কীভাবে বাড়ে?
+<details><summary>উত্তর দেখো</summary><div>অটোমেটিক, <b>১০ GB increment</b>-এ। যেমন ১০০ GB পার হলে AWS আরও ১০ GB যোগ করে দেয়।</div></details></div>
+<div class="red">🟥 <b>ক্লাসে বলা হয়েছে:</b> "DocumentDB হলো MongoDB-র AWS implementation, totally managed এবং serverless।"<br>✅ <b>সঠিক:</b> DocumentDB আসল MongoDB না, এটা <b>MongoDB API compatible</b>। Default-এ এটা <b>instance-based</b> (instance class বাছাই করতে হয়)। এখন একটা <b>DocumentDB Serverless</b> অপশনও আছে, কিন্তু "পুরোটাই serverless" বলা ঠিক না।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t8"><h2>৮. Amazon Neptune</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> Managed <b>Graph Database</b>। Facebook/LinkedIn-এর মতো সম্পর্ক রাখার জন্য: User → Friend → Post → Like/Comment। বিলিয়ন সম্পর্ক রাখতে পারে, query <b>millisecond latency</b>-তে হয়। Multi-AZ-এ highly available, সর্বোচ্চ <b>১৫টা read replica</b>।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> Social network-এর friend-of-friend সম্পর্ক রাখতে কোন DB?
+<details><summary>উত্তর দেখো</summary><div><b>Amazon Neptune</b> (graph database)।</div></details></div>
+<div class="q"><b>প্রশ্ন ২:</b> MySQL-এ কি সম্পর্ক রাখা যায় না?
+<details><summary>উত্তর দেখো</summary><div>রাখা যায়, কিন্তু অনেক JOIN লাগে, তাই একই performance পাওয়া যায় না। Graph DB এমন কাজে অনেক দ্রুত।</div></details></div>
+<div class="q"><b>প্রশ্ন ৩:</b> Neptune-এ সর্বোচ্চ কয়টা read replica?
+<details><summary>উত্তর দেখো</summary><div><b>১৫টা</b>।</div></details></div>
+<div class="note">💡 শিক্ষকের টিপ: AWS-এর প্রায় সব managed সার্ভিস multi-AZ, highly available। কিন্তু <b>EBS একটা AZ-এ বাঁধা</b>, এটা মনে রেখো।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t9"><h2>৯. Amazon Keyspaces (for Apache Cassandra)</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> <b>Apache Cassandra-compatible</b> NoSQL distributed DB, পুরো serverless। <b>Auto scale up ও scale down</b> দুটোই হয়। Query ভাষা <b>CQL</b> (Cassandra Query Language)। Latency <b>single-digit millisecond</b>। PITR ৩৫ দিন, encryption আছে। ব্যবহার: IoT device-এর তথ্য, time-series ধরনের ডেটা।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> On-prem Cassandra ক্লাউডে নিতে চাও। কোন সার্ভিস?
+<details><summary>উত্তর দেখো</summary><div><b>Amazon Keyspaces</b>।</div></details></div>
+<div class="q"><b>প্রশ্ন ২:</b> Keyspaces-এ query ভাষা কী?
+<details><summary>উত্তর দেখো</summary><div><b>CQL</b> (Cassandra Query Language)।</div></details></div>
+<div class="q"><b>প্রশ্ন ৩:</b> DocumentDB-র storage শুধু বাড়ে। Keyspaces-এর বিশেষ সুবিধা কী?
+<details><summary>উত্তর দেখো</summary><div>Serverless হওয়ায় ডেটা কমলে <b>scale down</b>-ও হয়, প্রয়োজন অনুযায়ী বাড়ে-কমে।</div></details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t10"><h2>১০. Amazon QLDB (Quantum Ledger Database)</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> খুব সংবেদনশীল financial transaction-এর জন্য, যেখানে ডেটা বদলানো যাবে না। <b>Immutable</b>: একবার লেখা হলে মুছা বা বদলানো যায় না। প্রতিটা write <b>cryptographically verifiable</b>। <b>Centralized</b> (decentralization নেই)। Serverless। SQL-এর মতো query করা যায়।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> QLDB-র ৩টা key point কী?
+<details><summary>উত্তর দেখো</summary><div>(১) Immutable, (২) cryptographically verifiable, (৩) centralized (decentralization নেই) এবং serverless।</div></details></div>
+<div class="red">🟥 <b>ক্লাসে বলা হয়েছে:</b> "এটা AWS-managed ব্লকচেইন।"<br>✅ <b>সঠিক:</b> QLDB একটা <b>ledger database</b>। ব্লকচেইনের মতো hash-chain ব্যবহার করে, কিন্তু প্রকৃত blockchain না (blockchain-এর জন্য আলাদা সার্ভিস ছিল Amazon Managed Blockchain)।<br>⚠️ <b>বর্তমান বাস্তবতা:</b> AWS QLDB-র <b>end of support ঘোষণা করেছে (৩১ জুলাই ২০২৫)</b>। নতুন প্রজেক্টে AWS এর বদলে <b>Aurora PostgreSQL</b> সাজেস্ট করে। পুরনো প্রশ্নব্যাংকে QLDB আসতে পারে, তাই key point জেনে রাখো।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t11"><h2>১১. Amazon Timestream</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> Serverless <b>time series database</b> (Prometheus-এর মতো ধারণা)। Scale up/down হয়, দিনে <b>trillions</b> event রাখতে পারে, SQL compatible। <b>Recent ডেটা memory-তে</b> আর <b>পুরনো ডেটা cost-optimized storage</b>-এ রাখে, তাই খরচ অটোমেটিক কমে। Built-in analytics function আছে। Encryption in transit ও at rest দুটোই।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> Time series ডেটা রাখবে, আর অটোমেটিক cost optimization চাও। কোন সার্ভিস, কেন?
+<details><summary>উত্তর দেখো</summary><div><b>Timestream</b>। কারণ এটা recent ডেটা memory-তে (দ্রুত) আর পুরনো ডেটা সস্তা magnetic store-এ নিজে থেকেই সরিয়ে রাখে।</div></details></div>
+<div class="q"><b>প্রশ্ন ২:</b> Encryption in transit আর at rest-এর পার্থক্য কী?
+<details><summary>উত্তর দেখো</summary><div>At rest = Timestream-এর ভেতরে রাখা অবস্থায় encrypted। In transit = এক সার্ভিস থেকে আরেক সার্ভিসে যাওয়ার পথে encrypted।</div></details></div>
+<div class="red">🟥 <b>ক্লাসে বলা হয়েছে:</b> "মিলিয়নস অফ ইভেন্ট পার ডে।" (পরে আবার trillions-ও বলা হয়েছে।)<br>✅ <b>সঠিক:</b> AWS-এর বর্ণনা: দিনে <b>trillions of events</b>। শিক্ষকের কথাও মনে রাখো: সংখ্যা মুখস্থ জরুরি না, "time series" key-word জরুরি।<br>⚠️ <b>বর্তমান বাস্তবতা:</b> Timestream-এর দুটো রূপ আছে: <b>Timestream for LiveAnalytics</b> (ক্লাসে যেটা পড়ানো হয়েছে; ২০২৫ থেকে নতুন কাস্টমারের জন্য বন্ধ) আর <b>Timestream for InfluxDB</b> (এখন AWS যেটা সাজেস্ট করে)।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t12"><h2>১২. Amazon Athena ও Federated Query</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> S3-এ রাখা ফাইলে সরাসরি <b>SQL query</b> চালানোর serverless সার্ভিস। ফরম্যাট: CSV, JSON, ORC, Avro, Parquet। দাম: <b>প্রতি TB scan-এ $5</b>। Dashboard বানাতে <b>QuickSight</b>। VPC Flow Logs, ELB logs, CloudTrail logs analysis-এ খুব কাজে লাগে।<br><b>Federated Query:</b> এক জায়গা (Athena) থেকে RDS, Aurora, DynamoDB, DocumentDB, on-prem ইত্যাদি সব জায়গায় SQL চালানো। এর জন্য <b>Lambda-তে চলা Data Source Connector</b> লাগে।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> Athena-র দাম কিসের উপর?
+<details><summary>উত্তর দেখো</summary><div>যত ডেটা scan করে তার উপর: <b>$5 প্রতি TB</b>। তাই Parquet (columnar) + compression + partition ব্যবহার করলে খরচ কমে।</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ২:</b> Athena Federated Query চালাতে কী লাগে, আর সেটা কোথায় চলে?
+<details><summary>উত্তর দেখো</summary><div>একটা <b>Data Source Connector</b> লাগে, যেটা <b>AWS Lambda function</b>-এ চলে।</div></details></div>
+<div class="q"><b>প্রশ্ন ৩:</b> "Federation" বলতে কী বোঝায়? শিক্ষক কোন সার্ভিসের উদাহরণ দিয়েছেন?
+<details><summary>উত্তর দেখো</summary><div>এক জায়গা থেকে অনেক কিছু access করা। উদাহরণ <b>Amazon Cognito</b>: Google, Facebook ইত্যাদি provider দিয়ে sign-up/login করা যায়। একইভাবে Athena এক জায়গা থেকে অনেক data source query করে।</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ৪:</b> "আমার account-এর সব API call (কে bucket মুছেছে, কে টেবিল বানিয়েছে) দেখতে চাই।" কোন সার্ভিস?
+<details><summary>উত্তর দেখো</summary><div><b>AWS CloudTrail</b>। শিক্ষক বলেছেন এটা পরীক্ষায় খুব আসে। CloudTrail logs আবার Athena দিয়ে analyze করা যায়।</div></details></div>
+<div class="q"><b>প্রশ্ন ৫:</b> VPC Flow Logs কী?
+<details><summary>উত্তর দেখো</summary><div>VPC হলো তোমার account-এর ভেতরে একটা আলাদা (isolated) নেটওয়ার্ক, যেখানে EC2 থাকে। Flow Logs সেই নেটওয়ার্কে আসা-যাওয়া করা traffic-এর লগ রাখে: কোন traffic, কখন, কোথা থেকে।</div></details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t13"><h2>১৩. Amazon Redshift</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> <b>Data Warehouse</b>, অর্থাৎ <b>OLAP</b> (Online Analytical Processing)। <b>Columnar storage</b>, parallel query engine (MPP), petabyte স্কেল, অন্য warehouse-এর চেয়ে প্রায় ১০ গুণ দ্রুত বলে দাবি। SQL দিয়ে query হয়।
+<table><tr><th></th><th>Athena</th><th>Redshift</th></tr>
+<tr><td>ধরন</td><td>Serverless, ad-hoc query</td><td>ডেডিকেটেড data warehouse</td></tr>
+<tr><td>কখন</td><td>S3-এ মাঝে মাঝে query</td><td>বড় ডেটা, intensive aggregation/JOIN, BI</td></tr>
+<tr><td>দাম</td><td>প্রতি TB scan</td><td>প্রতি node-hour (বা Serverless RPU)</td></tr>
+<tr><td>গতি</td><td>ভালো</td><td>জটিল query-তে আরও দ্রুত</td></tr></table></div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> প্রশ্নে "data warehousing" বা "analytics/OLAP" শব্দ দেখলে কোন সার্ভিস?
+<details><summary>উত্তর দেখো</summary><div><b>Amazon Redshift</b>।</div></details></div>
+<div class="red">🟥 <b>ক্লাসে বলা হয়েছে:</b> প্রথমে "RDS/Aurora হলো OLAP আর Redshift হলো OLTP", পরে শিক্ষক নিজে "সরি উল্টা বললাম" বলে ঠিক করেছেন।<br>✅ <b>সঠিক:</b> RDS/Aurora = <b>OLTP</b> (transaction)। Redshift = <b>OLAP</b> (analytics)।</div>
+<div class="red">🟥 <b>ক্লাসে বলা হয়েছে:</b> "Redshift JOIN আর aggregation সাপোর্ট করে, যেটা Athena করে না।"<br>✅ <b>সঠিক:</b> Athena-ও <b>JOIN আর aggregation (GROUP BY, SUM) পুরোপুরি সাপোর্ট করে</b> (এটা Trino/Presto engine)। পার্থক্য হলো খুব বড় ও জটিল, বারবার চলা analytics-এ Redshift বেশি দ্রুত আর স্থির performance দেয়। মূল কথা ঠিক আছে: intensive aggregation হলে Redshift।</div>
+<div class="q y">🟨 <b>প্রশ্ন ২:</b> Single-AZ Redshift-এ disaster recovery কীভাবে করবে?
+<details><summary>উত্তর দেখো</summary><div><b>Snapshot</b> নিয়ে। Snapshot automate করা যায়, আর অন্য region-এ অটো কপি করা যায় (যেমন Mumbai-র warehouse-এর snapshot প্রতি শুক্রবার Japan region-এ)। Multi-AZ Redshift নিলে একটা AZ ডাউন হলেও চলবে।</div></details></div>
+<div class="q"><b>প্রশ্ন ৩:</b> Columnar storage কেন analytics-এ দ্রুত?
+<details><summary>উত্তর দেখো</summary><div>Analytics-এ সাধারণত কয়েকটা কলাম পড়তে হয় (যেমন শুধু "price" এর SUM)। Columnar হলে শুধু সেই কলাম disk থেকে পড়ে, পুরো row পড়তে হয় না। Compression-ও ভালো হয়।</div></details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t14"><h2>১৪. Amazon OpenSearch</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> আগের নাম <b>Amazon Elasticsearch Service</b>, লাইসেন্স সমস্যার কারণে নাম বদলে OpenSearch। <b>Partial/যেকোনো field দিয়ে search</b> করা যায় (DynamoDB-তে শুধু primary key/index দিয়ে)। Managed cluster আর <b>Serverless</b> দুটো মোড আছে। SQL সাপোর্ট আর built-in dashboard আছে। Security: Cognito, IAM, KMS, TLS।<br>ডেটা আসে: Kinesis Data Firehose, AWS IoT Core, CloudWatch Logs ইত্যাদি থেকে।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> DynamoDB-র ডেটায় partial search করতে চাও। Architecture কী?
+<details><summary>উত্তর দেখো</summary><div>DynamoDB → <b>DynamoDB Streams</b> → <b>Lambda</b> → OpenSearch-এ ডেটা পাঠাও। App OpenSearch-এ partial search করে item ID পায়, তারপর DynamoDB থেকে সেই নির্দিষ্ট item নিয়ে আসে।</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ২:</b> CloudWatch Logs থেকে OpenSearch-এ real-time আর near real-time পাঠানোর পার্থক্য কী?
+<details><summary>উত্তর দেখো</summary><div><b>Real-time:</b> CloudWatch Logs → Subscription Filter → <b>Lambda</b> → OpenSearch।<br><b>Near real-time:</b> CloudWatch Logs → Subscription Filter → <b>Kinesis Data Firehose</b> → OpenSearch।</div></details></div>
+<div class="q"><b>প্রশ্ন ৩:</b> Kinesis Data Streams থেকে OpenSearch-এ কীভাবে?
+<details><summary>উত্তর দেখো</summary><div>Near real-time: KDS → Firehose (চাইলে মাঝে Lambda দিয়ে ডেটা transform) → OpenSearch। Real-time: KDS → Lambda → OpenSearch।</div></details></div>
+<div class="red">🟥 <b>নোট (ট্রান্সক্রিপশন ও নাম):</b> ক্লাসে "কাইনেসিস ডেটা ফায়ারহাউস / ফায়ারহোস" বলা হয়েছে।<br>✅ <b>সঠিক:</b> নাম ছিল <b>Kinesis Data Firehose</b>, আর ২০২৪ থেকে নতুন নাম <b>Amazon Data Firehose</b>। একই সার্ভিস। IoT-এর পুরো নাম <b>AWS IoT Core</b>।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t15"><h2>১৫. Amazon EMR (Elastic MapReduce)</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> ক্লাউডে <b>Hadoop cluster</b>। শত শত EC2 instance চলে। Apache Spark, HBase, Presto, Flink সাথে বান্ডেল হয়ে আসে। Provisioning, কনফিগ, auto scaling EMR নিজে করে। On-Demand আর <b>Spot instance</b> দুটোই ব্যবহার করা যায়, Spot দিয়ে খরচ অনেক কমে। ব্যবহার: data processing, ML, web indexing, big data।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> On-prem Hadoop/big data ক্লাউডে নিতে চাও। কোন সার্ভিস?
+<details><summary>উত্তর দেখো</summary><div><b>Amazon EMR</b>।</div></details></div>
+<div class="q"><b>প্রশ্ন ২:</b> EMR-এ খরচ কমাতে কোন instance?
+<details><summary>উত্তর দেখো</summary><div><b>Spot Instance</b>। তবে যেকোনো সময় instance হারানোর ঝুঁকি আছে।</div></details></div>
+<div class="red">🟥 <b>ক্লাসে বলা হয়েছে:</b> "EMR serverless না।" আর "Spot price-এ কেউ বেশি bid দিলে instance হারাবে।"<br>✅ <b>সঠিক:</b> EMR on EC2 serverless না, কিন্তু এখন <b>EMR Serverless</b> অপশনও আছে। আর Spot-এ <b>২০১৭ থেকে bidding নেই</b>। AWS-এর capacity দরকার হলে instance ফেরত নেয়, আর <b>২ মিনিট আগে সতর্কবার্তা</b> দেয়।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t16"><h2>১৬. Amazon QuickSight</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> AWS-এর <b>BI/dashboard</b> সার্ভিস, Grafana-র মতো। বাড়তি সুবিধা: <b>ML-powered</b> আর <b>Business Intelligence</b>। <b>SPICE engine</b> = in-memory দ্রুত computation, তবে ডেটা আগে QuickSight-এ <b>import</b> করতে হয়। <b>Enterprise edition</b>-এ <b>column-level security</b> (CLS) আর row-level security। QuickSight-এর নিজের user/group থাকে (IAM user না)। Dashboard শেয়ার করলে user শুধু সেই dashboard-এর ডেটা দেখে।<br>Data source: RDS, Aurora, Redshift, Athena, S3, OpenSearch, Timestream, Salesforce, Jira, Teradata, on-prem (JDBC), আর সরাসরি ফাইল (CSV, Excel ইত্যাদি)।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> SPICE ব্যবহার করার শর্ত কী?
+<details><summary>উত্তর দেখো</summary><div>ডেটা আগে QuickSight-এ <b>import</b> করতে হবে। Direct query মোডে SPICE-এর in-memory সুবিধা পাওয়া যায় না।</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ২:</b> একটা নির্দিষ্ট কলাম কিছু ইউজারের জন্য লুকাতে চাও। কী লাগবে?
+<details><summary>উত্তর দেখো</summary><div><b>Enterprise edition</b>-এর <b>Column-Level Security</b>।</div></details></div>
+<div class="q"><b>প্রশ্ন ৩:</b> ১০ জন user, টিম A-র ৫ জন dashboard A আর টিম B-র ৫ জন dashboard B দেখবে। কীভাবে?
+<details><summary>উত্তর দেখো</summary><div>QuickSight-এর নিজস্ব users/groups বানিয়ে প্রতিটা dashboard আলাদা গ্রুপের সাথে share করো। কেউ অন্য dashboard-এর underlying ডেটা দেখতে পারবে না।</div></details></div>
+<div class="q"><b>প্রশ্ন ৪:</b> On-prem DB থেকে QuickSight-এ ডেটা আনতে কী লাগবে?
+<details><summary>উত্তর দেখো</summary><div><b>JDBC connection</b>।</div></details></div>
+<div class="note">ℹ️ ২০২৫ থেকে QuickSight নতুন <b>Amazon Quick Suite</b>-এর অংশ (নাম Amazon Quick Sight)। ধারণা একই আছে।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t17"><h2>১৭. AWS Glue</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> Managed, serverless <b>ETL</b>: <b>E</b>xtract (S3/RDS/DynamoDB থেকে আনা) → <b>T</b>ransform (পরিষ্কার, কাটছাঁট, ফরম্যাট বদল) → <b>L</b>oad (Redshift/S3-এ রাখা)।
+<ul style="margin:4px 0"><li><b>Glue Data Catalog</b> + <b>Crawler</b>: অনেক source-এর metadata (table schema) এক জায়গায়। Athena, Redshift Spectrum, EMR এটা ব্যবহার করে।</li>
+<li><b>Job Bookmarks</b>: পুরনো ডেটা আবার process হওয়া আটকায়।</li>
+<li><b>Glue DataBrew</b>: ডেটা clean/normalize, আগে থেকে বানানো transformation দিয়ে।</li>
+<li><b>Glue Studio</b>: GUI দিয়ে ETL job বানানো।</li></ul></div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> S3-এর CSV (row-based) ফাইল <b>Parquet</b> (columnar)-এ রূপান্তর করতে চাও। Architecture কী?
+<details><summary>উত্তর দেখো</summary><div>S3-এ CSV আসে → S3 Event (বা EventBridge) → <b>Lambda</b> → <b>Glue ETL job</b> ট্রিগার → Glue CSV পড়ে Parquet-এ রূপান্তর করে → আরেকটা S3 bucket-এ রাখে → <b>Athena</b> দিয়ে query (columnar হওয়ায় দ্রুত ও সস্তা)।</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ২:</b> Glue Job Bookmark কী সমস্যা সমাধান করে?
+<details><summary>উত্তর দেখো</summary><div>একই ডেটা বারবার process হওয়া (reprocessing/duplicate) আটকায়। আগে কোন ডেটা process হয়েছে সেটা মনে রাখে।</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ৩:</b> অনেক source (S3, RDS, DynamoDB, JDBC) থেকে metadata এক জায়গায় আনতে কী লাগে?
+<details><summary>উত্তর দেখো</summary><div><b>Glue Data Catalog</b>। এর জন্য <b>Glue Crawler</b> source-গুলো স্ক্যান করে table/schema তৈরি করে। এরপর Athena, Redshift, EMR দিয়ে data discovery আর query করা যায়।</div></details></div>
+<div class="q"><b>প্রশ্ন ৪:</b> DataBrew আর Glue Studio কী?
+<details><summary>উত্তর দেখো</summary><div>DataBrew দিয়ে ডেটা clean/normalize করা হয় (code ছাড়া)। Glue Studio হলো ETL-এর GUI।</div></details></div>
+<div class="red">🟥 <b>ট্রান্সক্রিপশন নোট:</b> ক্লাসে কোথাও "ব্লু", "এডবএস গ্রুপ" বা "ডেটা ক্যাটালগ" শোনা গেছে।<br>✅ <b>সঠিক:</b> সবগুলো <b>AWS Glue</b> আর <b>AWS Glue Data Catalog</b> বোঝায়। DataBrew-র অফিসিয়াল নাম <b>AWS Glue DataBrew</b>।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t18"><h2>১৮. AWS Lake Formation</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> <b>Data Lake</b> = সব ডেটা analytics-এর জন্য এক জায়গায় (S3-এ)। শিক্ষকের গল্প: ৫০টা data source → Athena → QuickSight → App। প্রতিটা লেভেলে আলাদা permission দেওয়া ঝামেলা। Lake Formation <b>এক জায়গা থেকে centralized permission</b> দেয়, <b>row ও column level</b>-এ (fine-grained)। Data collect, clean, move, catalog, deduplicate এর মতো manual কাজগুলো নিজে করে। Blueprint দিয়ে S3/RDS/Aurora থেকে ingest হয়। ভেতরে <b>AWS Glue-এর উপর তৈরি</b>, কিন্তু Glue আলাদা করে manage করতে হয় না।</div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> Data lake-এ row/column level-এ centralized access control চাই। কোন সার্ভিস?
+<details><summary>উত্তর দেখো</summary><div><b>AWS Lake Formation</b>।</div></details></div>
+<div class="q"><b>প্রশ্ন ২:</b> Lake Formation-এর ডেটা কোথায় থাকে, আর এটা কিসের উপর তৈরি?
+<details><summary>উত্তর দেখো</summary><div>ডেটা থাকে <b>S3</b>-এ। এটা <b>AWS Glue</b>-এর উপর তৈরি।</div></details></div>
+<div class="q"><b>প্রশ্ন ৩:</b> Data lake চালু হতে কত সময় লাগে?
+<details><summary>উত্তর দেখো</summary><div>শিক্ষকের কথায় সেটআপ সহজ, <b>কয়েক দিনের মধ্যেই</b> পুরো architecture চালু করা যায় (manual পদ্ধতিতে মাস লেগে যেত)।</div></details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t19"><h2>১৯. Amazon MSK বনাম Kinesis</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> MSK = <b>Managed Streaming for Apache Kafka</b>। Kafka নিজে manage করা কঠিন, তাই AWS করে দেয়। Serverless অপশনও আছে।
+<table><tr><th></th><th>Kinesis Data Streams</th><th>MSK</th></tr>
+<tr><td>কখন</td><td>AWS-native, আরও managed</td><td>আগে থেকে Kafka আছে, AWS-এ নিতে চাও</td></tr>
+<tr><td>Message size</td><td>১ MB (ক্লাস/পরীক্ষার তথ্য)</td><td>Default ১ MB, configurable (যেমন ১০ MB)</td></tr></table></div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> On-prem Kafka AWS-এ নিতে চাও। কোন সার্ভিস?
+<details><summary>উত্তর দেখো</summary><div><b>Amazon MSK</b>।</div></details></div>
+<div class="q y">🟨 <b>প্রশ্ন ২:</b> ১ MB-এর বেশি (যেমন ১০ MB) message stream করতে হবে। কোনটা?
+<details><summary>উত্তর দেখো</summary><div><b>MSK</b>, কারণ এখানে message size configure করা যায়। Kinesis-এর ক্লাসিক limit ১ MB।</div></details></div>
+<div class="red">🟥 <b>বর্তমান বাস্তবতা:</b> ক্লাসে বলা হয়েছে Kinesis-এর limit ১ MB। এটা পরীক্ষার ক্লাসিক উত্তর। তবে ২০২৫-এ AWS Kinesis Data Streams-এ বড় record (সর্বোচ্চ ১০ MiB) সাপোর্ট যোগ করেছে বলে ঘোষণা দিয়েছে। পরীক্ষায় "১ MB-এর বেশি → MSK" ধরেই উত্তর দাও, আর বাস্তব কাজে AWS docs দেখে নিও।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t20"><h2>২০. Big Data Ingestion Pipeline (পুরো Architecture)</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> চাহিদা: পুরো serverless, real-time, ডেটা transform, query, dashboard, আর report S3-এ।
+<pre>IoT Devices (লক্ষ লক্ষ)
+   ↓
+AWS IoT Core           ← সব ডিভাইসের ডেটা কেন্দ্রে আসে
+   ↓
+Kinesis Data Streams   ← ingest (real-time)
+   ↓
+Data Firehose (+ Lambda transform, প্রতি ১ মিনিটে batch)
+   ↓
+S3 (ingestion bucket)
+   ↓  (S3 Event → [SQS ঐচ্ছিক] → Lambda)
+Lambda → Athena কে বলে "এই bucket/prefix-এর ডেটা query করো"
+   ↓
+Athena query → ফলাফল আরেকটা S3 (reporting bucket)
+   ↓
+QuickSight (dashboard)   অথবা   Redshift (warehouse) → QuickSight</pre></div>
+<div class="q y">🟨 <b>প্রশ্ন ১:</b> এই pipeline-এ ডেটা transform কোথায় হয়?
+<details><summary>উত্তর দেখো</summary><div><b>Firehose + Lambda</b>-তে। শিক্ষকের কথায় Firehose আর Lambda "hand to hand" যায়।</div></details></div>
+<div class="q"><b>প্রশ্ন ২:</b> S3 আর Lambda-র মাঝে SQS কি বাধ্যতামূলক?
+<details><summary>উত্তর দেখো</summary><div>না, ঐচ্ছিক। S3 Event সরাসরি Lambda চালাতে পারে। SQS দিলে buffer আর retry সুবিধা পাওয়া যায়।</div></details></div>
+<div class="q"><b>প্রশ্ন ৩:</b> লক্ষ IoT device-এর ডেটা প্রথমে কোথায় জমা হয়?
+<details><summary>উত্তর দেখো</summary><div><b>AWS IoT Core</b>।</div></details></div>
+<div class="q"><b>প্রশ্ন ৪:</b> আরও ডেডিকেটেড analytics লাগলে শেষ ধাপে কী যোগ হয়?
+<details><summary>উত্তর দেখো</summary><div>S3 → <b>Redshift</b> (data warehouse) → QuickSight।</div></details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t21"><h2>২১. 🛠️ Practical Guide (হাতে-কলমে)</h2>
+<div class="concept"><b class="t">মূল ধারণা:</b> এই ক্লাস মূলত theory ছিল। নিচের ল্যাবগুলো ক্লাসের ধারণা (Athena, Glue Parquet, DynamoDB export, Aurora clone) নিজে করে দেখার জন্য। কিছু উদাহরণ আমার যোগ করা। ⚠️ ল্যাব শেষে resource ডিলিট করো, না হলে বিল আসবে।</div>
+
+<h3>ল্যাব ১: Athena দিয়ে S3-এর CSV-তে SQL</h3>
+<ol>
+<li>নিচের মতো একটা <code>sales.csv</code> বানাও আর S3-এ আপলোড করো: <code>s3://my-lab-bucket/sales/sales.csv</code></li>
+<li>Athena console → Settings → <b>Query result location</b> দাও (যেমন <code>s3://my-lab-bucket/athena-results/</code>)। এটা না দিলে query চলবে না।</li>
+<li>Query editor-এ নিচের SQL চালাও।</li></ol>
+<pre>-- sales.csv
+order_id,city,product,price
+1,Dhaka,Laptop,85000
+2,Chattogram,Mouse,800
+3,Dhaka,Keyboard,1500
+
+CREATE DATABASE labdb;
+
+CREATE EXTERNAL TABLE labdb.sales (
+  order_id INT, city STRING, product STRING, price INT)
+ROW FORMAT DELIMITED FIELDS TERMINATED BY ','
+LOCATION 's3://my-lab-bucket/sales/'
+TBLPROPERTIES ('skip.header.line.count'='1');
+
+-- Aggregation (Athena-ও GROUP BY পারে!)
+SELECT city, SUM(price) AS total FROM labdb.sales GROUP BY city;</pre>
+<p>✅ ফলাফল: Dhaka = 86500, Chattogram = 800। নিচে "Data scanned" দেখো, এটার উপরেই বিল হয় ($5/TB)।</p>
+
+<h3>ল্যাব ২: CSV থেকে Parquet (খরচ কমানো), Athena CTAS দিয়ে</h3>
+<p>ক্লাসে Glue দিয়ে Parquet রূপান্তর দেখানো হয়েছে। ছোট কাজে Athena-র CTAS দিয়েও একই জিনিস করা যায় (আমার যোগ করা উদাহরণ):</p>
+<pre>CREATE TABLE labdb.sales_parquet
+WITH (format = 'PARQUET',
+      external_location = 's3://my-lab-bucket/sales-parquet/')
+AS SELECT * FROM labdb.sales;
+
+SELECT city, SUM(price) FROM labdb.sales_parquet GROUP BY city;</pre>
+<p>দুটো query-র "Data scanned" তুলনা করো। Parquet-এ কম scan হবে, কারণ এটা columnar।</p>
+
+<h3>ল্যাব ৩: Glue Crawler দিয়ে Data Catalog</h3>
+<ol><li>Glue console → <b>Crawlers → Create crawler</b>।</li>
+<li>Data source: <code>s3://my-lab-bucket/sales/</code>।</li>
+<li>IAM role: নতুন বানাও (যেমন <code>AWSGlueServiceRole-lab</code>), যার S3 read permission থাকবে।</li>
+<li>Target database: <code>labdb</code> → Run crawler।</li>
+<li>Glue → Data Catalog → Tables-এ নতুন টেবিল আসবে, schema crawler নিজেই বুঝে নেবে। এখন Athena থেকে সরাসরি query করা যাবে।</li></ol>
+
+<h3>ল্যাব ৪: DynamoDB টেবিল S3-এ Export (CLI)</h3>
+<pre># ১) PITR চালু করো (export-এর শর্ত)
+aws dynamodb update-continuous-backups --table-name Orders \
+  --point-in-time-recovery-specification PointInTimeRecoveryEnabled=true
+
+# ২) Export (RCU খরচ হবে না)
+aws dynamodb export-table-to-point-in-time \
+  --table-arn arn:aws:dynamodb:ap-south-1:111122223333:table/Orders \
+  --s3-bucket my-lab-bucket --s3-prefix ddb-export/ \
+  --export-format DYNAMODB_JSON</pre>
+
+<h3>ল্যাব ৫: Aurora Database Cloning (CLI)</h3>
+<pre># copy-on-write clone (দ্রুত test DB)
+aws rds restore-db-cluster-to-point-in-time \
+  --source-db-cluster-identifier prod-aurora \
+  --db-cluster-identifier test-clone \
+  --restore-type copy-on-write --use-latest-restorable-time
+
+# clone cluster-এ একটা instance লাগবে
+aws rds create-db-instance --db-instance-identifier test-clone-1 \
+  --db-cluster-identifier test-clone --engine aurora-mysql \
+  --db-instance-class db.t3.medium</pre>
+<div class="q"><b>প্রশ্ন ১:</b> Athena-তে query চালানোর আগে কোন setting না দিলে error আসে?
+<details><summary>উত্তর দেখো</summary><div><b>Query result location</b> (S3 path)। Athena ফলাফল S3-এ লেখে।</div></details></div>
+<div class="q"><b>প্রশ্ন ২:</b> Parquet-এ রূপান্তর করার পর Athena-র খরচ কেন কমে?
+<details><summary>উত্তর দেখো</summary><div>Columnar হওয়ায় শুধু দরকারি কলাম আর compressed ডেটা scan হয়। কম TB scan মানে কম বিল।</div></details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t22"><h2>২২. 📝 MCQ অনুশীলন (২০টা)</h2>
+<div id="score">স্কোর: <span id="sc">0</span> / <span id="tot">0</span> উত্তর দেওয়া হয়েছে</div>
+<div class="concept">অপশনে ক্লিক করো। সঠিক উত্তর সবুজ হবে, ভুল হলে লাল হবে, সাথে ব্যাখ্যা দেখাবে।</div>
+
+<div class="mcq"><p>১. MongoDB-compatible managed ডেটাবেস কোনটা?</p><ol><li>Neptune</li><li data-c="1">DocumentDB</li><li>Keyspaces</li><li>Timestream</li></ol><div class="ex">DocumentDB = MongoDB compatible। Keyspaces = Cassandra, Neptune = Graph।</div></div>
+<div class="mcq"><p>২. Microsecond read latency-র জন্য DynamoDB-র সাথে কী ব্যবহার করবে?</p><ol><li>ElastiCache</li><li>CloudFront</li><li data-c="1">DAX</li><li>Redshift</li></ol><div class="ex">DAX = DynamoDB Accelerator, microsecond latency।</div></div>
+<div class="mcq"><p>৩. Aurora একটা ডেটার কয়টা কপি রাখে?</p><ol><li>৩টা, ২ AZ-এ</li><li data-c="1">৬টা, ৩ AZ-এ</li><li>২টা, ১ AZ-এ</li><li>১৫টা</li></ol><div class="ex">৬ কপি, ৩ AZ জুড়ে।</div></div>
+<div class="mcq"><p>৪. "Data warehouse, OLAP, petabyte scale analytics" শুনলে কোন সার্ভিস?</p><ol><li>RDS</li><li>DynamoDB</li><li data-c="1">Redshift</li><li>ElastiCache</li></ol><div class="ex">Redshift = data warehouse (OLAP), columnar।</div></div>
+<div class="mcq"><p>৫. S3-এ রাখা ফাইলে serverless ভাবে SQL query চালানোর সার্ভিস কোনটা?</p><ol><li data-c="1">Athena</li><li>Glue</li><li>EMR</li><li>QuickSight</li></ol><div class="ex">Athena, দাম $5 প্রতি TB scan।</div></div>
+<div class="mcq"><p>৬. Athena Federated Query-র connector কোথায় চলে?</p><ol><li>EC2</li><li data-c="1">Lambda</li><li>ECS</li><li>Glue</li></ol><div class="ex">Data source connector Lambda function-এ চলে।</div></div>
+<div class="mcq"><p>৭. Social network-এর সম্পর্ক (friend, like, comment) রাখার জন্য সেরা DB কোনটা?</p><ol><li>Redshift</li><li>Timestream</li><li data-c="1">Neptune</li><li>QLDB</li></ol><div class="ex">Neptune = graph database।</div></div>
+<div class="mcq"><p>৮. On-prem Apache Cassandra ক্লাউডে নিতে কোনটা?</p><ol><li>DocumentDB</li><li data-c="1">Keyspaces</li><li>DynamoDB</li><li>MSK</li></ol><div class="ex">Keyspaces, CQL ব্যবহার করে।</div></div>
+<div class="mcq"><p>৯. Immutable, cryptographically verifiable, centralized ledger কোনটা?</p><ol><li data-c="1">QLDB</li><li>Aurora</li><li>Neptune</li><li>Managed Blockchain</li></ol><div class="ex">QLDB। (AWS ২০২৫-এ end of support ঘোষণা করেছে, কিন্তু পরীক্ষার key-word জানো।)</div></div>
+<div class="mcq"><p>১০. IoT sensor-এর time series ডেটা, অটো cost optimization সহ। কোনটা?</p><ol><li>RDS</li><li data-c="1">Timestream</li><li>Neptune</li><li>S3 Glacier</li></ol><div class="ex">Timestream: recent ডেটা memory-তে, পুরনো ডেটা সস্তা storage-এ।</div></div>
+<div class="mcq"><p>১১. ElastiCache-এর key শর্ত কোনটা?</p><ol><li>শুধু MySQL-এর সাথে চলে</li><li data-c="1">Application code পরিবর্তন লাগে</li><li>Microsecond latency</li><li>Serverless-only</li></ol><div class="ex">ElastiCache ব্যবহার করতে app-এ caching logic লিখতে হয়। Latency sub-millisecond।</div></div>
+<div class="mcq"><p>১২. S3-এর CSV ফাইলকে Parquet-এ ETL করতে কোন সার্ভিস?</p><ol><li data-c="1">AWS Glue</li><li>Athena only</li><li>QuickSight</li><li>OpenSearch</li></ol><div class="ex">Glue = managed ETL।</div></div>
+<div class="mcq"><p>১৩. Glue-তে একই ডেটা বারবার process হওয়া আটকায় কোনটা?</p><ol><li>Crawler</li><li>DataBrew</li><li data-c="1">Job Bookmarks</li><li>Glue Studio</li></ol><div class="ex">Job Bookmark আগে process হওয়া ডেটা মনে রাখে।</div></div>
+<div class="mcq"><p>১৪. QuickSight-এ column-level security কোন edition-এ পাওয়া যায়?</p><ol><li>Standard</li><li data-c="1">Enterprise</li><li>Free</li><li>সব edition-এ</li></ol><div class="ex">Enterprise edition।</div></div>
+<div class="mcq"><p>১৫. QuickSight-এর SPICE engine ব্যবহারের শর্ত কী?</p><ol><li>Redshift লাগবে</li><li data-c="1">ডেটা QuickSight-এ import করতে হবে</li><li>Lambda লাগবে</li><li>VPC লাগবে</li></ol><div class="ex">SPICE হলো in-memory, তাই ডেটা import করতে হয়।</div></div>
+<div class="mcq"><p>১৬. CloudWatch Logs থেকে OpenSearch-এ <b>near real-time</b> পাঠাতে কী ব্যবহার করবে?</p><ol><li>Lambda</li><li data-c="1">Data (Kinesis) Firehose</li><li>SQS</li><li>Glue</li></ol><div class="ex">Near real-time মানে Firehose। Real-time হলে Lambda।</div></div>
+<div class="mcq"><p>১৭. On-prem Hadoop/Spark cluster AWS-এ নিতে কোনটা?</p><ol><li>Glue</li><li data-c="1">EMR</li><li>Redshift</li><li>Athena</li></ol><div class="ex">EMR = Elastic MapReduce (Hadoop)।</div></div>
+<div class="mcq"><p>১৮. Data lake-এ row/column-level centralized permission দেয় কোনটা?</p><ol><li>IAM only</li><li>QuickSight</li><li data-c="1">Lake Formation</li><li>Glue DataBrew</li></ol><div class="ex">Lake Formation, যা Glue-এর উপর তৈরি।</div></div>
+<div class="mcq"><p>১৯. ১০ MB message stream করতে হবে, Kafka ইতিমধ্যে ব্যবহার করছ। কোনটা?</p><ol><li>Kinesis Data Streams</li><li>SQS</li><li data-c="1">Amazon MSK</li><li>SNS</li></ol><div class="ex">MSK-এ message size configurable।</div></div>
+<div class="mcq"><p>২০. DynamoDB-র Point-in-Time Recovery কত দিন পর্যন্ত?</p><ol><li>৭ দিন</li><li>১৪ দিন</li><li data-c="1">৩৫ দিন</li><li>৯০ দিন</li></ol><div class="ex">৩৫ দিন (RDS-এর automated backup-ও সর্বোচ্চ ৩৫ দিন)।</div></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t23"><h2>২৩. Quick Revision Cheat Sheet</h2>
+<ul>
+<li><b>OLTP</b> (transaction) → RDS, Aurora · <b>OLAP</b> (analytics) → Redshift</li>
+<li><b>RDS:</b> PostgreSQL/MySQL/MariaDB/Oracle/SQL Server, read replica, PITR, snapshot. RDS Custom (Oracle/SQL Server) দিয়ে OS access।</li>
+<li><b>Aurora:</b> শুধু MySQL/PostgreSQL, ৬ কপি/৩ AZ, self-healing, Serverless, Global, ML integration, <b>Cloning &gt; snapshot restore (দ্রুত)</b>।</li>
+<li><b>ElastiCache:</b> Redis/Valkey/Memcached, <b>sub-millisecond</b>, <b>app code change লাগে</b>, PITR নেই (backup/snapshot আছে)।</li>
+<li><b>DynamoDB:</b> serverless NoSQL, PITR ৩৫ দিন, <b>DAX = microsecond</b>, S3 export (RCU খরচ নেই, DynamoDB JSON/Ion)।</li>
+<li><b>S3:</b> key-value, object সর্বোচ্চ <b>৫ TB</b>, &gt;৫ GB হলে multipart বাধ্যতামূলক, Event Notification, static website। Archive → Glacier।</li>
+<li><b>DocumentDB</b> = MongoDB compatible, storage <b>১০ GB increment</b>-এ বাড়ে।</li>
+<li><b>Neptune</b> = Graph, ১৫ read replica, ms latency।</li>
+<li><b>Keyspaces</b> = Cassandra, CQL, serverless (scale up+down), single-digit ms, PITR ৩৫ দিন।</li>
+<li><b>QLDB</b> = immutable, cryptographically verifiable, centralized ledger (end of support ২০২৫)।</li>
+<li><b>Timestream</b> = time series, trillions events/day, recent → memory, old → cheap storage।</li>
+<li><b>Athena</b> = S3-এ SQL, <b>$5/TB scanned</b>, CSV/JSON/ORC/Avro/Parquet, Federated Query (connector Lambda-তে চলে), dashboard হয় QuickSight-এ।</li>
+<li><b>Redshift</b> = data warehouse, columnar, MPP, ~১০x, intensive aggregation। Single-AZ হলে auto snapshot + cross-region copy।</li>
+<li><b>OpenSearch</b> (আগে Elasticsearch) = partial search। DDB Streams → Lambda → OpenSearch। Real-time = Lambda, near real-time = Firehose।</li>
+<li><b>EMR</b> = Hadoop/Spark, শত শত EC2, Spot দিয়ে সস্তা (২ মিনিট warning)।</li>
+<li><b>QuickSight</b> = BI dashboard + ML, SPICE (import লাগে), Enterprise-এ CLS, নিজস্ব user/group।</li>
+<li><b>Glue</b> = serverless ETL। CSV → Parquet। Data Catalog + Crawler। Job Bookmark = no reprocess। DataBrew = clean। Studio = GUI।</li>
+<li><b>Lake Formation</b> = data lake (S3), centralized row/column permission, Glue-এর উপর তৈরি।</li>
+<li><b>MSK</b> = managed Kafka (message size configurable) বনাম <b>Kinesis</b> (ক্লাসিক ১ MB)।</li>
+<li><b>Pipeline:</b> IoT Core → KDS → Firehose(+Lambda) → S3 → (SQS) → Lambda → Athena → S3 → QuickSight / Redshift।</li>
+<li><b>CloudTrail</b> = account-এর সব API call (কে কী করেছে)।</li>
+</ul>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+</div>
+<script>
+(function(){var a=0,t=0,tot=document.querySelectorAll('.mcq').length;document.getElementById('tot').textContent=tot;
+document.querySelectorAll('.mcq').forEach(function(q){q.querySelectorAll('li').forEach(function(li){li.onclick=function(){if(q.dataset.done)return;q.dataset.done=1;t++;
+q.querySelectorAll('li').forEach(function(x){if(x.dataset.c)x.classList.add('ok')});if(li.dataset.c)a++;else li.classList.add('bad');
+q.querySelector('.ex').style.display='block';document.getElementById('sc').textContent=a;document.getElementById('score').firstChild.textContent='স্কোর: ';
+document.getElementById('score').lastChild.textContent=' সঠিক (মোট '+t+'টা উত্তর দিয়েছ)';};});});})();
+</script>
+</body>
+</html>
