@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AWS SAA-C03 ক্লাসভিত্তিক বাংলা কুইজ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif;background:#0f172a;color:#e2e8f0;line-height:1.65}
+.wrap{max-width:940px;margin:auto;padding:16px}h1{font-size:1.35rem;margin:.2em 0}
+.card{background:#1e293b;border-radius:12px;padding:16px;margin:12px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:6px 12px;border-radius:20px;border:1px solid #475569;cursor:pointer;user-select:none;font-size:.88rem}
+.chip.on{background:#f59e0b;color:#111;border-color:#f59e0b}
+button{background:#f59e0b;color:#111;border:0;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer;font-family:inherit;font-size:.95rem}
+button.sec{background:#334155;color:#e2e8f0}button:disabled{opacity:.4;cursor:default}
+select{background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:6px;padding:6px;font-family:inherit}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid #475569;border-radius:8px;margin:8px 0;cursor:pointer}
+.opt input{margin-top:6px}.opt.ok{border-color:#22c55e;background:#14532d66}.opt.bad{border-color:#ef4444;background:#7f1d1d66}
+.tag{display:inline-block;font-size:.75rem;padding:2px 9px;border-radius:10px;background:#334155;margin:0 6px 6px 0}
+.tag.sc{background:#7c3aed}.tag.m{background:#0e7490}
+.exp{border-left:4px solid #f59e0b;padding:10px 12px;background:#0f172a;border-radius:6px;margin-top:12px;white-space:pre-line}
+.res{font-weight:700;margin-top:10px}.bar{height:6px;background:#334155;border-radius:3px;overflow:hidden;margin:6px 0 12px}.bar>div{height:100%;background:#f59e0b}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #334155;text-align:left}
+.hide{display:none}.q{font-size:1.05rem;white-space:pre-line}.muted{color:#94a3b8;font-size:.9rem}
+</style></head><body><div class="wrap">
+<h1>AWS Solutions Architect – Associate (SAA-C03) · ক্লাসভিত্তিক বাংলা কুইজ</h1>
+<div id="setup" class="card">
+ <div class="row" style="justify-content:space-between"><b>ক্লাস/টপিক বেছে নিন (এলোমেলো ক্রমে)</b><span id="total" class="muted"></span></div>
+ <div class="chips" id="chips" style="margin:10px 0"></div>
+ <div class="row"><button class="sec" onclick="selAll(true)">সব টপিক</button><button class="sec" onclick="selAll(false)">সব বাদ</button><button class="sec" onclick="renderChips()">আবার শাফল</button></div>
+ <div class="row" style="margin-top:14px">প্রশ্ন সংখ্যা:
+  <select id="cnt"><option>10</option><option selected>20</option><option>65</option><option>100</option><option value="0">সব</option></select>
+  ধরন:
+  <select id="typ"><option value="all">সব</option><option value="s">একটি সঠিক উত্তর</option><option value="m">একাধিক সঠিক উত্তর</option><option value="sc">শুধু হাতে লেখা/সিনারিও</option></select>
+  <button onclick="start()">কুইজ শুরু ▶</button></div>
+ <div id="avail" class="muted" style="margin-top:8px"></div>
+</div>
+<div id="quiz" class="card hide">
+ <div class="row" style="justify-content:space-between"><span id="prog"></span><span id="score" class="muted"></span></div>
+ <div class="bar"><div id="pbar"></div></div>
+ <div id="tags"></div><div id="qtext" class="q"></div><div id="opts"></div>
+ <div id="res" class="res"></div><div id="exp" class="exp hide"></div>
+ <div class="row" style="margin-top:14px">
+  <button class="sec" id="prev" onclick="go(-1)">◀ আগের</button>
+  <button id="chk" onclick="check()">উত্তর যাচাই</button>
+  <button class="sec" id="next" onclick="go(1)">পরের ▶</button>
+  <button class="sec" onclick="finish()">শেষ করুন</button></div>
+</div>
+<div id="result" class="card hide"></div>
+</div>
+<script>
+/* ===== ক্লাস নোট থেকে concept: "নাম|ব্যবহার/বৈশিষ্ট্য" ===== */
+const CH=[
+["Class 1: AWS পরিচিতি, Global Infra ও IAM",`Region|পৃথিবীর একটা ভৌগোলিক এলাকা যেখানে একাধিক AZ থাকে; বাছাইয়ে compliance, latency, service availability, pricing দেখতে হয়
+Availability Zone|Region-এর ভেতরে এক বা একাধিক data center-এর গুচ্ছ, প্রতি Region-এ কমপক্ষে ৩টা
+Edge Location (PoP)|user-এর কাছে static content cache করে latency কমায়, CloudFront ব্যবহার করে
+Regional Edge Cache|অনেকগুলো PoP আর origin-এর মাঝে বসা বড় cache স্তর
+IAM|কে AWS account-এ ঢুকবে আর কী করতে পারবে তা নিয়ন্ত্রণ করে, এটা Global service
+Root User|যে email দিয়ে account খোলা হয়, সব ক্ষমতা আছে, দৈনন্দিন কাজে ব্যবহার করা উচিত নয়
+IAM Group|Intern বা Developer-এর মতো একই ধরনের অনেক user-কে একসাথে permission দেওয়া; ভেতরে group রাখা যায় না
+Inline Policy|নির্দিষ্ট একটা user বা group-এর ভেতরেই বানানো policy, তাকে মুছলে policy-ও মুছে যায়
+AWS Managed Policy|AWS-এর আগে থেকে বানানো policy যেমন AdministratorAccess বা AmazonEC2FullAccess
+Least Privilege|যতটুকু কাজ দরকার শুধু ততটুকু permission দেওয়া, hack হলে ক্ষতি সীমিত থাকে
+Auto Scaling Group|traffic অনুযায়ী server-এর সংখ্যা নিজে থেকে বাড়ানো (Scale Out) ও কমানো (Scale In)
+Route 53|AWS-এর DNS ও domain কেনার service, Global
+Hybrid Cloud|নিজের on-premises data center আর public cloud একসাথে ব্যবহার
+Multi-Cloud|একাধিক cloud provider (যেমন AWS + GCP) একসাথে ব্যবহার`],
+["Class 2: IAM Policy, MFA, CLI, Role ও EC2 শুরু",`Explicit Deny|একই action-এ Allow আর Deny দুটো থাকলে যেটা সবসময় জেতে
+ARN|AWS-এর প্রতিটা resource-এর ইউনিক নাম, policy-তে নির্দিষ্ট resource ধরতে লাগে
+Authenticator App MFA|ফোনের app থেকে প্রতি ৩০ সেকেন্ডে বদলানো TOTP code, সবচেয়ে সহজ ও ফ্রি MFA
+Security Key (YubiKey)|pen drive-এর মতো physical hardware লাগিয়ে বা touch করে MFA
+Access Key|CLI বা SDK থেকে AWS ব্যবহারে Key ID + Secret লাগে; secret একবারই দেখায়
+aws configure|CLI-তে Key ID, Secret, default region আর output format সেট করার command
+AWS SDK|Python বা Java code-এর ভেতর থেকে AWS service ব্যবহার করা
+CloudShell|access key ছাড়াই browser-এর ভেতরে ফ্রি terminal, login করা user-এর permission দিয়ে চলে
+IAM Role|EC2-এর মতো AWS service-কে অস্থায়ী credential দিয়ে permission দেওয়া
+Credential Report|account-level CSV রিপোর্টে সব user-এর password, MFA ও access key-এর অবস্থা
+Access Advisor|একজন user কোন service শেষ কবে ব্যবহার করেছে দেখে অব্যবহৃত permission সরানো
+EC2 User Data|instance প্রথমবার boot হওয়ার সময় root হিসেবে একবার script চালানো (যেমন Apache install)
+Elastic IP|stop/start-এর পরও না বদলানো স্থির public IPv4
+AMI|instance যে OS ও প্যাকেজের image দিয়ে চালু হবে
+IAM Tag|Key-Value লেবেল (role=intern) দিয়ে ১০০ user-এর মধ্যে intern-দের খুঁজে বের করা`],
+["Class 3: Instance Types, Security Group, Port, SSH",`General Purpose (M, T)|CPU, memory, network সব balanced; web server বা নিশ্চিত না হলে
+Compute Optimized (C)|gaming server, media transcoding, batch processing-এ high CPU
+Memory Optimized (R, X)|in-memory database ও real-time processing-এ প্রচুর RAM
+Accelerated Computing (P, G)|GPU বা co-processor দিয়ে floating point, graphics processing, ML training
+Storage Optimized (I, D, H)|local storage-এ খুব বেশি IOPS, যেমন high-frequency OLTP
+HPC Optimized|বড় মাপের High Performance Computing simulation
+Security Group|instance-এর বাইরে stateful virtual firewall যেখানে শুধু Allow rule দেওয়া যায়
+Port 22|SSH ও SFTP
+Port 3389|Windows RDP remote desktop
+Port 443|HTTPS নিরাপদ website
+Port 21|FTP ফাইল ট্রান্সফার
+Port 80|সাধারণ HTTP website, Nginx/Apache-এর default
+chmod 400|Mac/Linux-এ .pem key ফাইল শুধু মালিকের read-only করা, নইলে SSH ব্যর্থ
+EC2 Instance Connect|key ছাড়াই browser থেকে instance-এ terminal, তবে port 22 খোলা লাগে
+SCP|নিজের PC থেকে EC2-তে SSH-এর উপর দিয়ে ফাইল কপি`],
+["Class 4: Tenancy, Purchasing, EIP, Placement, ENI",`Shared Tenancy|default; একই physical hardware অন্য account-এর সাথে share হয়
+Dedicated Instance|শুধু নিজের account-এর hardware, কিন্তু stop/start-এ hardware বদলাতে পারে
+Dedicated Host|পুরো physical server নির্দিষ্ট, BYOL ও socket/core-ভিত্তিক licensing
+On-Demand|commitment নেই, Linux/Windows-এ per-second বিল (১ মিনিট minimum), সবচেয়ে দামি
+Standard Reserved Instance|১/৩ বছর, সর্বোচ্চ ৭২% ছাড়, family/region বদলানো যায় না, Marketplace-এ বিক্রি করা যায়
+Convertible Reserved Instance|সর্বোচ্চ ৬৬% ছাড়, family, OS, tenancy বদলানো যায় কিন্তু region না
+EC2 Instance Savings Plan|প্রতি ঘণ্টায় নির্দিষ্ট ডলারের commitment, family ও region lock, সাইজ/OS বদলানো যায়
+Spot Instance|সর্বোচ্চ ৯০% ছাড়, ২ মিনিট নোটিশে ফেরত নিতে পারে, fault-tolerant কাজ
+Spot Fleet|অনেক Spot (দরকারে On-Demand মিশিয়ে) একাধিক pool থেকে strategy দিয়ে চালানো
+Capacity Reservation|নির্দিষ্ট AZ-এ জায়গা নিশ্চিত, commitment নেই, ব্যবহার না করলেও On-Demand রেটে বিল
+Cluster Placement Group|এক AZ-এ কাছাকাছি hardware, সবচেয়ে কম latency, কিন্তু একসাথে fail-এর ঝুঁকি
+Spread Placement Group|প্রতিটা instance আলাদা rack-এ, প্রতি AZ-এ সর্বোচ্চ ৭টা instance
+Partition Placement Group|প্রতি AZ-এ সর্বোচ্চ ৭টা partition; HDFS, HBase, Cassandra-র মতো topology-aware app
+ENI|virtual network card যেখানে private/public IP, MAC আর Security Group থাকে, AZ-bound`],
+["Class 5: EBS, Hibernate, Snapshot, AMI, EFS",`EBS|network-attached block storage, boot volume হতে পারে, এক AZ-এ বাঁধা
+Delete on Termination|root volume-এ default Yes; No করলে terminate-এর পরও volume থেকে যায়
+EC2 Hibernate|RAM-এর অবস্থা encrypted root EBS-এ লিখে দ্রুত boot, সর্বোচ্চ ৬০ দিন
+EBS Multi-Attach|io1/io2 volume একই AZ-এর সর্বোচ্চ ১৬টা Nitro instance-এ একসাথে
+EBS Snapshot|volume-এর backup, region-level; অন্য region-এ নিতে copy করতে হয়
+Snapshot Archive|৭৫% সস্তা কিন্তু restore হতে ২৪–৭২ ঘণ্টা লাগে
+Recycle Bin|ভুলে মুছে ফেলা snapshot ও AMI ১ দিন থেকে ১ বছর পর্যন্ত ফেরত আনা
+Fast Snapshot Restore|snapshot থেকে বানানো volume সাথে সাথে পুরো গতিতে, বাড়তি খরচে
+Instance Store|physically attached, সবচেয়ে ভালো I/O কিন্তু ephemeral, stop করলে ডেটা যায়
+gp2|প্রতি GiB-এ ৩ IOPS, সর্বোচ্চ 16,000 IOPS পেতে 5,334 GiB লাগে
+gp3|baseline 3,000 IOPS ও 125 MiB/s, IOPS আর সাইজ আলাদাভাবে বাড়ানো যায়
+io2 Block Express|সর্বোচ্চ 256,000 IOPS, 64 TiB, sub-millisecond latency
+st1|Big Data, log processing, data warehouse-এর throughput optimized HDD (500 MiB/s)
+sc1|সবচেয়ে সস্তা cold HDD (250 MiB/s), কম ব্যবহৃত ডেটা
+EFS|Linux-only NFS, বহু AZ-এর বহু instance একসাথে mount করে`],
+["Class 6: EFS, Load Balancer ও Auto Scaling",`EFS Infrequent Access|অনেকদিন না ছোঁয়া ফাইল lifecycle দিয়ে সস্তা tier-এ, তবে retrieval-এ খরচ
+EFS One Zone|শুধু একটা AZ-এ, সস্তা, dev বা R&D-এর জন্য
+Vertical Scaling|একই server-এর সাইজ বাড়ানো বা কমানো (Scale Up/Down)
+Horizontal Scaling|server-এর সংখ্যা বাড়ানো বা কমানো (Scale Out/In)
+Application Load Balancer|Layer 7 HTTP/HTTPS/WebSocket, path, hostname ও query string দিয়ে routing
+Network Load Balancer|Layer 4 TCP/UDP, মিলিয়ন request, প্রতি AZ-এ static IP
+Gateway Load Balancer|Layer 3, GENEVE port 6081, third-party firewall বা IDPS-এর মধ্য দিয়ে traffic
+Classic Load Balancer|পুরনো জেনারেশন, Layer 4+7, SNI সাপোর্ট করে না
+X-Forwarded-For|ALB-এর পেছনের EC2 ক্লায়েন্টের আসল IP জানতে যে header পড়ে
+Sticky Session|cookie দিয়ে একই ইউজারকে সবসময় একই instance-এ পাঠানো
+Cross-Zone Load Balancing|সব AZ-এর সব instance-এ সমান ভাগ; ALB-তে default চালু ও ফ্রি
+SNI|একটা load balancer-এ একাধিক domain-এর একাধিক SSL certificate
+Deregistration Delay|instance সরানোর আগে চলমান request শেষ হতে দেওয়া, default ৩০০ সেকেন্ড
+Launch Template|ASG কোন AMI, instance type, SG, key pair দিয়ে instance বানাবে তার রেসিপি
+Target Tracking Policy|গড় CPU যেমন ৫৫%-এ ধরে রাখতে ASG নিজে instance বাড়ায়-কমায়
+Scheduled Scaling|Black Friday-র মতো আগে থেকে জানা সময়ে instance বাড়ানো
+Predictive Scaling|ML দিয়ে ইতিহাস দেখে আগাম scaling
+Scaling Cooldown|scaling-এর পর metric স্থির হওয়া পর্যন্ত নতুন scaling বিরত রাখা`],
+["Class 7: RDS, Aurora, ElastiCache, Route 53",`RDS Read Replica|asynchronous কপি, সর্বোচ্চ ১৫টা, read load আর analytics মূল DB থেকে সরানো
+RDS Multi-AZ|অন্য AZ-এ synchronous standby, এর endpoint নেই, failover-এ একই DNS
+RDS Custom|underlying OS-এ SSH ও কাস্টমাইজ, শুধু Oracle ও SQL Server
+RDS Storage Auto Scaling|free space ১০%-এর কম ৫ মিনিট ধরে থাকলে storage নিজে বাড়ে
+Aurora|MySQL-এ ৫ গুণ, PostgreSQL-এ ৩ গুণ দ্রুত, ৩ AZ-এ ৬ কপি রাখে
+Aurora Serverless|unpredictable workload-এ capacity planning ছাড়া, pay per use
+Global Aurora|১টা primary region + সর্বোচ্চ ৫টা read-only secondary region, lag ১ সেকেন্ডের কম
+Aurora Cloning|copy-on-write দিয়ে snapshot-এর চেয়ে দ্রুত test database
+Aurora Backtrack|Aurora database আগের একটা সময়ে roll back করা
+RDS Proxy|অনেক connection pool করে DB-র চাপ কমায়, failover সময় ৬৬% কমায়
+Percona XtraBackup|on-prem MySQL থেকে S3 হয়ে Aurora-তে migrate করার backup tool
+ElastiCache Redis|Multi-AZ, replica, AOF persistence, backup, sorted set, IAM auth
+ElastiCache Memcached|multi-threaded, multi-node partitioning, কোনো HA বা backup নেই
+Private Hosted Zone|domain শুধু নিজের VPC-র ভেতরে resolve হবে
+AAAA Record|domain থেকে IPv6 address
+CNAME Record|একটা hostname থেকে আরেকটা hostname (root domain বাদে)
+High TTL|Route 53-এ query কম তাই খরচ কম, কিন্তু IP বদলালে পুরোনো IP অনেকক্ষণ থাকে`],
+["Class 8: Route 53 Routing, Beanstalk, S3 শুরু",`Alias Record|root domain-কে ALB/CloudFront-এ point করা, AWS resource-এ query ফ্রি, EC2 DNS name-এ চলে না
+Simple Routing|সব IP ফেরত দেয়, ক্লায়েন্ট random বাছে, health check নেই
+Weighted Routing|weight অনুপাতে traffic ভাগ, যেমন নতুন version-এ ১০%
+Latency-based Routing|ইউজারকে সবচেয়ে কম latency-র region-এ পাঠানো
+Failover Routing|primary unhealthy হলে health check দেখে secondary-তে
+Geolocation Routing|ইউজারের দেশ বা মহাদেশ দেখে আলাদা content, default record রাখা উচিত
+Geoproximity Routing|ইউজার আর resource-এর দূরত্ব + bias (-99 থেকে +99)
+IP-based Routing|ক্লায়েন্টের IP কোন CIDR collection-এ পড়ে সেই অনুযায়ী
+Multi-value Answer Routing|health check করে সর্বোচ্চ ৮টা healthy IP ফেরত দেয়
+Route 53 Health Check|প্রায় ১৫টা checker, ১৮%-এর বেশি healthy বললে endpoint healthy
+Golden AMI|সব প্যাকেজ আগে থেকে ইনস্টল করা নিজের AMI দিয়ে দ্রুত boot
+Elastic Beanstalk|developer শুধু কোড দেবে, EC2/ASG/ELB নিজে বানিয়ে দেবে; নিজে ফ্রি
+Beanstalk Worker Tier|SQS queue থেকে কাজ তুলে নেওয়া background environment
+S3 Multipart Upload|৫ GB-এর বেশি ফাইল অংশে ভাগ করে parallel আপলোড
+S3 Bucket Policy|resource-based JSON নিয়ম দিয়ে public বা cross-account access`],
+["Class 9: S3 Deep Dive",`S3 Versioning|একই নামে আপলোডে নতুন version, delete করলে শুধু delete marker বসে
+S3 Replication (CRR/SRR)|দুই bucket-এ versioning + IAM role দিয়ে asynchronous কপি, chaining নেই
+S3 Batch Replication|replication চালুর আগের পুরোনো object কপি করা
+S3 Standard-IA|কম ব্যবহৃত কিন্তু millisecond-এ লাগবে, ৩+ AZ, minimum ৩০ দিন
+S3 One Zone-IA|একটা AZ, 99.5% availability, পুনরায় বানানো যায় এমন secondary কপি
+Glacier Instant Retrieval|ত্রৈমাসিকে একবার লাগে কিন্তু millisecond-এ, minimum ৯০ দিন
+Glacier Flexible Retrieval|Expedited ১–৫ মিনিট, Standard ৩–৫ ঘণ্টা, Bulk ৫–১২ ঘণ্টা
+Glacier Deep Archive|সবচেয়ে সস্তা, Standard ১২ ঘণ্টা/Bulk ৪৮ ঘণ্টা, minimum ১৮০ দিন
+S3 Intelligent-Tiering|access pattern অজানা, নিজে tier বদলায়, retrieval চার্জ নেই
+Lifecycle Rule|নির্দিষ্ট দিন পর class বদলানো (transition) বা মুছে ফেলা (expiration)
+Storage Class Analysis|শুধু Standard থেকে Standard-IA-তে কবে সরানো উচিত তার রিপোর্ট
+Requester Pays|ডাউনলোডকারী authenticated user network খরচ দেয়
+S3 Transfer Acceleration|দূর দেশ থেকে edge location + AWS private network দিয়ে দ্রুত আপলোড
+Byte-Range Fetch|বড় ফাইলের শুধু নির্দিষ্ট অংশ (যেমন header) নামানো
+S3 Batch Operations|লাখো object-এ একসাথে tag, encrypt, copy; retry ও report সহ
+MFA Delete|version স্থায়ীভাবে মুছতে বা versioning suspend করতে MFA; শুধু root CLI দিয়ে চালু করে
+CORS|এক origin-এর পেজ অন্য bucket থেকে ছবি আনতে সেই bucket-এ allowed origin দেওয়া
+S3 Access Logs|request-এর log একই region-এর আলাদা bucket-এ (একই bucket-এ দিলে loop)
+Pre-signed URL|private object-এ সময়সীমাসহ অস্থায়ী access, CLI-তে সর্বোচ্চ ১৬৮ ঘণ্টা
+Object Lock Compliance Mode|WORM; root user-ও মুছতে বা retention কমাতে পারে না
+Object Lock Governance Mode|বিশেষ bypass permission থাকা user মুছতে পারে
+Legal Hold|সময়সীমা ছাড়া অনির্দিষ্টকাল object সুরক্ষা
+S3 Access Points|একই bucket-এর আলাদা prefix-এ আলাদা টিমের জন্য আলাদা policy
+SSE-S3|default encryption, AES-256, পুরো key AWS সামলায়
+SSE-KMS|KMS key দিয়ে encryption, rotation আর CloudTrail-এ audit করা যায়
+SSE-C|key ক্লায়েন্ট দেয়, AWS encrypt করে কিন্তু key রাখে না, HTTPS বাধ্যতামূলক`],
+["Class 10: CloudFront, Global Accelerator, Snow, FSx, Gateway",`Amazon CloudFront|CDN, edge location-এ static content cache করে latency কমায়
+Origin Access Control|S3 bucket শুধু CloudFront থেকে আসা request নেবে
+Cache Invalidation|S3-এ ফাইল বদলানোর পর edge থেকে পুরোনো cache সরানো (/*)
+CloudFront Geo Restriction|allowlist বা blocklist দিয়ে নির্দিষ্ট দেশ আটকানো
+Price Class 100|শুধু সবচেয়ে সস্তা region-এ cache করে খরচ কমানো
+Global Accelerator|২টা static anycast IP, TCP/UDP, cache নেই, দ্রুত regional failover
+Snowball Edge|network-এ এক সপ্তাহের বেশি লাগলে TB-স্কেল ডেটা physical device-এ পাঠানো
+Snowmobile|১০ PB-এর বেশি ডেটা ট্রাকে করে (এখন retired)
+AWS OpsHub|অফলাইন Snow device GUI দিয়ে চালানোর software
+FSx for Windows File Server|SMB, NTFS, Active Directory সহ Windows shared storage
+FSx for Lustre|HPC/ML-এর দ্রুত file system, S3-এর সাথে link
+FSx for NetApp ONTAP|NFS, SMB, iSCSI তিনটাই, storage বাড়ে-কমে
+FSx for OpenZFS|শুধু NFS, instant point-in-time clone
+S3 File Gateway|on-prem NFS/SMB দিয়ে S3-এ ফাইল, সাম্প্রতিক ফাইল local cache-এ
+Volume Gateway|iSCSI block storage, ক্লাউডে EBS snapshot হিসেবে থাকে
+Tape Gateway|VTL দিয়ে পুরনো tape backup ক্লাউডে
+AWS Transfer Family|FTP/FTPS/SFTP দিয়ে S3 বা EFS-এ ফাইল
+AWS DataSync|scheduled sync, permission ও metadata রেখে on-prem বা অন্য cloud থেকে AWS-এ`],
+["Class 11: SQS, SNS, Kinesis, MQ ও Container",`SQS Standard|unlimited throughput, at-least-once, best-effort ordering, consumer poll করে
+SQS FIFO|strict order ও exactly-once, ৩০০ msg/s (batching-এ ৩০০০)
+SQS Retention Period|মেসেজ default ৪ দিন, সর্বোচ্চ ১৪ দিন থাকে
+Visibility Timeout|poll-এর পর মেসেজ অন্যদের থেকে লুকানো থাকার সময়, default ৩০ সেকেন্ড
+Long Polling|১–২০ সেকেন্ড অপেক্ষা করে API call ও খরচ কমানো
+DeleteMessage|প্রসেস শেষে consumer যে API কল না করলে মেসেজ আবার আসে
+SQS Access Policy|অন্য account বা SNS/S3-কে queue-তে লেখার অনুমতি দেওয়া resource policy
+Amazon SNS|pub/sub, একবার publish করলে সব subscriber-এ push, topic-এ ১২.৫ million subscription
+SNS Message Filtering|JSON filter policy দিয়ে নির্দিষ্ট মেসেজ নির্দিষ্ট subscriber-এ
+Kinesis Data Streams|shard ও partition key, ১–৩৬৫ দিন retention, replay, real-time
+Kinesis Data Firehose|shard ছাড়া near real-time-এ S3/Redshift/OpenSearch-এ লোড, replay নেই
+Amazon MQ|on-prem RabbitMQ/ActiveMQ (AMQP, MQTT) lift-and-shift
+Amazon ECR|private Docker image registry, পেছনে S3-এ থাকে
+AWS Fargate|সার্ভার প্রভিশন ছাড়া container চালানো, ECS ও EKS দুটোতেই
+Amazon EKS|AWS-managed Kubernetes`],
+["Class 12: ECS গভীরে, Lambda ও Serverless",`ECS Task Role|container-এর কোড DynamoDB বা S3 ব্যবহার করবে তার permission
+EC2 Instance Profile (ECS)|শুধু EC2 launch type-এ ECS agent-এর permission
+ECS Task Execution Role|ECR থেকে image pull আর CloudWatch Logs-এ log পাঠানো, Fargate-এও লাগে
+Amazon EFS (ECS)|বিভিন্ন AZ-এর ECS task-গুলোর shared storage
+ECS Service|ওয়েবসাইটের মতো দীর্ঘ সময় চলা, desired task সংখ্যা ধরে রাখে, LB-র সাথে
+ECS Task Definition|image, port, CPU/RAM-এর config ফাইল, নিজে কিছু চালায় না
+ECS Service Auto Scaling|CPU, memory বা ALB RequestCountPerTarget দেখে task বাড়ানো
+EventBridge + ECS Task|S3-এ ফাইল এলে Fargate container চালিয়ে প্রসেস করে বন্ধ
+AWS App Runner|source code বা image দিলেই web app চালায় (এপ্রিল ২০২৬ থেকে নতুন গ্রাহক নেয় না)
+AWS Lambda|event-driven function, সর্বোচ্চ ১৫ মিনিট, memory 128 MB থেকে 10 GB
+Lambda SnapStart|init-এর snapshot থেকে চালু করে cold start কমানো
+Lambda Concurrency|প্রতি region-এ default ১০০০ একসাথে execution
+CloudFront Functions|শুধু JavaScript, শুধু viewer request/response, million rps, সস্তা
+Lambda@Edge|Node.js/Python, CloudFront-এর ৪টা ধাপেই, network access আছে
+Lambda VPC Configuration|private RDS access করতে Lambda-কে নিজের VPC-তে deploy করা
+RDS Event Notification|DB instance-level ঘটনা (তৈরি, failover) জানায়, ৫ মিনিট পর্যন্ত দেরি`],
+["Class 13: DynamoDB, API Gateway, Step Functions, Cognito",`DynamoDB|serverless NoSQL, single-digit ms, একটা item সর্বোচ্চ 400 KB
+Partition Key|DynamoDB primary key-এর বাধ্যতামূলক অংশ, পরে বদলানো যায় না
+DynamoDB On-Demand Mode|read/write-এর কোনো ধারণা নেই, AWS নিজে সামলায়
+DynamoDB Provisioned Mode|RCU/WCU আগে থেকে plan করা, auto scaling দিয়ে
+DynamoDB Standard-IA|কম access হওয়া table-এর storage খরচ কমানো
+DAX|DynamoDB-র সামনে in-memory cache, microsecond latency, TTL ৫ মিনিট
+DynamoDB Streams|item পরিবর্তন ২৪ ঘণ্টা ধরে রাখে, Lambda trigger (welcome email)
+Global Tables|multi-region active-active টেবিল, Streams লাগে
+DynamoDB TTL|epoch timestamp দিয়ে মেয়াদ শেষে item নিজে মুছে, session handling
+DynamoDB PITR|শেষ ৩৫ দিনের যেকোনো সময়ে restore, S3 export-এর পূর্বশর্ত
+API Gateway Edge-Optimized|বিশ্বজুড়ে ইউজারের জন্য CloudFront edge দিয়ে API
+API Gateway Private Endpoint|শুধু VPC-র ভেতর থেকে interface endpoint দিয়ে API
+Lambda Authorizer|API Gateway-তে নিজের token যাচাইয়ের লজিক
+AWS Step Functions|Lambda ও service-এর workflow, human approval সহ visual state machine
+Cognito User Pool|web/mobile অ্যাপে sign-up, sign-in, MFA, Google login, token দেয়
+Cognito Identity Pool|STS দিয়ে অস্থায়ী AWS credential, নিজের S3 folder, DynamoDB row-level security
+Amazon SES|bulk ও welcome email পাঠানো, bounce ও open-এর হিসাব`],
+["Class 14: Databases ও Data Analytics",`Amazon DocumentDB|MongoDB-compatible, storage ১০ GB করে বাড়ে
+Amazon Neptune|social network-এর মতো graph database, ১৫ read replica
+Amazon Keyspaces|Apache Cassandra-compatible, CQL, serverless
+Amazon QLDB|immutable, cryptographically verifiable centralized ledger (২০২৫-এ end of support)
+Amazon Timestream|time series ডেটা, recent ডেটা memory-তে, পুরোনো সস্তা storage-এ
+Amazon Athena|S3-এর ফাইলে serverless SQL, প্রতি TB scan-এ $5
+Amazon Redshift|columnar OLAP data warehouse, petabyte scale
+Amazon OpenSearch|partial বা full-text search, আগের নাম Elasticsearch
+Amazon EMR|Hadoop/Spark cluster, Spot দিয়ে খরচ কম
+Amazon QuickSight|BI dashboard, SPICE in-memory engine, Enterprise-এ column-level security
+AWS Glue|serverless ETL, CSV থেকে Parquet, Data Catalog ও Crawler
+Glue Job Bookmarks|একই ডেটা বারবার process হওয়া আটকানো
+AWS Lake Formation|S3 data lake-এ row/column-level centralized permission
+Amazon MSK|managed Apache Kafka, message size configurable (১ MB-এর বেশি)
+Amazon ElastiCache|in-memory sub-millisecond cache, অ্যাপের code বদলাতে হয়`],
+["Class 15: ML Services ও Monitoring",`Amazon Rekognition|ছবি বা ভিডিওতে face, object, emotion, celebrity চেনা
+Amazon Transcribe|audio থেকে text, PII redaction ও caption
+Amazon Polly|text থেকে speech, Lexicon ও SSML
+Amazon Translate|এক ভাষার text আরেক ভাষায় অনুবাদ
+Amazon Lex|chatbot (Alexa-র প্রযুক্তি), text ও voice বোঝে
+Amazon Connect|cloud call center
+Amazon Comprehend|text-এর sentiment ও entity বিশ্লেষণ (NLP)
+Amazon SageMaker|নিজের ML model build, train ও deploy
+Amazon Kendra|PDF/HTML ডকুমেন্টে ML-powered search
+Amazon Personalize|ব্যবহারকারীর আচরণ দেখে product recommendation
+Amazon Textract|স্ক্যান বা হাতের লেখা থেকে text বের করা
+Amazon Forecast|sales-এর মতো ভবিষ্যৎ অনুমান
+CloudWatch Unified Agent|EC2-এর RAM ও disk metric আর log CloudWatch-এ পাঠানো
+CloudWatch Logs Insights|CloudWatch-এর ভেতরেই log-এ query চালানো
+Logs Subscription Filter|log real-time-এ Kinesis, Firehose বা Lambda-তে পাঠানো
+Composite Alarm|একাধিক alarm AND/OR দিয়ে মিলিয়ে alert
+Contributor Insights|১০০ EC2-এর মধ্যে Top-N CPU বা network ব্যবহারকারী
+Container Insights|ECS/EKS/Fargate container-এর metric ও log
+AWS CloudTrail|সব API call, কে কী মুছেছে; event history ৯০ দিন
+AWS Config|resource configuration-এর compliance monitor, prevent করে না, regional
+Amazon EventBridge|cron schedule বা event pattern দিয়ে Lambda চালানো (আগে CloudWatch Events)`],
+["Class 16: Organizations, Advanced IAM ও Security",`AWS Organizations|একাধিক account-এর consolidated billing আর RI/Savings Plan share
+Service Control Policy|OU বা account-এর সর্বোচ্চ permission, management account-এ কাজ করে না
+Permissions Boundary|user-এর সর্বোচ্চ সীমা, নিজে permission দেয় না; কার্যকর = policy ∩ boundary
+IAM Identity Center|এক লগইনে Organization-এর সব account-এ ঢোকা (আগে AWS SSO)
+AWS Managed Microsoft AD|ক্লাউডে আসল AD, on-prem AD-এর সাথে trust
+AD Connector|ক্লাউডে directory না রেখে on-prem AD-তে proxy করা
+Simple AD|শুধু ক্লাউডে AD-compatible directory, on-prem সংযোগ নেই
+AWS Control Tower|best-practice multi-account landing zone, preventive (SCP) ও detective (Config) guardrail
+KMS Multi-Region Key|এক region-এ encrypt করা ডেটা অন্য region-এ একই key material দিয়ে decrypt
+SSM Parameter Store|hierarchical config/secret; Standard tier ৪ KB ও ১০,০০০ parameter ফ্রি
+AWS Secrets Manager|Lambda দিয়ে RDS password-এর automatic rotation
+AWS Certificate Manager|ফ্রি public TLS certificate, auto-renew, ELB/CloudFront/API GW-তে (EC2-তে না)
+AWS WAF|Layer 7-এ SQL injection, XSS ও rate-based rule; NLB-তে লাগানো যায় না
+AWS Shield Advanced|মাসে $3,000, ২৪/৭ DDoS response team ও cost protection
+AWS Firewall Manager|সংগঠনের সব account-এ WAF ও SG policy কেন্দ্রীয়ভাবে প্রয়োগ
+Amazon GuardDuty|CloudTrail, VPC Flow ও DNS log ML দিয়ে বিশ্লেষণ করে threat শনাক্ত
+Amazon Inspector|EC2, ECR image ও Lambda-র CVE vulnerability scan
+Amazon Macie|S3-এ PII বা ক্রেডিট কার্ড নম্বর খোঁজা`],
+["Class 17: VPC",`VPC|account-এর ভেতরে isolated private network, regional, CIDR /16 থেকে /28
+Subnet|VPC CIDR-এর একটা ভাগ, একটা মাত্র AZ-এ থাকে, AWS ৫টা IP রেখে দেয়
+Internet Gateway|VPC-কে internet-এ যুক্ত করে, VPC প্রতি একটা, route table-এ 0.0.0.0/0 লাগে
+Route Table|কোন destination-এর traffic local, IGW বা NAT-এ যাবে তা ঠিক করে
+Bastion Host|public subnet-এর জাম্প সার্ভার দিয়ে private server-এ SSH
+NAT Gateway|AWS-managed, 5 থেকে 100 Gbps, private subnet-এর server শুধু outbound internet পায়
+NAT Instance|পুরনো পদ্ধতি, নিজে manage করা EC2 দিয়ে NAT
+Network ACL|subnet-level stateless firewall, allow ও deny, ছোট নম্বরের rule আগে
+VPC Peering|দুই VPC-র private connection, transitive না, CIDR overlap চলবে না
+Gateway Endpoint|ফ্রি, শুধু S3 ও DynamoDB, route table-এ entry বসে
+Interface Endpoint|PrivateLink দিয়ে বেশিরভাগ service, পেইড, on-prem থেকেও ব্যবহারযোগ্য
+VPC Flow Logs|VPC, Subnet বা ENI-এর traffic ACCEPT/REJECT log
+Site-to-Site VPN|Customer Gateway + VPN Gateway দিয়ে internet-এর উপর encrypted on-prem সংযোগ
+VPN CloudHub|অনেক অফিস VPN দিয়ে hub-and-spoke মডেলে একে অপরের সাথে
+Egress-only Internet Gateway|IPv6 instance শুধু outbound internet পাবে`],
+["Class 18: Advanced Networking, DR, Migration",`AWS Direct Connect|on-prem থেকে AWS-এ dedicated private physical লাইন, setup ১ মাসের বেশি, default encrypted না
+Direct Connect Gateway|একটা DX connection-কে একাধিক region বা account-এর VPC-র সাথে জোড়া global logical resource
+DX + VPN Backup|DX বন্ধ হলে সস্তায় downtime এড়ানোর ব্যাকআপ পথ
+Transit Gateway|অনেক VPC, VPN, DX hub-and-spoke-এ transitive ভাবে যুক্ত, IP multicast সাপোর্ট
+RPO|disaster-এ কতটুকু ডেটা হারাবে (শেষ backup থেকে disaster পর্যন্ত)
+RTO|disaster থেকে আবার live হওয়া পর্যন্ত downtime
+Backup & Restore|সবচেয়ে সস্তা DR কৌশল, RPO ও RTO সবচেয়ে বেশি
+Pilot Light|শুধু core database live ও replicate হয়, বাকিটা disaster-এ চালু করা হয়
+Warm Standby|পুরো system minimum size-এ সবসময় চালু, disaster-এ scale up
+Multi-Site Active-Active|পুরো production দুই জায়গায়, RTO সেকেন্ড-মিনিট, সবচেয়ে দামি
+AWS DMS|downtime কমিয়ে database migrate ও লাগাতার replication (CDC)
+AWS SCT|heterogeneous migration-এ schema convert করা
+AWS Backup|অনেক service-এর backup এক জায়গা থেকে script ছাড়া
+AWS CloudFormation|YAML/JSON template থেকে infrastructure as code stack
+SSM Session Manager|port 22 বা bastion ছাড়া secure shell, log S3/CloudWatch-এ
+SSM Run Command|অনেক server-এ একসাথে script চালানো
+AWS Cost Explorer|service/region/tag ধরে খরচ বিশ্লেষণ ও ১২ মাসের forecast
+AWS Batch|Docker-ভিত্তিক batch job On-Demand বা Spot EC2-এ চালানো
+Amazon AppFlow|Salesforce-এর মতো SaaS আর S3/Redshift-এর মধ্যে data আনা-নেওয়া
+Amazon Pinpoint|multi-channel two-way marketing campaign (৩০ অক্টোবর ২০২৬-এ বন্ধ)`]
+].map(([t,s])=>[t,s.trim().split("\n").map(l=>l.split("|"))]);
+
+/* ===== হাতে লেখা প্রশ্ন: [class index, প্রশ্ন, অপশন, সঠিক index, ব্যাখ্যা] ===== */
+const SC=[
+[0,"একটা NID verification প্রজেক্টের নিয়ম: বাংলাদেশের ডেটা দেশের বাইরে রাখা যাবে না। Region বাছাইয়ে কোন বিষয়টা সবার আগে?",["Compliance (সরকারি নিয়ম)","Latency","Pricing","Service availability"],"0","নিয়ম না মানলে অন্য সুবিধা অর্থহীন। দেশে AWS Region না থাকলে AWS ব্যবহারই করা যাবে না।"],
+[0,"নিচের কোন দুটি Global service? (২টি)",["IAM","Route 53","EC2","Lambda"],"01","IAM আর Route 53 global। EC2, Lambda regional। S3 regional, শুধু bucket নাম globally unique।"],
+[0,"SAA-C03 পরীক্ষার কাঠামো কোনটা সঠিক?",["৬৫ প্রশ্ন, ১৩০ মিনিট, পাস ৭২০/১০০০","৪৫ প্রশ্ন, ৪৫ মিনিট, পাস ৭০%","৬৫ প্রশ্ন, ৯০ মিনিট, পাস ৮০০","১০০ প্রশ্ন, ১৮০ মিনিট"],"0","৬৫ প্রশ্নের মধ্যে ১৫টা unscored। ESL হলে +৩০ মিনিট। Skip করলে ভুল, negative marking নেই।"],
+[0,"Mumbai-তে চালু EC2 দেখতে Osaka region-এ গেলে কী দেখাবে?",["No instances, কারণ EC2 regional","একই instance","instance-এর read-only copy","Error"],"0","Regional service শুধু নিজের region-এ দেখা যায়।"],
+[1,"Policy-তে ec2:* Allow আর ec2:TerminateInstances Deny আছে। User কী পারবে?",["Terminate ছাড়া সব EC2 কাজ","সব EC2 কাজ","কিছুই না","শুধু Terminate"],"0","Explicit Deny সবসময় Allow-কে হারায়।"],
+[1,"User-কে s3:GetObject দেওয়া, Resource = arn:aws:s3:::my-bucket। তবু ছবি পড়তে পারছে না। কেন?",["Object-এর জন্য Resource-এ my-bucket/* লাগে","MFA নেই","Region ভুল","CloudShell বন্ধ"],"0","GetObject object-এর উপর কাজ করে। bucket ARN আর bucket/* আলাদা।"],
+[1,"Instance Stop করে Start করলে কী হয়?",["Public IP বদলায়, Private IP একই থাকে","দুটোই বদলায়","শুধু Private IP বদলায়","কিছুই বদলায় না"],"0","Reboot-এ কোনোটা বদলায় না। স্থির IP চাইলে Elastic IP।"],
+[1,"নিজের PC-তে access key নেই, শুধু console login আছে। Command line চালাতে কী?",["AWS CloudShell","aws configure","AWS SDK","Credential Report"],"0","CloudShell login করা user-এর permission দিয়ে চলে, key লাগে না।"],
+[2,"একটা server-এ Frontend 80, Backend 8080, MySQL 3306। বাইরে শুধু ওয়েবসাইট দেখাতে SG-তে কী খুলবে?",["শুধু port 80","80, 8080, 3306","All TCP 0–65535","শুধু 3306"],"0","DB বাইরে খোলা থাকলে compromise হতে পারে। শুধু দরকারি port খোলো।"],
+[2,"Apache install হয়েছে, কিন্তু public IP-তে পেজ আসছে না। SG-তে শুধু SSH খোলা। সমাধান?",["SG-তে HTTP port 80 allow করা","Elastic IP নেওয়া","Instance reboot","IAM Role দেওয়া"],"0","ক্লাসের ডেমোতে ঠিক এটাই হয়েছিল।"],
+[2,"EC2-এর app S3-এ ফাইল রাখবে। কোন দুটি best practice? (২টি)",["EC2-তে IAM Role attach","Role-এ শুধু দরকারি permission (least privilege)","aws configure দিয়ে access key রাখা","Role-এ AdministratorAccess"],"01","Access key server-এ রাখা bad practice। Admin access ঝুঁকিপূর্ণ।"],
+[2,"Security Group সম্পর্কে কোনটা সঠিক?",["শুধু Allow rule, stateful, default outbound সব allow","Allow ও Deny দুটোই","Stateless","শুধু একটা instance-এ লাগানো যায়"],"0","SG ↔ EC2 many-to-many। Deny দিতে NACL লাগে।"],
+[3,"Software license physical socket/core-এ বাঁধা। Stop/start-এর পরও একই hardware দরকার। কোনটা?",["Dedicated Host","Dedicated Instance","Shared tenancy","Spot"],"0","Dedicated Instance-এ hardware বদলাতে পারে।"],
+[3,"Spread placement group-এ ৪টা AZ থাকলে সর্বোচ্চ কয়টা instance?",["২৮","৭","১৬","১০০"],"0","প্রতি AZ-এ ৭টা → ৪ × ৭ = ২৮।"],
+[3,"ENI সম্পর্কে কোন দুটি সঠিক? (২টি)",["Security Group আসলে ENI-তে attach থাকে","ENI একটা AZ-এ বাঁধা","Primary ENI detach করা যায়","একটা ENI-তে একাধিক public IPv4"],"01","Primary ENI detach হয় না। ENI-তে public IPv4 একটাই।"],
+[3,"Jenkins build-এর মতো ১০–১৫ মিনিটের fault-tolerant কাজ সবচেয়ে সস্তায়?",["Spot Instance","Standard RI","Dedicated Host","Capacity Reservation"],"0","Spot সর্বোচ্চ ৯০% ছাড়, ২ মিনিট নোটিশ।"],
+[4,"Unencrypted EBS volume encrypt করার সঠিক ধাপ?",["Snapshot → encrypt করে copy → নতুন volume","Volume settings থেকে সরাসরি encrypt","Instance stop করে encrypt","EFS-এ সরানো"],"0","অথবা snapshot থেকে volume বানানোর সময় encrypt টিক দেওয়া।"],
+[4,"Database-এর ৩,১০,০০০ IOPS লাগবে। কোনটা?",["Instance Store","io2 Block Express","gp3","st1"],"0","এক EBS-এর সর্বোচ্চ ২,৫৬,০০০ IOPS।"],
+[4,"কোন দুটি boot volume হতে পারে? (২টি)",["gp3","io2","st1","sc1"],"01","HDD (st1, sc1) boot volume হতে পারে না।"],
+[4,"EC2 Hibernate-এর শর্ত কোন দুটি? (২টি)",["Root EBS encrypted","Launch-এর সময় enable করা","Root হিসেবে Instance Store","Spot instance হতে হবে"],"01","সাথে bare metal-এ চলে না, সর্বোচ্চ ৬০ দিন।"],
+[5,"ELB-এর পেছনে ১০টা EC2। Login-এর পর refresh করলে আবার login চায়। কেন?",["Sticky session চালু নেই","Cross-zone বন্ধ","SNI নেই","Health check বন্ধ"],"0","পরের request অন্য server-এ যাচ্ছে, যেখানে session নেই।"],
+[5,"ASG max 3, CPU এখন 80%, scale-out alarm 60%-এ। কী হবে?",["কিছুই না, desired কখনো max ছাড়ায় না","৪ নম্বর instance","Max নিজে বাড়বে","সব restart"],"0","Desired ≤ Max।"],
+[5,"EC2 যেন শুধু Load Balancer থেকে traffic নেয়, সরাসরি public IP থেকে না। কী করবে?",["EC2-র SG-তে source হিসেবে LB-র SG দেওয়া","EC2 SG-তে 0.0.0.0/0","NACL-এ deny","EIP সরানো"],"0","EBS-এর SG নেই, EFS আর LB-এর আছে।"],
+[5,"EFS সম্পর্কে কোন দুটি সঠিক? (২টি)",["শুধু Linux, NFS v4.1, POSIX","একাধিক AZ-এর instance mount করতে পারে","Windows-এ চলে","আগে থেকে সাইজ দিতে হয়"],"01","EFS নিজে বাড়ে-কমে, EBS-এর প্রায় ৩ গুণ দামি।"],
+[5,"শুধু কোন nested LB সম্ভব?",["NLB-এর target হিসেবে ALB","ALB-এর target হিসেবে ALB","ALB-এর target হিসেবে NLB","CLB-এর target হিসেবে GWLB"],"0","NLB → ALB হয়, ALB → ALB না।"],
+[6,"Reporting query-র কারণে production RDS ধীর। কম পরিবর্তনে সমাধান?",["Read Replica","Multi-AZ standby থেকে পড়া","বড় instance","Aurora Cloning"],"0","Multi-AZ standby-র endpoint নেই, পড়া যায় না।"],
+[6,"Cache-এ high availability আর Multi-AZ লাগবে। কোনটা?",["ElastiCache Redis","Memcached","DAX","CloudFront"],"0","Memcached-এ HA, persistence, backup নেই।"],
+[6,"Aurora-র ৬ কপির মধ্যে write চালাতে অন্তত কয়টা available লাগে? আর read?",["Write ৪, read ৩","Write ৩, read ২","Write ৬, read ৪","Write ২, read ১"],"0","৩ AZ-এ ২টা করে ৬ কপি, self-healing।"],
+[6,"RDS এক মাস লাগবে না, পরে আবার লাগবে। সবচেয়ে সাশ্রয়ী?",["Snapshot নিয়ে delete, পরে restore","Stop করে রাখা","Multi-AZ বন্ধ করা","Read replica মোছা"],"0","Stop করলেও storage খরচ চলে (আর ৭ দিন পর RDS নিজে চালু হয়ে যায়)।"],
+[6,"Redis কোন persistence ব্যবহার করে?",["AOF (Append Only File)","Snapshot only","Write-through","কোনো persistence নেই"],"0","শিক্ষক বলেছেন পরীক্ষায় আসতে পারে।"],
+[7,"Root domain test.com-কে ALB-তে point করাতে কী?",["Alias record","CNAME","MX","NS"],"0","Zone apex-এ CNAME চলে না।"],
+[7,"নতুন version-এ মাত্র ১০% traffic পাঠিয়ে টেস্ট।",["Weighted","Latency","Failover","Geolocation"],"0","Weight 0 দিলে traffic বন্ধ, সব 0 হলে সমান ভাগ।"],
+[7,"Multi-value answer সম্পর্কে কোন দুটি সঠিক? (২টি)",["Health check করে","সর্বোচ্চ ৮টা healthy record","ELB-এর পূর্ণ বিকল্প","শুধু Alias-এ কাজ করে"],"01","এটা client-side load balancing, ELB-এর বিকল্প না।"],
+[7,"Alias কোনটার জন্য বানানো যায় না?",["EC2 DNS name","CloudFront","ALB","S3 website"],"0","শিক্ষক এটা আলাদা করে মনে রাখতে বলেছেন।"],
+[7,"Route 53 hosted zone-এর মাসিক খরচ কত?",["$0.50","$50","ফ্রি","$5"],"0","সাথে query-র চার্জ আছে।"],
+[8,"Profile photo ৬০ দিন সাথে সাথে লাগবে, পরে ৬ ঘণ্টা অপেক্ষা চলবে; thumbnail আবার বানানো যায়, ৬০ দিন রাখলেই চলে। কোন দুটি? (২টি)",["মূল ছবি Standard, ৬০ দিন পর Glacier Flexible","Thumbnail One Zone-IA, ৬০ দিন পর expire","মূল ছবি One Zone-IA","Thumbnail Deep Archive"],"01","Flexible Standard retrieval ৩–৫ ঘণ্টা।"],
+[8,"Bucket 1→2 আর 2→3 replication। Bucket 1-এ আপলোড হলে কি 3-এ যাবে?",["না, chaining নেই","হ্যাঁ","শুধু delete marker যাবে","শুধু Batch দিয়ে নিজে থেকে"],"0","3-এ পেতে সরাসরি bucket 2-তে আপলোড লাগবে।"],
+[8,"Root user-ও যেন মুছতে না পারে।",["Object Lock Compliance mode","Governance mode","MFA Delete","Versioning"],"0","Compliance-এ retention-ও কমানো যায় না।"],
+[8,"SSE-C সম্পর্কে কোন দুটি সঠিক? (২টি)",["HTTPS বাধ্যতামূলক","AWS key জমা রাখে না","KMS key লাগে","Default-ভাবে চালু"],"01","Default চালু থাকে SSE-S3।"],
+[8,"প্রতি prefix-এ প্রতি সেকেন্ডে কয়টা GET request?",["৫,৫০০","৩,৫০০","১০,০০০","সীমাহীন"],"0","PUT/COPY/POST/DELETE ৩,৫০০।"],
+[9,"S3-এ ছবি বদলানোর পরও CloudFront URL-এ পুরোনো ছবি।",["Create Invalidation (/*)","Price Class 100","Geo restriction","OAC বন্ধ"],"0","Default TTL ২৪ ঘণ্টা। প্রতিবার invalidation হাতে করতে হয়।"],
+[9,"UDP গেমের জন্য ২টা static IP আর দ্রুত regional failover।",["Global Accelerator","CloudFront","Route 53 Simple","Transfer Acceleration"],"0","Anycast IP, cache নেই।"],
+[9,"Snowball-এর ডেটা Glacier-এ নেওয়ার উপায়?",["S3-এ import, তারপর lifecycle দিয়ে Glacier","সরাসরি Glacier-এ","EBS হয়ে","সম্ভব না"],"0","সরাসরি Glacier-এ যায় না।"],
+[9,"Storage Gateway Hardware Appliance দিয়ে কোনটা চলে না?",["FSx File Gateway","S3 File Gateway","Volume Gateway","Tape Gateway"],"0","এটা ব্যতিক্রম।"],
+[9,"DataSync সম্পর্কে কোন দুটি সঠিক? (২টি)",["Sync scheduled, continuous না","Permission ও metadata রেখে দেয়","AWS থেকে AWS-এও agent লাগে","শুধু EBS-এ লেখে"],"01","On-prem বা অন্য cloud থেকে আনতে agent লাগে।"],
+[10,"অর্ডারের পর inventory, billing, shipping আলাদাভাবে প্রসেস করবে, কোনো মেসেজ হারাবে না।",["SNS topic + তিনটা SQS queue (fan-out)","একটা SQS থেকে তিনজন পড়বে","সরাসরি HTTP call","Kinesis Firehose"],"0","প্রতিটা queue-র access policy-তে SNS-কে SendMessage অনুমতি দিতে হয়।"],
+[10,"SQS FIFO-তে batching সহ throughput?",["৩,০০০ msg/s","৩০০","১,০০০","Unlimited"],"0","Batch মানে এক API call-এ ১০টা মেসেজ।"],
+[10,"Streaming ডেটা ১ বছর রাখতে হবে আর replay লাগবে।",["Kinesis Data Streams","Kinesis Firehose","SQS","SNS"],"0","Firehose ডেটা রাখে না, replay নেই।"],
+[10,"Athena Federated Query-র মতো S3 event অনেক SQS-এ পাঠাতে S3-এর সীমাবদ্ধতা কী?",["একই event type ও prefix-এ একটাই rule, তাই SNS fan-out বা EventBridge","একটাই bucket-এ event","Event শুধু Lambda-তে যায়","Event region-এর বাইরে যায় না"],"0","S3 → SNS → অনেক SQS।"],
+[11,"বিভিন্ন AZ-এর ECS task-গুলোর shared storage।",["EFS","EBS","S3 mount","Instance Store"],"0","S3 ECS-এ file system হিসেবে mount করা যায় না।"],
+[11,"Lambda সর্বোচ্চ কতক্ষণ চলতে পারে?",["১৫ মিনিট","৫ মিনিট","৩০ মিনিট","১ ঘণ্টা"],"0","Default timeout ৩ সেকেন্ড।"],
+[11,"CloudFront-এর origin request/response বদলাতে হবে।",["Lambda@Edge","CloudFront Functions","AWS WAF","API Gateway"],"0","CloudFront Functions শুধু viewer ধাপে।"],
+[11,"Lambda deployment package সীমা কোন দুটি সঠিক? (২টি)",["Zip 50 MB","Unzipped 250 MB","Zip 250 MB","Unzipped 10 MB"],"01","Container image হলে 10 GB।"],
+[11,"ECS-এ PrivateLink-এর সাথে জুড়তে কোন LB?",["NLB","ALB","CLB","GWLB"],"0","ECS-এর জন্য সাধারণত ALB best fit।"],
+[12,"DynamoDB read-এর জন্য microsecond cache, code প্রায় না বদলে।",["DAX","ElastiCache","CloudFront","RDS Proxy"],"0","পরীক্ষায় DynamoDB caching মানেই DAX।"],
+[12,"Mobile user নিজের S3 folder-এ সরাসরি আপলোড করবে, temporary credential লাগবে।",["Cognito Identity Pool","Cognito User Pool","IAM user","API key"],"0","Identity Pool → STS token।"],
+[12,"DynamoDB টেবিল S3-এ export করার পূর্বশর্ত।",["PITR চালু","DAX চালু","Streams চালু","On-demand mode"],"0","Format DynamoDB JSON বা Ion। Athena দিয়ে query।"],
+[12,"নতুন sign-up হলে welcome email-এর serverless পথ।",["DynamoDB Streams → Lambda → SES","DAX → SNS","TTL → SQS","Athena → SES"],"0","Streams-এর retention ২৪ ঘণ্টা।"],
+[12,"API Gateway-তে বিশ্বজুড়ে ইউজারের জন্য endpoint type?",["Edge-Optimized","Regional","Private","Local"],"0","Edge-optimized-এ ACM cert us-east-1-এ।"],
+[13,"On-prem MongoDB-কে managed অবস্থায় AWS-এ নিতে।",["DocumentDB","Keyspaces","Neptune","DynamoDB"],"0","Cassandra হলে Keyspaces।"],
+[13,"Athena Federated Query-র data source connector কোথায় চলে?",["Lambda","EC2","Glue","ECS"],"0","এক জায়গা থেকে RDS, DynamoDB, on-prem-এ SQL।"],
+[13,"CloudWatch Logs থেকে OpenSearch-এ near real-time।",["Firehose","Lambda","SQS","Glue"],"0","Real-time হলে Lambda।"],
+[13,"১০ MB message stream করতে হবে, আগে থেকে Kafka ব্যবহার করছি।",["Amazon MSK","Kinesis Data Streams","SQS","SNS"],"0","MSK-এ message size configurable।"],
+[14,"EC2-এর RAM CloudWatch-এ দেখা যাচ্ছে না। সমাধান?",["Unified Agent দিয়ে custom metric","CloudTrail","AWS Config","Inspector"],"0","Hypervisor OS-এর ভেতরে দেখতে পারে না। শিক্ষকের হট কোশ্চেন।"],
+[14,"Call recording থেকে রাগী কাস্টমার শনাক্ত।",["Transcribe → Comprehend","Polly → Lex","Textract → Translate","Rekognition"],"0","Comprehend শুধু text নেয়।"],
+[14,"CloudWatch Alarm-এর state কোনটা নয়?",["PENDING","OK","ALARM","INSUFFICIENT_DATA"],"0","তিনটা state-ই আছে।"],
+[14,"AWS Config সম্পর্কে কোন দুটি সঠিক? (২টি)",["Detect করে, prevent করে না","Regional সার্ভিস","Global সার্ভিস","Non-compliant কাজ আটকায়"],"01","একসাথে দেখতে Config Aggregator।"],
+[14,"হঠাৎ resource ডিলিট হয়ে গেছে। কে করেছে দেখতে প্রথমে কী?",["CloudTrail Event history","CloudWatch Metrics","Config","Inspector"],"0","Event history ৯০ দিন। বেশি রাখতে trail থেকে S3।"],
+[15,"OU-তে শুধু S3 allow, তার নিচের account-এ শুধু EC2 allow। Account কী পাবে?",["কিছুই না","S3 + EC2","শুধু S3","শুধু EC2"],"0","কার্যকর permission সব লেভেলের ছেদ।"],
+[15,"অ্যাপের জন্য fixed IP আর WAF দুটোই চাই।",["Global Accelerator → ALB, WAF ALB-তে","NLB + WAF","ALB-তে Elastic IP","শুধু CloudFront"],"0","WAF NLB-তে বসে না।"],
+[15,"CloudFront-এর জন্য ACM certificate কোন region-এ বানাতে হয়?",["us-east-1","Origin-এর region","ap-south-1","যেকোনো"],"0","Regional API বা ALB হলে একই region।"],
+[15,"Encrypted AMI অন্য account-এ শেয়ার করতে কোন দুটি লাগে? (২টি)",["Customer managed KMS key-এর policy-তে target account","AMI launch permission","AWS managed aws/ebs key","SCP"],"01","AWS managed key দিয়ে encrypted AMI শেয়ার করা যায় না।"],
+[15,"DDoS দেখলে উত্তর কী, আর Standard tier-এর খরচ?",["Shield; Standard ফ্রি","WAF; $3000","GuardDuty; ফ্রি","Inspector; পেইড"],"0","Advanced মাসে $3,000।"],
+[16,"২৯টা EC2-এর জন্য সবচেয়ে ছোট subnet কোনটা?",["/26","/27","/28","/25"],"0","/27-এ 32 − 5 = 27টা, যথেষ্ট না। /26-এ 59টা।"],
+[16,"নতুন custom NACL লাগাতেই subnet-এর সব connection বন্ধ।",["Custom NACL default-এ সব deny করে","SG মুছে গেছে","IGW নেই","NACL stateful"],"0","Default NACL সব allow করে।"],
+[16,"NACL-এ rule #100 port 22 deny, #200 port 22 allow। SSH কি চলবে?",["না, ছোট নম্বর আগে মেলে","হ্যাঁ","SG override করবে","Error"],"0","প্রথম মেলা rule-ই চূড়ান্ত।"],
+[16,"Custom VPC-তে IGW attach, SG-তে 22, public IP সব আছে, তবু SSH হচ্ছে না।",["Route table-এ 0.0.0.0/0 → IGW দিয়ে subnet associate","NAT Gateway লাগবে","Elastic IP লাগবে","NACL stateful"],"0","ক্লাসের ডেমোর আসল সমস্যা ছিল route table।"],
+[16,"/24 subnet-এ কয়টা IP EC2-কে দেওয়া যাবে?",["২৫১","২৫৬","২৫৪","২৫০"],"0","প্রথম ৪টা আর শেষের ১টা AWS রাখে।"],
+[17,"কম খরচে DR: core DB সবসময় replicate, বাকি disaster-এ চালু।",["Pilot Light","Backup & Restore","Warm Standby","Multi-Site"],"0","খরচ ও RTO ক্রম: Backup → Pilot → Warm → Multi-Site।"],
+[17,"প্রতি ১ ঘণ্টায় backup, worst case ১ ঘণ্টার ডেটা হারাবে। এটা কী?",["RPO","RTO","SLA","TTL"],"0","RPO = data loss, RTO = downtime।"],
+[17,"আজকেই on-prem থেকে VPC-তে encrypted সংযোগ দরকার।",["Site-to-Site VPN","Direct Connect","Transit Gateway","VPN CloudHub"],"0","DX setup-এ এক মাসের বেশি লাগে।"],
+[17,"Direct Connect-এ maximum resiliency-র শর্ত কোন দুটি? (২টি)",["একাধিক DX location","প্রতি location-এ আলাদা device-এ দুটো connection","একটা location-এ ৪টা connection","শুধু VPN"],"01","সস্তা ব্যাকআপ হলো DX + VPN।"],
+[17,"IP Multicast সাপোর্ট করে কোনটা?",["Transit Gateway","VPC Peering","VPN CloudHub","Egress-only IGW"],"0","TGW transitive, cross-account (RAM) ও cross-region।"]
+];
+
+/* ===== Generator ===== */
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(20261216),ri=n=>Math.floor(R()*n);
+function sample(n,k,ex){const s=new Set(ex||[]),o=[];while(o.length<k){const x=ri(n);if(!s.has(x)){s.add(x);o.push(x)}}return o}
+const PRE=["একটা ই-কমার্স কোম্পানির প্রয়োজন: ","একজন Solutions Architect-কে এমন সমাধান দিতে হবে যেখানে ","একটা ফিনটেক স্টার্টআপের requirement: ","একটা মিডিয়া কোম্পানির চাহিদা: ","একটা হাসপাতালের IT টিমের প্রয়োজন: ","Architecture review-তে চাওয়া হলো: "];
+const BANK=[];
+(function(){
+ SC.forEach(s=>BANK.push({c:s[0],sc:1,q:s[1],o:s[2].map((t,j)=>({t,k:s[3].includes(String(j))})),n:"হাতে লেখা প্রশ্ন",e:s[4]}));
+ const per=Math.ceil(2100/CH.length);
+ CH.forEach(([nm,F],c)=>{
+  const n=F.length,seen=new Set();let made=BANK.filter(b=>b.c===c).length;
+  const add=(key,o)=>{if(seen.has(key))return;seen.add(key);o.c=c;BANK.push(o);made++};
+  const P=(i,j)=>F[i][0]+" → "+F[j][1];
+  F.forEach((f,i)=>{
+   [0,1].forEach(v=>{const d=sample(n,3,[i]);
+    add("A"+v+i,{q:v?`নিচের requirement পূরণে কোনটা সবচেয়ে উপযুক্ত?\n“${f[1]}”`:PRE[i%PRE.length]+f[1]+"। কোন AWS সার্ভিস/ফিচার সবচেয়ে উপযুক্ত?",
+     o:[{t:f[0],k:1},...d.map(j=>({t:F[j][0],k:0}))],n:f[0],
+     e:`সঠিক উত্তর: ${f[0]}\n\nঅন্য অপশন আসলে কী কাজে লাগে:\n`+d.map(j=>`• ${F[j][0]} — ${F[j][1]}`).join("\n")})});
+   const d=sample(n,3,[i]);
+   add("B"+i,{q:`${f[0]} — নিচের কোনটা এর সঠিক ব্যবহার/বৈশিষ্ট্য?`,o:[{t:f[1],k:1},...d.map(j=>({t:F[j][1],k:0}))],n:f[0],
+    e:`${f[0]}: ${f[1]}\n\nবাকি অপশনগুলো যার:\n`+d.map(j=>`• ${F[j][1]} → ${F[j][0]}`).join("\n")});
+  });
+  let g=0;
+  while(made<per&&g++<20000){
+   const t=ri(3);
+   if(t<2){const k=t?3:2,cor=sample(n,k),wr=sample(n,3,cor),opts=[],ex=[];
+    cor.forEach(i=>{opts.push({t:P(i,i),k:1});ex.push(`✔ ${F[i][0]} — ${F[i][1]}`)});
+    wr.forEach(i=>{let j;do{j=ri(n)}while(j===i);opts.push({t:P(i,j),k:0});ex.push(`✘ ${F[i][0]} আসলে: ${F[i][1]}। আর “${F[j][1]}”-এর জন্য: ${F[j][0]}`)});
+    add("C"+opts.map(o=>o.t).sort().join("|"),{q:`নিচের কোন ${k}টা জোড়ায় সার্ভিস/ফিচারের সাথে সঠিক ব্যবহার মিলেছে? (${k}টা উত্তর বেছে নিন)`,o:opts,n:cor.map(i=>F[i][0]).join(", "),e:ex.join("\n")});
+   }else{const cor=sample(n,3),w=sample(n,1,cor)[0];let j;do{j=ri(n)}while(j===w);
+    const opts=cor.map(i=>({t:P(i,i),k:0}));opts.push({t:P(w,j),k:1});
+    add("D"+opts.map(o=>o.t).sort().join("|"),{q:"নিচের কোন জোড়াটা সঠিক নয়?",o:opts,n:F[w][0]+" বনাম "+F[j][0],
+     e:`ভুল জোড়া: ${F[w][0]}\n${F[w][0]} আসলে: ${F[w][1]}\n“${F[j][1]}” — এটা ${F[j][0]}-এর কাজ\n\nবাকিগুলো সঠিক:\n`+cor.map(i=>`• ${F[i][0]} — ${F[i][1]}`).join("\n")});}
+  }
+ });
+ BANK.forEach(b=>b.m=b.o.filter(o=>o.k).length>1);
+})();
+
+/* ===== UI ===== */
+const $=id=>document.getElementById(id);const SEL=new Set(CH.map((_,i)=>i));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function renderChips(){const box=$("chips");box.innerHTML="";shuf(CH.map((_,i)=>i)).forEach(i=>{const d=document.createElement("div");d.className="chip"+(SEL.has(i)?" on":"");
+ d.textContent=CH[i][0]+" ("+BANK.filter(b=>b.c===i).length+")";d.onclick=()=>{SEL.has(i)?SEL.delete(i):SEL.add(i);d.classList.toggle("on");upd()};box.appendChild(d)});upd()}
+function selAll(v){CH.forEach((_,i)=>v?SEL.add(i):SEL.delete(i));renderChips()}
+function pool(){const t=$("typ").value;return BANK.filter(b=>SEL.has(b.c)&&(t==="all"||(t==="s"&&!b.m)||(t==="m"&&b.m)||(t==="sc"&&b.sc)))}
+function upd(){$("total").textContent="মোট প্রশ্ন: "+BANK.length;$("avail").textContent="বেছে নেওয়া টপিক ও ধরনে পাওয়া যাচ্ছে: "+pool().length+"টা প্রশ্ন"}
+$("typ").onchange=upd;
+let Q=[],idx=0,ST=[];
+function start(list){let p=list||shuf(pool());if(!p.length){alert("অন্তত একটা টপিক বেছে নিন");return}
+ const n=+$("cnt").value;if(!list&&n)p=p.slice(0,n);
+ Q=p.map(b=>({...b,o:shuf(b.o)}));ST=Q.map(()=>({sel:new Set(),done:false,ok:false}));idx=0;
+ $("setup").classList.add("hide");$("result").classList.add("hide");$("quiz").classList.remove("hide");show()}
+function show(){const q=Q[idx],s=ST[idx],k=q.o.filter(o=>o.k).length;
+ $("prog").textContent=`প্রশ্ন ${idx+1} / ${Q.length}`;$("pbar").style.width=((idx+1)/Q.length*100)+"%";
+ $("score").textContent=`সঠিক: ${ST.filter(x=>x.ok).length} / ${ST.filter(x=>x.done).length}`;
+ $("tags").innerHTML="";[[CH[q.c][0],""],[q.sc?"হাতে লেখা":"",'sc'],[q.m?`একাধিক উত্তর (${k}টা)`:"একটা উত্তর",q.m?"m":""]].forEach(([t,c])=>{if(!t)return;const e=document.createElement("span");e.className="tag "+c;e.textContent=t;$("tags").appendChild(e)});
+ $("qtext").textContent=q.q;const box=$("opts");box.innerHTML="";
+ q.o.forEach((o,i)=>{const l=document.createElement("label");l.className="opt";const inp=document.createElement("input");inp.type=q.m?"checkbox":"radio";inp.name="o";inp.checked=s.sel.has(i);inp.disabled=s.done;
+  inp.onchange=()=>{if(!q.m)s.sel.clear();inp.checked?s.sel.add(i):s.sel.delete(i)};const sp=document.createElement("span");sp.textContent=o.t;l.append(inp,sp);
+  if(s.done){if(o.k)l.classList.add("ok");else if(s.sel.has(i))l.classList.add("bad")}box.appendChild(l)});
+ $("chk").disabled=s.done;$("prev").disabled=idx===0;$("next").disabled=idx===Q.length-1;
+ if(s.done){$("res").textContent=s.ok?"✅ সঠিক!":"❌ ভুল";$("res").style.color=s.ok?"#22c55e":"#ef4444";
+  $("exp").textContent=`📌 ${CH[q.c][0]} › Concept: ${q.n}\n\n${q.e}`;$("exp").classList.remove("hide")}else{$("res").textContent="";$("exp").classList.add("hide")}}
+function check(){const q=Q[idx],s=ST[idx];if(!s.sel.size){alert("একটা উত্তর বেছে নিন");return}
+ s.done=true;s.ok=q.o.every((o,i)=>!!o.k===s.sel.has(i));show()}
+function go(d){idx=Math.max(0,Math.min(Q.length-1,idx+d));show()}
+function finish(){$("quiz").classList.add("hide");const r=$("result");r.classList.remove("hide");
+ const by={};Q.forEach((q,i)=>{const b=by[q.c]=by[q.c]||{t:0,ok:0,d:0};b.t++;if(ST[i].done)b.d++;if(ST[i].ok)b.ok++});
+ const ok=ST.filter(x=>x.ok).length,pc=Math.round(ok/Q.length*100);
+ let h=`<h2>ফলাফল: ${ok} / ${Q.length} (${pc}%)</h2><p class="muted">আসল পরীক্ষায় পাস ৭২০/১০০০ (আনুমানিক ৭২%)। ${pc>=72?"ভালো করছেন! 🎉":"আরও অনুশীলন দরকার 💪"}</p><table><tr><th>ক্লাস</th><th>সঠিক</th><th>উত্তর দেওয়া</th><th>মোট</th></tr>`;
+ Object.keys(by).sort((a,b)=>a-b).forEach(c=>h+=`<tr><td>${CH[c][0]}</td><td>${by[c].ok}</td><td>${by[c].d}</td><td>${by[c].t}</td></tr>`);
+ r.innerHTML=h+`</table><div class="row" style="margin-top:14px"><button onclick="retryWrong()">ভুলগুলো আবার দিন</button><button class="sec" onclick="home()">নতুন কুইজ</button></div>`}
+function retryWrong(){const w=Q.filter((q,i)=>!ST[i].ok);if(!w.length){alert("কোনো ভুল নেই! 🎉");return}start(shuf(w))}
+function home(){$("result").classList.add("hide");$("setup").classList.remove("hide");renderChips()}
+renderChips();
+</script></body></html>
