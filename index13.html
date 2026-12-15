@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS Class 13: DynamoDB, API Gateway, Step Functions, Cognito ও Serverless Architecture</title>
+<style>
+:root{--ink:#1f2937}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Hind Siliguri","Noto Sans Bengali","Segoe UI",Arial,sans-serif;background:#f3f5fa;color:var(--ink);line-height:1.8;font-size:17px}
+.wrap{max-width:920px;margin:auto;padding:14px}
+header{background:linear-gradient(135deg,#7c2d12,#f97316);color:#fff;padding:26px 20px;border-radius:16px}
+header h1{margin:0;font-size:1.55rem;line-height:1.4}
+header p{margin:.4rem 0 0;opacity:.92}
+.box{border-radius:12px;padding:12px 16px;margin:12px 0;border-left:6px solid}
+.info{background:#eef2ff;border-color:#6366f1}
+.legend{background:#fff;border-color:#9ca3af}
+.note{background:#e9f9ef;border-color:#22a35a}
+.concept{background:#e8f1ff;border-color:#3b82f6}
+section{background:#fff;border-radius:16px;padding:18px 20px;margin:18px 0;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+section h2{margin:0 0 8px;color:#9a3412;font-size:1.28rem;line-height:1.45}
+h3{color:#334155;font-size:1.08rem;margin:16px 0 6px}
+.q{border:1px solid #e5e7eb;border-radius:12px;padding:10px 14px;margin:10px 0;background:#fafafa}
+.q.hot{background:#fff8db;border:1px solid #f5d76e;border-left:6px solid #f5b301}
+.q.fix{background:#ffecec;border:1px solid #f7b4b6;border-left:6px solid #e5484d}
+details{margin-top:6px}
+summary{cursor:pointer;color:#2563eb;font-weight:600;display:inline-block;padding:2px 10px;border-radius:8px;background:#eef4ff}
+details[open] summary{background:#dbe7ff}
+details>div{margin-top:8px;padding:8px 12px;background:#fff;border-radius:8px;border:1px dashed #cbd5e1}
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:.95rem}
+th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#ffedd5}
+.toc ol{padding-left:22px}
+.toc a{color:#c2410c;text-decoration:none}
+.toc a:hover{text-decoration:underline}
+.top{display:inline-block;margin-top:10px;font-size:.9rem;color:#64748b;text-decoration:none}
+code{background:#eef2f7;padding:1px 6px;border-radius:5px;font-family:Consolas,monospace;font-size:.9em}
+ol.steps li,ul li{margin:4px 0}
+@media(max-width:600px){body{font-size:16px}section{padding:14px}header h1{font-size:1.25rem}table{font-size:.85rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+<h1>AWS Class 13: DynamoDB, API Gateway, Step Functions, Cognito ও Serverless Architecture</h1>
+<p>Lambda + API Gateway + DynamoDB দিয়ে একটা পূর্ণ serverless প্রজেক্ট</p>
+</header>
+
+<div class="box info">প্রতিটা topic-এ আগে ছোট করে মূল ধারণা, তারপর প্রশ্ন। প্রথমে নিজে উত্তর ভাবো, তারপর "উত্তর দেখো" তে ক্লিক করো।</div>
+
+<div class="box legend">🟨 হলুদ বক্স = পরীক্ষায় আসার সম্ভাবনা বেশি (শিক্ষক নিজে বলেছেন)। 🟥 লাল বক্স = ক্লাসে মুখে বলতে গিয়ে যেটা একটু উল্টাপাল্টা হয়েছিল, তার সঠিক রূপ।</div>
+
+<div class="box note">📝 <b>পরীক্ষা নিয়ে শিক্ষকের কথা:</b>
+<ul>
+<li>DynamoDB-তে caching-এর প্রশ্ন এলে এক্সামে <b>সবসময় DAX</b> বেছে নিতে বলেছেন (ElastiCache না)।</li>
+<li><b>Cognito Identity Pool → STS token</b>: "এই নামটা ভালোভাবে খেয়াল রাখবেন, প্রায় কোশ্চেনে আসে"।</li>
+<li>DynamoDB-তে <b>row-level security</b> চাইলে কী ব্যবহার করবে? <b>Cognito Identity Pool</b>। এটা প্রায়ই আসে।</li>
+<li>Identity Pool-এর "temporary AWS credential" ফিচার নিয়ে প্রশ্ন আসতে পারে।</li>
+<li>DynamoDB Streams বনাম Kinesis Data Streams: কোনটার সাথে কোন সার্ভিস যুক্ত হয়, খেয়াল রাখবে। মুখস্থ করতে হবে না।</li>
+<li><b>দ্বিতীয় এক্সাম:</b> Module 6 থেকে 9 (প্রায় ১০০ পৃষ্ঠা)। প্রথমবার ৩০ তারিখ রাত ১০টা ঠিক হয়েছিল, ছাত্রদের অনুরোধে পিছিয়ে <b>৬ তারিখ রাত ১০টা</b>। প্রথম এক্সামের চেয়ে কঠিন হবে। আগের মডিউল ধরে পড়া বাধ্যতামূলক না, Module 6 থেকে পড়লেই চলবে।</li>
+</ul></div>
+
+<section class="toc" id="toc">
+<h2>📚 সূচিপত্র</h2>
+<ol>
+<li><a href="#t1">আগের ক্লাসের রিভিউ ও আজকের পরিকল্পনা</a></li>
+<li><a href="#t2">Amazon DynamoDB: মূল ধারণা</a></li>
+<li><a href="#t3">Table Class: Standard ও Standard-IA</a></li>
+<li><a href="#t4">Primary Key, Item, Attribute ও Data Type</a></li>
+<li><a href="#t5">Capacity Mode: Provisioned বনাম On-Demand</a></li>
+<li><a href="#t6">DAX (DynamoDB Accelerator)</a></li>
+<li><a href="#t7">DynamoDB Streams বনাম Kinesis Data Streams</a></li>
+<li><a href="#t8">Global Tables</a></li>
+<li><a href="#t9">Time To Live (TTL)</a></li>
+<li><a href="#t10">Backup: PITR ও On-Demand</a></li>
+<li><a href="#t11">S3 Export/Import</a></li>
+<li><a href="#t12">ছাত্রের প্রশ্ন: কোড কেন Lambda ফাংশনে?</a></li>
+<li><a href="#t13">API Gateway: ফিচার ও Integration</a></li>
+<li><a href="#t14">API Gateway Endpoint Type</a></li>
+<li><a href="#t15">API Gateway Security</a></li>
+<li><a href="#t16">AWS Step Functions</a></li>
+<li><a href="#t17">Cognito User Pool</a></li>
+<li><a href="#t18">Cognito Identity Pool, Row-Level Security ও IAM বনাম Cognito</a></li>
+<li><a href="#t19">Serverless Architecture উদাহরণ</a></li>
+<li><a href="#t20">কোর্সের অগ্রগতি ও পরীক্ষার সময়সূচি</a></li>
+<li><a href="#t21">🛠️ Practical Guide: DynamoDB + Lambda + API Gateway প্রজেক্ট</a></li>
+<li><a href="#t22">📝 MCQ অনুশীলন (২০টা)</a></li>
+<li><a href="#t23">Quick Revision Cheat Sheet</a></li>
+</ol>
+</section>
+
+<section id="t1">
+<h2>১. আগের ক্লাসের রিভিউ ও আজকের পরিকল্পনা</h2>
+<div class="box concept"><b>মূল ধারণা:</b> গত ক্লাস পর্যন্ত Lambda-র তত্ত্ব হয়েছে (serverless ফাংশন, trigger হলে চলে)। ছাত্ররা জানিয়েছে Lambda-র practical আগে দেখানো হয়নি। আজ <b>Lambda + API Gateway + DynamoDB</b> মিলিয়ে একটা প্রজেক্ট দেখানো হবে। প্রজেক্টের কোড আর README শিক্ষকের GitHub-এ।</div>
+<div class="q"><b>প্রশ্ন:</b> আজকের প্রজেক্টে কোন তিনটা সার্ভিস একসাথে ব্যবহার হয়েছে?
+<details><summary>উত্তর দেখো</summary><div>AWS Lambda, Amazon API Gateway, Amazon DynamoDB।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Lambda কী ধরনের সার্ভিস (এক লাইনে)?
+<details><summary>উত্তর দেখো</summary><div>Serverless compute: ছোট ফাংশন, trigger হলে চলে, যতক্ষণ চলে ততক্ষণের খরচ।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t2">
+<h2>২. Amazon DynamoDB: মূল ধারণা</h2>
+<div class="box concept"><b>মূল ধারণা:</b> DynamoDB হলো AWS-এর <b>NoSQL</b> ডেটাবেস।
+<ul>
+<li>Fully managed, highly available, <b>একাধিক AZ-এ replication</b>। এক AZ বন্ধ হলেও অন্যটা চালু থাকে।</li>
+<li>খুব ভালো আর দ্রুত scale করে: <b>million request/second</b>, <b>trillion row</b>, <b>শত শত TB</b> storage।</li>
+<li><b>Single-digit millisecond</b> পারফরম্যান্স।</li>
+<li>IAM দিয়ে security, কম দাম, <b>auto scaling</b>।</li>
+<li>Serverless, তাই maintenance বা <b>patching window নেই</b>। পেছনে AWS patch বা OS upgrade করলেও downtime হয় না।</li>
+<li>Regional সার্ভিস (ডেমো: Mumbai, ap-south-1)।</li>
+<li>DynamoDB-তে <b>"database" তৈরির অপশন নেই</b>। DynamoDB নিজেই ডেটাবেস, শুধু <b>table</b> তৈরি করা যায়।</li>
+</ul></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> DynamoDB-র পারফরম্যান্স কেমন?
+<details><summary>উত্তর দেখো</summary><div>Single-digit millisecond latency।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> DynamoDB কোন ধরনের ডেটাবেস?
+<details><summary>উত্তর দেখো</summary><div>NoSQL (key-value ও document), fully managed, serverless।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> DynamoDB-তে কী তৈরি করা যায়: database না table?
+<details><summary>উত্তর দেখো</summary><div>শুধু table।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> DynamoDB-তে কি patching window বা maintenance downtime থাকে?
+<details><summary>উত্তর দেখো</summary><div>না। এটা serverless, AWS পেছনে সব করে, কোনো downtime হয় না।</div></details></div>
+<div class="q fix">🟥 <b>বাড়িয়ে বলা কথা:</b> "সবসময় এভেলেবেল, 100% অফ টাইম এটা আমাদেরকে গ্যারান্টি দিচ্ছে"।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> AWS ১০০% গ্যারান্টি দেয় না। DynamoDB-র SLA হলো এক region-এ <b>৯৯.৯৯%</b>, আর <b>Global Tables</b>-এ <b>৯৯.৯৯৯%</b> availability। Maintenance window না থাকা মানে ১০০% uptime না।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t3">
+<h2>৩. Table Class: Standard ও Standard-IA</h2>
+<div class="box concept"><b>মূল ধারণা:</b> Table দুই class-এ রাখা যায়।
+<table><tr><th>Standard</th><th>Standard-Infrequent Access (IA)</th></tr>
+<tr><td>নিয়মিত ব্যবহারের জন্য</td><td>কম ব্যবহার হলে, storage খরচ কম</td></tr></table>
+S3 আর EFS-এর standard ও infrequent access-এর মতোই ধারণা।</div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> একটা table খুব কম access হয়, খরচ কমাতে চাই। কোন table class?
+<details><summary>উত্তর দেখো</summary><div>DynamoDB Standard-Infrequent Access (Standard-IA)।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> এই ধারণা আর কোন সার্ভিসে আগে দেখা হয়েছে?
+<details><summary>উত্তর দেখো</summary><div>S3 আর EFS-এর storage class-এ।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t4">
+<h2>৪. Primary Key, Item, Attribute ও Data Type</h2>
+<div class="box concept"><b>মূল ধারণা:</b>
+<ul>
+<li><b>Primary key</b> = <b>Partition key</b> (বাধ্যতামূলক) + <b>Sort key</b> (ঐচ্ছিক)।</li>
+<li>Primary key <b>table তৈরির সময়ই</b> ঠিক করতে হয়, পরে বদলানো যায় না।</li>
+<li><b>Item</b> = একটা row। অসীম সংখ্যক item রাখা যায়। <b>Attribute</b> = column (যেমন book_id)।</li>
+<li>প্রতিটা item সর্বোচ্চ <b>400 KB</b>।</li>
+<li><b>Data type:</b> String, Number, Binary, Boolean, Null, List, Map (আর Set)।</li>
+<li><b>Flexible schema:</b> আগে থেকে strict schema নেই। একেক item-এ একেক attribute থাকতে পারে, কোনোটায় attribute না-ও থাকতে পারে।</li>
+</ul></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> DynamoDB-তে একটা item-এর সর্বোচ্চ সাইজ কত?
+<details><summary>উত্তর দেখো</summary><div>400 KB।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> Primary key কোন দুই অংশ নিয়ে তৈরি, আর কোনটা বাধ্যতামূলক?
+<details><summary>উত্তর দেখো</summary><div>Partition key (বাধ্যতামূলক) + Sort key (ঐচ্ছিক)।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Table তৈরির পর primary key বদলানো যায় কি?
+<details><summary>উত্তর দেখো</summary><div>না। তৈরির সময়ই ঠিক করতে হয়।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> DynamoDB-র ভাষায় row আর column-কে কী বলে?
+<details><summary>উত্তর দেখো</summary><div>Row মানে Item, column মানে Attribute।</div></details></div>
+<div class="q fix">🟥 <b>ভুল কথা:</b> "পার্টিশন কি অবশ্যই ইউনিক থাকতে হবে"।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> শুধু partition key থাকলে সেটা unique হতে হবে। কিন্তু <b>sort key থাকলে partition key + sort key-র মিলিত মান</b> unique হতে হবে। তখন একই partition key অনেক item-এ থাকতে পারে, শুধু sort key আলাদা হবে।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t5">
+<h2>৫. Capacity Mode: Provisioned বনাম On-Demand</h2>
+<div class="box concept"><b>মূল ধারণা:</b>
+<table><tr><th>Provisioned</th><th>On-Demand</th></tr>
+<tr><td>কত read/write হবে মোটামুটি জানা থাকলে। প্রতি সেকেন্ডে <b>RCU</b> (Read Capacity Unit) আর <b>WCU</b> (Write Capacity Unit) আগে থেকে plan করো। <b>Auto scaling</b> দিয়ে বদলানো যায় (যেমন ১০ read/৫ write থেকে পরে ১০০/২০০)। খরচ RCU/WCU অনুযায়ী।</td><td>কোনো ধারণা নেই, কখনো বেশি কখনো কম। AWS যত ইউজার তত read/write সামলায়। প্রতি request-এ খরচ বেশি।</td></tr></table>
+ডেমোতে provisioned mode-এ <b>৫ RCU, ৫ WCU</b> আর auto scaling চালু দেখা গেছে।</div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> Workload অপ্রত্যাশিত, read/write-এর কোনো ধারণা নেই। কোন capacity mode?
+<details><summary>উত্তর দেখো</summary><div>On-Demand।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> RCU আর WCU কী?
+<details><summary>উত্তর দেখো</summary><div>Read Capacity Unit আর Write Capacity Unit, অর্থাৎ প্রতি সেকেন্ডে কত read বা write। Provisioned mode-এ এগুলোর উপর খরচ হয়।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Provisioned mode-এ ক্যাপাসিটি বাড়ানো যায় কি?
+<details><summary>উত্তর দেখো</summary><div>হ্যাঁ, auto scaling দিয়ে বা ম্যানুয়ালি।</div></details></div>
+<div class="q fix">🟥 <b>অসম্পূর্ণ কথা:</b> "অন ডিমান্ড… পেমেন্ট বেশি করতে হবে, এক্সপেন্সিভ"।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> প্রতি request-এর দাম on-demand-এ বেশি। কিন্তু অনিয়মিত বা হঠাৎ বেড়ে যাওয়া (spiky) workload-এ on-demand <b>সস্তাও পড়তে পারে</b>, কারণ অব্যবহৃত capacity-র টাকা দিতে হয় না। নিয়মিত, পূর্বানুমেয় workload-এ provisioned (auto scaling সহ) সাধারণত সস্তা। AWS ২০২৪-এ on-demand-এর দামও অনেক কমিয়েছে।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t6">
+<h2>৬. DAX (DynamoDB Accelerator)</h2>
+<div class="box concept"><b>মূল ধারণা:</b> DAX হলো DynamoDB-র সামনে বসানো একটা <b>in-memory cache</b>।
+<ul>
+<li>একই query বারবার DynamoDB-তে যায় না, তাই RCU খরচ হয় না, আর রেসপন্স আসে <b>microsecond</b> latency-তে।</li>
+<li>Fully managed, highly available।</li>
+<li>ডিফল্ট <b>TTL ৫ মিনিট</b> (বদলানো যায়)।</li>
+<li>এক বছর পরেও চালু করা যায়, অ্যাপের লজিক বদলাতে হয় না।</li>
+<li><b>DAX বনাম ElastiCache:</b> একেকটা object, query বা scan cache করতে DAX। বড় dataset-এর <b>aggregation result</b> cache করতে ElastiCache।</li>
+</ul></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> DynamoDB read-এর জন্য microsecond latency-র cache কোনটা?
+<details><summary>উত্তর দেখো</summary><div>DAX (DynamoDB Accelerator)।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> এক্সামে DynamoDB caching-এ DAX না ElastiCache?
+<details><summary>উত্তর দেখো</summary><div>সাধারণ object, query বা scan caching-এ <b>DAX</b>। বড় dataset-এর aggregation result-এ ElastiCache।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> DAX-এর ডিফল্ট TTL কত?
+<details><summary>উত্তর দেখো</summary><div>৫ মিনিট।</div></details></div>
+<div class="q fix">🟥 <b>অতিরিক্ত সরলীকরণ:</b> "অ্যাপ্লিকেশন লজিকে কোন কিছু চেঞ্জ করা লাগবে না, সিঙ্গেল ক্লিকে ইনেবেল"।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> DAX DynamoDB-র API-র সাথে compatible, তাই <b>query লজিক বদলাতে হয় না</b>। কিন্তু অ্যাপে <b>DAX client/SDK</b> ব্যবহার করতে হয় আর DAX cluster-এর endpoint দিতে হয়। অর্থাৎ <b>খুব সামান্য</b> পরিবর্তন লাগে। DAX cluster আলাদাভাবে তৈরি করতে হয় (VPC-তে)। এটা "এক ক্লিকে on" করার টেবিল সেটিং না। ট্রান্সক্রিপশনে "ডক্স/ড্যাক্স/ডাইনামো ডিবিঅেলারেটর" মানে <b>DAX = DynamoDB Accelerator</b>।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t7">
+<h2>৭. DynamoDB Streams বনাম Kinesis Data Streams</h2>
+<div class="box concept"><b>মূল ধারণা:</b> Table-এ create, update বা delete হলে সেই <b>event stream</b> করে অন্য কাজ চালানো যায়। উদাহরণ: <code>signup</code> table-এ নতুন ইউজার এলে welcome email পাঠানো।<br>
+<b>ব্যবহার:</b> real-time-এ পরিবর্তনে প্রতিক্রিয়া, real-time usage analytics, <b>cross-region replication</b> (নতুন item অন্য table-এ কপি), Lambda দিয়ে কোড চালানো, ইমেইল পাঠানো।
+<table><tr><th>বিষয়</th><th>DynamoDB Streams</th><th>Kinesis Data Streams (DynamoDB-র জন্য)</th></tr>
+<tr><td>Retention</td><td><b>২৪ ঘণ্টা</b></td><td><b>১ বছর</b> পর্যন্ত</td></tr>
+<tr><td>Consumer</td><td><b>সীমিত</b> (২–৩টা)</td><td>অনেক consumer</td></tr>
+<tr><td>Processing</td><td>Lambda, অথবা <b>KCL + Kinesis Adapter</b></td><td>Lambda, Data Analytics, <b>Data Firehose</b>, AWS Glue (ETL)</td></tr>
+<tr><td>Destination উদাহরণ</td><td>SNS, filter বা transform করে অন্য table, Lambda দিয়ে OpenSearch</td><td>Firehose দিয়ে Redshift, S3 archive, OpenSearch</td></tr></table></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> DynamoDB Streams-এর retention কত?
+<details><summary>উত্তর দেখো</summary><div>২৪ ঘণ্টা। Kinesis Data Streams-এ ১ বছর পর্যন্ত।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> Consumer অনেক, আর Firehose দিয়ে Redshift বা S3-এ পাঠাতে হবে। কোন stream?
+<details><summary>উত্তর দেখো</summary><div>Kinesis Data Streams for DynamoDB।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> DynamoDB Streams-কে KCL দিয়ে পড়তে কী লাগে?
+<details><summary>উত্তর দেখো</summary><div>DynamoDB Streams Kinesis Adapter।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> নতুন ইউজার সাইনআপে welcome email পাঠানোর serverless ফ্লো কী?
+<details><summary>উত্তর দেখো</summary><div>DynamoDB table → DynamoDB Streams → Lambda → Amazon SES (বা SNS) দিয়ে ইমেইল।</div></details></div>
+<div class="q fix">🟥 <b>ট্রান্সক্রিপশন ও তথ্যের মিশ্রণ:</b> "এসইএস দেখেছি এসএনএস দেখেছি… ইমেইল", "কাইনেসেস ক্লায়েন্ট লাইব্রেরি", "এডবএস ব্লু", "লগিন গুলা ইন্ডেক্স"।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> ইমেইল পাঠানোর জন্য আদর্শ সার্ভিস <b>Amazon SES</b> (Simple Email Service)। SNS-এর email subscription-ও আছে, কিন্তু সেটা subscriber confirm করার পর notification পাঠাতে। "Kinesis <b>Client</b> Library" মানে <b>KCL</b>। "এডবএস ব্লু" হলো <b>AWS Glue</b> (ETL)। "লগিন" হলো <b>logs</b>, যেগুলো OpenSearch-এ index হয়।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t8">
+<h2>৮. Global Tables</h2>
+<div class="box concept"><b>মূল ধারণা:</b> একই table <b>একাধিক region-এ replicate</b> হয়। ভারতের ইউজার ভারতের কপি ব্যবহার করে, কানাডার ইউজার কানাডার কপি, কিন্তু দুটো হুবহু একই।
+<ul>
+<li>Low latency, <b>active-active</b> replication (সব region-এ read ও write)।</li>
+<li>এর জন্য <b>DynamoDB Streams চালু থাকতে হবে</b>।</li>
+<li>Single region-এ রেখে US থেকে access করলে latency বেশি, global table-এ কম।</li>
+</ul></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> বিশ্বজুড়ে ইউজারকে low-latency read/write দিতে DynamoDB-র কোন ফিচার?
+<details><summary>উত্তর দেখো</summary><div>Global Tables (multi-region, active-active replication)।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> Global Tables চালু করতে কোন ফিচার লাগে?
+<details><summary>উত্তর দেখো</summary><div>DynamoDB Streams।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Active-active মানে কী?
+<details><summary>উত্তর দেখো</summary><div>সব region-এর কপিতেই read ও write করা যায়, আর সেগুলো একে অপরের সাথে sync হয়।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t9">
+<h2>৯. Time To Live (TTL)</h2>
+<div class="box concept"><b>মূল ধারণা:</b> Item-এ একটা মেয়াদ (expiry) দেওয়া থাকে। মেয়াদ পেরোলে item অটোমেটিক মুছে যায়।
+<ul>
+<li><b>উদাহরণ:</b> user session table (id, email, session_id)। ৫ মিনিট পর entry মুছে গেলে session-ও শেষ।</li>
+<li><b>ব্যবহার:</b> জমে থাকা ডেটা কমানো (table অনেক বড় হয় না), web session handling।</li>
+<li>DAX-এর cache TTL-এর মতোই ধারণা, কিন্তু এখানে table-এর item-এ।</li>
+</ul></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> পুরনো session ডেটা নির্দিষ্ট সময় পর নিজে থেকে মুছতে DynamoDB-র কোন ফিচার?
+<details><summary>উত্তর দেখো</summary><div>TTL (Time To Live)।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> TTL-এর দুইটা use case বলো।
+<details><summary>উত্তর দেখো</summary><div>(১) Storage কমাতে পুরনো ডেটা মুছে ফেলা। (২) Web session handling।</div></details></div>
+<div class="q fix">🟥 <b>অসম্পূর্ণ তথ্য:</b> "৫ মিনিট পর যেন ডিলিট হয়ে যায়", যেন ঠিক সেই মুহূর্তে মুছে যায়।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> TTL-এর জন্য item-এ একটা attribute-এ <b>epoch timestamp</b> (মেয়াদের সময়) রাখতে হয়। মেয়াদ পেরোনোর পর DynamoDB background-এ মুছে দেয়, কিন্তু <b>সাথে সাথে না</b>। সাধারণত কয়েক দিনের মধ্যে মোছে। তাই query-তে expired item ফিল্টার করে নিতে হয়। TTL-এর delete-এ কোনো WCU খরচ হয় না।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t10">
+<h2>১০. Backup: PITR ও On-Demand</h2>
+<div class="box concept"><b>মূল ধারণা:</b>
+<table><tr><th>PITR (Point-In-Time Recovery)</th><th>On-Demand Backup</th></tr>
+<tr><td>চালু থাকলে সব transaction রেকর্ড হয়। শেষ <b>৩৫ দিনের</b> যেকোনো মুহূর্তে ফিরে যাওয়া যায় (যেমন "রাত ২টায় সব ঠিক ছিল")। ৩৬ দিন আগে সম্ভব না। স্বল্পমেয়াদি।</td><td>EBS snapshot-এর মতো full backup। <b>দীর্ঘমেয়াদি</b> রাখা যায়। Performance বা latency-তে প্রভাব নেই, RCU/WCU খরচ হয় না।</td></tr></table>
+Restore করলে সবসময় <b>নতুন table</b> তৈরি হয়। অন্য region-এ restore করা যায় (যেমন ভারতের table US-এ)।<br>
+<b>ছাত্রের অভিজ্ঞতা:</b> Oracle-এ log থেকে যেকোনো পয়েন্টে roll back করা যায়, এটাও সেই ধারণা।</div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> PITR দিয়ে কত দিন আগে পর্যন্ত restore করা যায়?
+<details><summary>উত্তর দেখো</summary><div>শেষ ৩৫ দিনের যেকোনো সময়ে।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> On-demand backup নিলে কি performance বা RCU-তে প্রভাব পড়ে?
+<details><summary>উত্তর দেখো</summary><div>না।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Backup থেকে restore করলে কী হয়?
+<details><summary>উত্তর দেখো</summary><div>একটা নতুন table তৈরি হয় (চাইলে অন্য region-এ)।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> দীর্ঘমেয়াদি retention-এর জন্য কোন backup?
+<details><summary>উত্তর দেখো</summary><div>On-demand backup।</div></details></div>
+<div class="q fix">🟥 <b>বর্তমান আপডেট:</b> "লাস্ট ৩৫ দিন" একটা নির্দিষ্ট সংখ্যা হিসেবে বলা হয়েছে।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> সর্বোচ্চ ৩৫ দিন ঠিকই আছে। ২০২৫ থেকে PITR-এর recovery period <b>১ থেকে ৩৫ দিনের মধ্যে কনফিগার</b> করা যায়, ডিফল্ট ৩৫। এক্সামে "৩৫ দিন" উত্তরই ঠিক।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t11">
+<h2>১১. S3 Export/Import</h2>
+<div class="box concept"><b>মূল ধারণা:</b>
+<ul>
+<li><b>S3-এ Export:</b> <b>PITR চালু থাকা বাধ্যতামূলক</b>। Format: <b>DynamoDB JSON</b> অথবা <b>Amazon Ion</b> (AWS-এর বানানো data serialization format)। RCU খরচ হয় না, performance-এ প্রভাব নেই। পরে <b>Amazon Athena</b> দিয়ে query করা যায়।</li>
+<li><b>S3 থেকে Import:</b> Format: <b>CSV, DynamoDB JSON, Ion</b>। <b>নতুন table</b> তৈরি হয়। WCU খরচ হয় না।</li>
+</ul></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> DynamoDB table S3-এ export করার পূর্বশর্ত কী?
+<details><summary>উত্তর দেখো</summary><div>PITR চালু থাকতে হবে।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> Export করা ডেটা SQL দিয়ে query করতে কোন সার্ভিস?
+<details><summary>উত্তর দেখো</summary><div>Amazon Athena।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Import কোন format সাপোর্ট করে, আর তাতে কী হয়?
+<details><summary>উত্তর দেখো</summary><div>CSV, DynamoDB JSON, Amazon Ion। ফলে নতুন table তৈরি হয়, WCU খরচ হয় না।</div></details></div>
+<div class="q fix">🟥 <b>ট্রান্সক্রিপশনের ভুল:</b> "আয়ন/আইন/আয়রন ফরমেট" আর "এথিমা"।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> <b>Amazon Ion</b> format আর <b>Amazon Athena</b>।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t12">
+<h2>১২. ছাত্রের প্রশ্ন: কোড কেন Lambda ফাংশনে?</h2>
+<div class="box concept"><b>প্রশ্ন:</b> "কোড তো আমরা প্রজেক্টে লিখি, এখানে ফাংশনে ফাংশনে লিখবো কেন?"<br>
+<b>শিক্ষকের উত্তর:</b> সার্ভারে deploy করলে EC2 ২৪/৭ চলে আর পুরো সময়ের টাকা লাগে। কোনো ফাংশন সপ্তাহে বা মাসে একবার চললে সেটা লাভজনক না। Lambda-তে যতক্ষণ চলবে (যেমন ১ সেকেন্ড), শুধু ততক্ষণের টাকা। API না ডাকলে কোনো খরচ নেই। লাখ থেকে কোটি বা বিলিয়ন request-এ scale করা container-এ কঠিন, serverless-এ AWS সামলায়।<br>
+<b>আরেক ছাত্রের প্রশ্ন:</b> GET-এর জন্যও টাকা লাগবে? <b>হ্যাঁ</b>, GET, POST সব method-এর call-এ খরচ হয়। ছাত্রের উদাহরণ: মাসিক রিপোর্টের ড্যাশবোর্ড। শিক্ষক জানিয়েছেন নিজে বাস্তবে serverless ব্যবহার করেননি, তবে পরিস্থিতি এমনই হবে।</div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> কখন EC2-র বদলে Lambda + API Gateway ভালো?
+<details><summary>উত্তর দেখো</summary><div>যখন traffic অনিশ্চিত বা খুব কম (কদাচিৎ চলে), অথবা হঠাৎ বিশাল scale দরকার, আর সার্ভার ম্যানেজ করতে চাও না। যতটুকু ব্যবহার, ততটুকু খরচ।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> API Gateway-র GET request-এও কি টাকা লাগে?
+<details><summary>উত্তর দেখো</summary><div>হ্যাঁ, প্রতিটা API call-এ (যেকোনো method) খরচ হয়।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Lambda দিয়ে কি সব ধরনের কাজ করা যায়?
+<details><summary>উত্তর দেখো</summary><div>অনেক কিছুই করা যায়, API দিয়ে অন্য AWS সার্ভিসও ডাকা যায়। তবে মূল ব্যবহার হলো যেসব জিনিস সবসময় চালু রাখার দরকার নেই।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t13">
+<h2>১৩. API Gateway: ফিচার ও Integration</h2>
+<div class="box concept"><b>মূল ধারণা:</b> Serverless ভাবে API দেয়। Lambda-র সাথে মিলিয়ে <b>পুরো serverless অ্যাপ</b> বানানো যায়, EC2, ASG বা infrastructure-এর ঝামেলা ছাড়া।
+<ul>
+<li>API type: HTTP API, <b>WebSocket</b> API, <b>REST</b> API, REST API Private।</li>
+<li><b>Versioning</b> (v1, v2), <b>Stage</b> বা environment (dev, test, prod), <b>Canary deployment</b>।</li>
+<li>Security: authentication ও authorization।</li>
+<li><b>API key</b> দিয়ে <b>request throttling</b>: একজন ইউজার নির্দিষ্ট সময়ে কতগুলো request করতে পারবে।</li>
+<li><b>Swagger / OpenAPI</b> definition import।</li>
+<li><b>৪টা stage</b>, প্রতিটায় request বা response mutate করা যায় (CloudFront-এর সাইকেলের মতো): Method Request → Integration Request → (Lambda) → Integration Response → Method Response।</li>
+<li><b>Response caching</b>।</li>
+<li>যেকোনো AWS সার্ভিসের সাথে integration (যেমন client → API Gateway → Kinesis Data Streams → Firehose → S3)।</li>
+</ul></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> API Gateway-তে request flow-এর ৪টা stage কী?
+<details><summary>উত্তর দেখো</summary><div>Method Request, Integration Request, Integration Response, Method Response।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> একজন client-এর request সংখ্যা সীমিত করতে API Gateway-র কোন ফিচার?
+<details><summary>উত্তর দেখো</summary><div>API Key + Usage Plan দিয়ে throttling।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Swagger বা OpenAPI-তে লেখা API definition কি API Gateway-তে আনা যায়?
+<details><summary>উত্তর দেখো</summary><div>হ্যাঁ, import করা যায়।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Lambda কোন কোন ভাষা সাপোর্ট করে?
+<details><summary>উত্তর দেখো</summary><div>.NET, Go, Java, Node.js, Python, Ruby। এছাড়া OS-only runtime-এ (Amazon Linux) custom runtime দিয়ে Rust, C++ ইত্যাদি। বিশেষভাবে বানানো container image-ও চালানো যায়।</div></details></div>
+<div class="q fix">🟥 <b>ভুল কথা (Caching):</b> "ক্যাশ হয়ে গেলে প্রতিটা রিকোয়েস্টের রেসপন্স ক্যাশ থেকে আসবে এবং পেমেন্ট করতে হবে না…"
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> Cache থেকে উত্তর এলে <b>backend (যেমন Lambda) চলে না</b>, তাই Lambda-র খরচ আর latency কমে। কিন্তু API Gateway-র <b>প্রতি request-এর চার্জ</b> তবুও লাগে, আর cache-এর জন্য <b>আলাদা প্রতি-ঘণ্টা চার্জ</b> আছে। ট্রান্সক্রিপশনে "থ্রটলিংক" মানে <b>throttling</b>, "সগার" মানে <b>Swagger</b>, "ক্যানি" মানে <b>canary</b>।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t14">
+<h2>১৪. API Gateway Endpoint Type</h2>
+<div class="box concept"><table>
+<tr><th>Type</th><th>অর্থ</th><th>কখন</th></tr>
+<tr><td><b>Edge-Optimized</b></td><td>CloudFront-এর edge location দিয়ে request আসে (AWS-এর নিজস্ব কৌশলে)</td><td>বিশ্বজুড়ে ইউজার</td></tr>
+<tr><td><b>Regional</b></td><td>শুধু এক region-এ। চাইলে নিজে CloudFront বসিয়ে নিজের caching আর distribution লজিক দেওয়া যায়।</td><td>ইউজার এক অঞ্চলে (যেমন শুধু ভারত)</td></tr>
+<tr><td><b>Private</b></td><td>শুধু VPC-র ভেতর থেকে, <b>VPC (interface) endpoint</b> ও ENI দিয়ে</td><td>Internal অ্যাপ, ইন্টারনেটে না</td></tr></table></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> বিশ্বজুড়ে ইউজারের জন্য API Gateway-র কোন endpoint type?
+<details><summary>উত্তর দেখো</summary><div>Edge-Optimized (CloudFront edge ব্যবহার করে)।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> শুধু VPC-র ভেতর থেকে API access করতে কী লাগবে?
+<details><summary>উত্তর দেখো</summary><div>Private API + VPC (interface) endpoint।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> নিজের caching কৌশল দিয়ে CloudFront বসাতে চাইলে কোন type?
+<details><summary>উত্তর দেখো</summary><div>Regional, তারপর নিজে CloudFront distribution যোগ করো।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t15">
+<h2>১৫. API Gateway Security</h2>
+<div class="box concept"><b>মূল ধারণা:</b> কারা API ব্যবহার করতে পারবে, তিনভাবে ঠিক করা যায়:
+<table><tr><th>পদ্ধতি</th><th>কখন</th></tr>
+<tr><td><b>IAM Role/Policy</b></td><td>Internal অ্যাপ (VPC বা AWS user)</td></tr>
+<tr><td><b>Cognito User Pool</b></td><td>ইন্টারনেটে web বা mobile অ্যাপের ইউজার</td></tr>
+<tr><td><b>Custom (Lambda) Authorizer</b></td><td>নিজের authorization লজিক</td></tr></table></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> API Gateway-তে নিজের token যাচাইয়ের লজিক বসাতে কী লাগবে?
+<details><summary>উত্তর দেখো</summary><div>Custom (Lambda) Authorizer।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> Public mobile app-এর ইউজারদের API access দিতে কোনটা?
+<details><summary>উত্তর দেখো</summary><div>Cognito User Pool authorizer।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Internal অ্যাপের জন্য কোনটা?
+<details><summary>উত্তর দেখো</summary><div>IAM role বা policy।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t16">
+<h2>১৬. AWS Step Functions</h2>
+<div class="box concept"><b>মূল ধারণা:</b> মূলত Lambda ফাংশনগুলো <b>orchestrate</b> করতে এসেছিল (একটা Lambda আরেকটাকে ডাকে)। এখন প্রায় সব AWS সার্ভিসের সাথে কাজ করে। Visual workflow দেখা যায়।
+<ul>
+<li><b>উদাহরণ:</b> Lambda account valid কিনা চেক করে। Valid হলে DynamoDB-তে put item, তারপর success ইমেইল। Invalid হলে failure ইমেইল।</li>
+<li>EC2, ECS, on-premises সার্ভারের সাথেও integration।</li>
+<li><b>Human approval</b> ধাপ রাখা যায় (যেমন failure ইমেইল পাঠানোর আগে অনুমতি)।</li>
+<li><b>ব্যবহার:</b> order fulfillment, data processing, web application, যেকোনো জটিল workflow।</li>
+</ul></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> অনেক Lambda ও সার্ভিস মিলিয়ে জটিল, শর্তসাপেক্ষ workflow (human approval সহ) বানাতে কোন সার্ভিস?
+<details><summary>উত্তর দেখো</summary><div>AWS Step Functions।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Step Functions কি শুধু serverless সার্ভিসের সাথে কাজ করে?
+<details><summary>উত্তর দেখো</summary><div>না। EC2, ECS আর on-prem সার্ভারের সাথেও কাজ করে।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t17">
+<h2>১৭. Cognito User Pool</h2>
+<div class="box concept"><b>মূল ধারণা:</b> Cognito web বা mobile অ্যাপের ইউজারদের একটা <b>identity</b> দেয়। দুই ধরন: <b>User Pool</b> আর <b>Identity Pool</b>।<br>
+<b>User Pool:</b> অ্যাপ ইউজারদের <b>sign-in / sign-up</b>-এর জন্য serverless user database (email, password)।
+<ul>
+<li>Password reset, email ও phone verification, <b>MFA</b> সব built-in।</li>
+<li><b>Federated identity:</b> Google, Facebook, SAML দিয়ে লগইন।</li>
+<li><b>API Gateway</b> আর <b>ALB</b>-এর সাথে integration।</li>
+</ul>
+<b>API Gateway-এর সাথে flow:</b> ইউজার User Pool-এর UI দিয়ে sign in করে। সঠিক হলে <b>token</b> পায়। Token সহ API Gateway-কে ডাকে। API Gateway token যাচাই করে User Pool-এর সাথে। Valid হলে Lambda চলে। ALB-র ক্ষেত্রেও একই রকম।</div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> Web বা mobile অ্যাপে sign-up, sign-in, MFA, password reset লাগবে, সার্ভার ছাড়া। কোন সার্ভিস?
+<details><summary>উত্তর দেখো</summary><div>Amazon Cognito User Pool।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> Cognito User Pool কোন দুই সার্ভিসের সাথে সরাসরি integrate হয়?
+<details><summary>উত্তর দেখো</summary><div>API Gateway আর Application Load Balancer।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> "Google দিয়ে লগইন" কোন ফিচার?
+<details><summary>উত্তর দেখো</summary><div>Federated identity (social বা SAML identity provider)।</div></details></div>
+<div class="q fix">🟥 <b>নাম গুলিয়ে ফেলা:</b> "কগনিটি <i>আইডেন্টিটি পুল</i> আমাদেরকে এপিআই গেটওয়ের মাধ্যমে কেমনে ইন্টিগ্রেট করে দিচ্ছে…", অথচ বর্ণনাটা ছিল User Pool-এর।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> API Gateway আর ALB-র সাথে token যাচাইয়ের integration <b>User Pool</b>-এর। Identity Pool-এর কাজ temporary AWS credential দেওয়া (পরের টপিক)। এছাড়া "সানতো" মানে <b>SAML</b>, আর "কনিট/অগ্নিটা/কমিনিট" সব জায়গায় আসলে <b>Cognito</b>।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t18">
+<h2>১৮. Cognito Identity Pool, Row-Level Security ও IAM বনাম Cognito</h2>
+<div class="box concept"><b>মূল ধারণা:</b> Identity Pool ইউজারকে <b>temporary AWS credential</b> দেয় (পেছনে <b>STS token</b>), যাতে ইউজার সরাসরি AWS resource ব্যবহার করতে পারে।
+<ul>
+<li><b>উদাহরণ:</b> OneDrive-এর মতো একটা মোবাইল অ্যাপ। লগইনের পর ইউজার শুধু <b>নিজের S3 bucket বা folder</b>-এ CRUD করতে পারবে।</li>
+<li>ইউজার আসতে পারে Cognito User Pool, Google, Facebook, SAML বা OpenID Connect থেকে।</li>
+<li>আগে থেকে IAM policy দেওয়া থাকে। Identity Pool সেটা ইউজারকে দেয়। <b>Fine-grained</b> access: user ID অনুযায়ী (সব permission দিলে অন্যের জিনিসও মুছে ফেলতে পারবে)। <b>Guest user</b>-এর জন্য default policy দেওয়া যায়।</li>
+<li><b>Row-level security (DynamoDB):</b> প্রতিটা ইউজার শুধু নিজের row access বা update করবে। এর জন্য Cognito Identity Pool।</li>
+<li><b>Flow:</b> IdP-তে লগইন → token → Identity Pool → IdP-র সাথে যাচাই → temporary AWS credential → permission অনুযায়ী AWS সার্ভিস।</li>
+<li><b>IAM বনাম Cognito:</b> শত শত ইউজার, mobile ইউজার, SAML দিয়ে authenticate, বা AWS-এর বাইরের (ইন্টারনেটের) ইউজার হলে <b>Cognito</b>, IAM না।</li>
+</ul></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> Mobile app ইউজারকে S3-তে সরাসরি নিজের folder-এ আপলোডের temporary credential দিতে কোন সার্ভিস?
+<details><summary>উত্তর দেখো</summary><div>Cognito Identity Pool (STS দিয়ে temporary AWS credential)।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> Cognito Identity Pool কী ধরনের token বা credential তৈরি করে?
+<details><summary>উত্তর দেখো</summary><div>STS-এর মাধ্যমে temporary AWS credential (STS token)।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> DynamoDB-তে row-level security দিতে কী ব্যবহার করবে?
+<details><summary>উত্তর দেখো</summary><div>Cognito Identity Pool, সাথে fine-grained IAM policy (user ID দিয়ে)।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> AWS-এর বাইরের হাজারো ইউজারের identity দিতে IAM না Cognito?
+<details><summary>উত্তর দেখো</summary><div>Cognito।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> User Pool আর Identity Pool-এর মূল পার্থক্য কী?
+<details><summary>উত্তর দেখো</summary><div>User Pool: sign-in বা sign-up (authentication), token দেয়। Identity Pool: সেই identity-র বিনিময়ে temporary AWS credential দেয় (AWS resource-এ authorization)।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t19">
+<h2>১৯. Serverless Architecture উদাহরণ</h2>
+<div class="box concept"><b>(ক) ToDo অ্যাপ:</b> শর্ত: serverless, HTTPS দিয়ে REST API, প্রতিটা ইউজার S3-এ নিজের folder, managed serverless authentication, read অনেক বেশি।<br>
+সমাধান: <b>Cognito User Pool</b> (login, token) → <b>API Gateway</b> (token যাচাই) → <b>Lambda</b> → <b>DynamoDB</b>। নিজের S3 folder-এর জন্য <b>Identity Pool → STS token</b> → S3। Read বেশি হওয়ায় <b>DAX</b> আর <b>API Gateway cache</b>।<br><br>
+<b>(খ) Global serverless website:</b> Static অংশ <b>S3 + CloudFront</b> (OAC দিয়ে S3 সুরক্ষিত)। Dynamic REST API: <b>API Gateway</b> + Lambda + DynamoDB + DAX। Auth: Cognito (অথবা Lambda custom authorizer)। নতুন sign-up: <b>DynamoDB Streams → Lambda → SES</b> welcome email। ছবি আপলোড: <b>S3 event → Lambda</b> thumbnail বানিয়ে অন্য bucket-এ।<br><br>
+<b>(গ) Software update distribution:</b> কয়েকটা EC2 + <b>EFS</b>-এ update ফাইল। রিলিজের দিন বিশ্বজুড়ে ডাউনলোডে network খরচ অনেক বাড়ে। সমাধান: সামনে <b>CloudFront</b>। Update ফাইল static, তাই edge-এ cache হয়। খরচ আর লোড অনেক কমে।</div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> HTTPS দিয়ে serverless REST API expose করতে কোন সার্ভিস?
+<details><summary>উত্তর দেখো</summary><div>Amazon API Gateway (সাথে Lambda)। ক্লাসে ছাত্র এটাকে "SSL সার্টিফিকেট দিয়ে API Gateway" বলেছিল।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> EC2 + EFS থেকে static software update বিশ্বজুড়ে কম খরচে দিতে কী করবে?
+<details><summary>উত্তর দেখো</summary><div>সামনে CloudFront বসাও, যাতে static ফাইল edge-এ cache হয়।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Read-intensive ToDo অ্যাপে কোথায় caching রাখা যায়?
+<details><summary>উত্তর দেখো</summary><div>DynamoDB-র সামনে DAX, আর API Gateway-তে response cache।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> নতুন sign-up-এ welcome email-এর serverless ফ্লো কী?
+<details><summary>উত্তর দেখো</summary><div>DynamoDB Streams → Lambda → Amazon SES।</div></details></div>
+<div class="q fix">🟥 <b>ট্রান্সক্রিপশনের ভুল:</b> "ওয়েলকাম ইমেইল… সার্ভিস দেখছি এডবএস <i>এসএমএস</i>", "<i>এসিএস</i> এর মাধ্যমে", আর "এস3 সিকিওর করার জন্য <i>ও এস</i>"।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> ইমেইল পাঠাবে <b>Amazon SES</b> (Simple Email Service)। S3 সুরক্ষিত করে <b>OAC (Origin Access Control)</b>, যা CloudFront সেকশনে পড়া হয়েছে।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t20">
+<h2>২০. কোর্সের অগ্রগতি ও পরীক্ষার সময়সূচি</h2>
+<div class="box concept"><b>মূল ধারণা:</b>
+<ul>
+<li>এখন পর্যন্ত <b>১৩টা ক্লাস</b> হয়েছে। পড়া হয়েছে প্রায় <b>৩৫৭ পৃষ্ঠা</b> পর্যন্ত। কোর্সের প্রায় <b>৬০–৬৫%</b> শেষ। মোট মডিউল সম্ভবত <b>২৭টা</b> (শিক্ষক নিশ্চিত না, স্লাইড এখনো বানাচ্ছেন)।</li>
+<li>পরের সেকশন: <b>AWS Database</b>।</li>
+<li>দ্বিতীয় এক্সাম: Module 6 থেকে 9। প্রথমে ৩০ তারিখ রাত ১০টা ছিল, প্রস্তুতি কম থাকায় ছাত্রদের অনুরোধে <b>৬ তারিখ রাত ১০টা</b>।</li>
+<li>শিক্ষক বলেছেন এই এক্সামগুলো তাঁর অতিরিক্ত উদ্যোগ, যাতে ক্লাসের মাঝে মাঝে এক্সাম হয়। সময় পেলে কিছু অতিরিক্ত প্রশ্ন যোগ করার চেষ্টা করবেন।</li>
+</ul></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> দ্বিতীয় এক্সাম কোন মডিউল থেকে, আর কবে?
+<details><summary>উত্তর দেখো</summary><div>Module 6 (RDS/ElastiCache, পৃষ্ঠা ১৩২ থেকে) থেকে Module 9 (CloudFront/Global Accelerator, প্রায় পৃষ্ঠা ২৩৫)। ৬ তারিখ রাত ১০টা।</div></details></div>
+<div class="q fix">🟥 <b>অসঙ্গতি:</b> এক্সামের শেষ পৃষ্ঠা কোথাও "১৩৫", কোথাও "২৩০", কোথাও "২৩৫" শোনা গেছে।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক অর্থ:</b> সিলেবাস পৃষ্ঠা ১৩২ থেকে শুরু, প্রায় ১০০ পৃষ্ঠা, অর্থাৎ শেষ মোটামুটি <b>২৩০–২৩৫</b> পৃষ্ঠা। "১৩৫" ট্রান্সক্রিপশনের ভুল। নিশ্চিত হতে গ্রুপের ঘোষণা দেখো।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t21">
+<h2>২১. 🛠️ Practical Guide: DynamoDB + Lambda + API Gateway প্রজেক্ট</h2>
+<h3>(ক) DynamoDB table তৈরি (প্রথম ডেমো)</h3>
+<ol class="steps">
+<li>Console-এ <b>DynamoDB</b> সার্চ করো, region ঠিক করো (Mumbai, ap-south-1)।</li>
+<li><b>Tables → Create table</b>। Name: <code>test</code>। Partition key: <code>id</code> (String, Number বা Binary)। Sort key ঐচ্ছিক।</li>
+<li>Capacity: ডেমোতে Provisioned, <b>৫ RCU / ৫ WCU</b>, auto scaling চালু। Tag দেওয়া যায়। তারপর <b>Create table</b>।</li>
+<li>Table → <b>Explore items → Create item</b>: id = 1।</li>
+<li>পরের item-এ <b>Add new attribute → String → name</b> যোগ করো। এটাই flexible schema।</li>
+</ol>
+<h3>(খ) প্রজেক্ট: Users API</h3>
+<ol class="steps">
+<li><b>Table:</b> Name <code>user</code>, Partition key <code>email</code>। Create করো।</li>
+<li><b>Lambda (একই region):</b> Create function → Name <code>put_data</code>, Runtime Python 3.x → Create।</li>
+<li>শিক্ষকের GitHub-এর কোড পেস্ট করো। কোডটা <code>event</code> থেকে <code>email</code> আর <code>password</code> বের করে DynamoDB-তে <code>put_item</code> করে।</li>
+<li><b>Deploy</b>, তারপর Test। প্রথমে <b>error</b>, কারণ test event-এ email বা password নেই। Event JSON বদলে <code>{"email": "...", "password": "..."}</code> দাও।</li>
+<li>আবার Test করলে <b>AccessDeniedException</b>। কারণ role-এ শুধু CloudWatch Logs permission আছে।</li>
+<li><b>Configuration → Permissions → Role</b>-এ ক্লিক করো, IAM-এ <b>Add permissions → Create inline policy</b>। Service: DynamoDB, Actions: All (ডেমোর সুবিধার জন্য, আসলে শুধু PutItem লাগে)। নাম দিয়ে Create করো।</li>
+<li>আবার Test করলে <b>ResourceNotFoundException</b>। কারণ কোডে table-এর নাম <code>users</code>, কিন্তু আসল table <code>user</code>। কোড ঠিক করে Deploy করো।</li>
+<li>Test করলে <b>status 200, "User created successfully"</b>। Table-এ item দেখা যাবে।</li>
+<li><b>API Gateway → Create API → REST API</b>। Name <code>test</code>, Endpoint type Regional।</li>
+<li><b>Create method → POST</b> → Integration type Lambda → region ap-south-1 → <code>put_data</code> বাছো।</li>
+<li>Lambda-তে refresh করলে trigger হিসেবে <b>API Gateway</b> দেখাবে।</li>
+<li>API Gateway-র <b>Test</b> ট্যাবে request body-তে email আর password দাও, Test করো। DynamoDB-তে নতুন entry আসবে।</li>
+<li>URL পেতে <b>Deploy API → New stage: <code>dev</code></b>। Invoke URL পাওয়া যাবে।</li>
+<li><b>Postman</b>-এ POST করো, URL দাও, Body (raw JSON)-এ email/password দিয়ে Send করো। "User created successfully" আসবে, table-এ entry দেখো।</li>
+<li><b>দ্বিতীয় Lambda <code>get_users</code>:</b> তৈরির সময় <b>Use existing role</b> (DynamoDB full access আছে এমন role) দাও, তাহলে পরে permission যোগ করতে হবে না।</li>
+<li>কোড: query string থেকে <code>email</code> নিয়ে ওই email-এর password ফেরত দেয়। Table-এর নাম <code>users</code> থেকে <code>user</code> করে Deploy করো।</li>
+<li>API Gateway-তে <b>GET method</b> → Lambda → <code>get_users</code>, <b>Lambda proxy integration চালু</b> করো। নাহলে query string Lambda পর্যন্ত পৌঁছাবে না।</li>
+<li>Test-এ query string <code>email=...</code> দাও। না থাকা email দিলে "Email not found", থাকা email দিলে "Your password is …"।</li>
+<li>আবার <b>Deploy API</b> (dev stage)। Postman-এ GET + URL + <code>?email=...</code> দিয়ে চেক করো।</li>
+</ol>
+<div class="box note">💡 <b>মূল শিক্ষা:</b> Lambda-কে API Gateway দিয়ে <b>serverless API</b> হিসেবে expose করা হলো। এটা যেকোনো অ্যাপে ব্যবহার করা যায়।</div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> Lambda থেকে DynamoDB-তে লেখার সময় AccessDeniedException এলে সমাধান কী?
+<details><summary>উত্তর দেখো</summary><div>Lambda-র execution role-এ DynamoDB permission (যেমন PutItem) যোগ করো।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> API Gateway-তে method বানানোর পর public URL পেতে কী করতে হয়?
+<details><summary>উত্তর দেখো</summary><div>Deploy API করে একটা stage (যেমন dev) তৈরি করতে হয়। তখন Invoke URL পাওয়া যায়।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> GET method-এ query string Lambda-তে পৌঁছাচ্ছিল না। সমাধান কী?
+<details><summary>উত্তর দেখো</summary><div>Lambda proxy integration চালু করা।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> ResourceNotFoundException কেন এসেছিল?
+<details><summary>উত্তর দেখো</summary><div>কোডে table-এর নাম <code>users</code> ছিল, কিন্তু আসল table <code>user</code>।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Lambda কোড বদলানোর পর প্রথম কাজ কী?
+<details><summary>উত্তর দেখো</summary><div>Deploy। API Gateway বদলালেও আবার Deploy API করতে হয়।</div></details></div>
+<div class="q fix">🟥 <b>নিরাপত্তা সতর্কতা (ডেমোর সরলীকরণ):</b> ডেমোতে password সাদা লেখায় (plain text) DynamoDB-তে রাখা হয়েছে, GET API-ও password ফেরত দিচ্ছে, আর policy-তে "All DynamoDB actions" দেওয়া হয়েছে।
+<details><summary>উত্তর দেখো</summary><div><b>বাস্তবে যা করবে:</b> শুধু শেখার জন্য এটা ঠিক আছে, production-এ কখনো না। Password কখনো plain text-এ রাখবে না বা API দিয়ে ফেরত দেবে না। Authentication-এর জন্য <b>Cognito User Pool</b> ব্যবহার করো (অথবা অন্তত hash করো)। IAM-এ <b>least privilege</b> দাও: put_data-কে শুধু <code>dynamodb:PutItem</code>, get-কে শুধু <code>GetItem</code>, আর শুধু নির্দিষ্ট table-এর ARN-এ। এছাড়া ট্রান্সক্রিপশনে "পাইথন 3.2" এসেছে, আসলে Python 3.12/3.13।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t22">
+<h2>২২. 📝 MCQ অনুশীলন (২০টা)</h2>
+<div class="q"><b>১.</b> DynamoDB-তে একটা item-এর সর্বোচ্চ সাইজ কত?
+<ol type="a"><li>64 KB</li><li>256 KB</li><li>400 KB</li><li>1 MB</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (c) 400 KB।</div></details></div>
+<div class="q"><b>২.</b> DynamoDB primary key-র কোন অংশ বাধ্যতামূলক?
+<ol type="a"><li>Sort key</li><li>Partition key</li><li>দুটোই</li><li>কোনোটাই না</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (b) Partition key।</div></details></div>
+<div class="q"><b>৩.</b> অপ্রত্যাশিত traffic-এ কোন capacity mode উপযুক্ত?
+<ol type="a"><li>Provisioned</li><li>On-Demand</li><li>Reserved</li><li>Standard-IA</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (b)।</div></details></div>
+<div class="q"><b>৪.</b> খুব কম ব্যবহৃত table-এর খরচ কমাতে কোন table class?
+<ol type="a"><li>Standard</li><li>Standard-IA</li><li>Glacier</li><li>One Zone</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (b)।</div></details></div>
+<div class="q"><b>৫.</b> DynamoDB-র জন্য microsecond latency cache কোনটা?
+<ol type="a"><li>ElastiCache Redis</li><li>CloudFront</li><li>DAX</li><li>RDS Proxy</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (c) DAX।</div></details></div>
+<div class="q"><b>৬.</b> DAX-এর ডিফল্ট TTL কত?
+<ol type="a"><li>১ মিনিট</li><li>৫ মিনিট</li><li>১৫ মিনিট</li><li>২৪ ঘণ্টা</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (b)।</div></details></div>
+<div class="q"><b>৭.</b> DynamoDB Streams-এর retention কত?
+<ol type="a"><li>১ ঘণ্টা</li><li>২৪ ঘণ্টা</li><li>৭ দিন</li><li>১ বছর</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (b)।</div></details></div>
+<div class="q"><b>৮.</b> অনেক consumer আর Firehose integration দরকার। কোনটা?
+<ol type="a"><li>DynamoDB Streams</li><li>Kinesis Data Streams</li><li>SQS</li><li>TTL</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (b)।</div></details></div>
+<div class="q"><b>৯.</b> Multi-region active-active DynamoDB কোন ফিচারে?
+<ol type="a"><li>Global Tables</li><li>PITR</li><li>DAX</li><li>Read Replica</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (a)।</div></details></div>
+<div class="q"><b>১০.</b> Global Tables চালু করতে কী লাগে?
+<ol type="a"><li>DAX</li><li>DynamoDB Streams</li><li>Kinesis Firehose</li><li>VPC endpoint</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (b)।</div></details></div>
+<div class="q"><b>১১.</b> Session ডেটা নির্দিষ্ট সময় পর অটো মুছতে কী ব্যবহার করবে?
+<ol type="a"><li>TTL</li><li>Streams</li><li>On-demand backup</li><li>Lambda cron</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (a)।</div></details></div>
+<div class="q"><b>১২.</b> PITR দিয়ে সর্বোচ্চ কত দিন আগে restore করা যায়?
+<ol type="a"><li>৭</li><li>১৪</li><li>৩০</li><li>৩৫</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (d) ৩৫ দিন।</div></details></div>
+<div class="q"><b>১৩.</b> DynamoDB থেকে S3-তে export-এর পূর্বশর্ত কী?
+<ol type="a"><li>DAX চালু</li><li>PITR চালু</li><li>Streams চালু</li><li>On-demand mode</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (b)।</div></details></div>
+<div class="q"><b>১৪.</b> S3-তে export হওয়া DynamoDB ডেটা SQL দিয়ে query করতে কোনটা?
+<ol type="a"><li>Athena</li><li>Glue</li><li>Redshift Spectrum শুধু</li><li>Kinesis</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (a) Athena।</div></details></div>
+<div class="q"><b>১৫.</b> API Gateway-তে বিশ্বজুড়ে ইউজারের জন্য কোন endpoint type?
+<ol type="a"><li>Regional</li><li>Private</li><li>Edge-Optimized</li><li>Local</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (c)।</div></details></div>
+<div class="q"><b>১৬.</b> নিজের লজিকে API authorization করতে কী লাগবে?
+<ol type="a"><li>IAM user</li><li>Lambda (custom) authorizer</li><li>Security group</li><li>WAF</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (b)।</div></details></div>
+<div class="q"><b>১৭.</b> Lambda ফাংশনগুলো শর্তসাপেক্ষ workflow-তে সাজাতে (human approval সহ) কোনটা?
+<ol type="a"><li>SNS</li><li>Step Functions</li><li>EventBridge</li><li>SQS FIFO</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (b)।</div></details></div>
+<div class="q"><b>১৮.</b> Mobile app ইউজারকে S3-এ temporary AWS credential দিতে কোনটা?
+<ol type="a"><li>Cognito User Pool</li><li>Cognito Identity Pool</li><li>IAM user</li><li>API key</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (b) Identity Pool (STS)।</div></details></div>
+<div class="q"><b>১৯.</b> DynamoDB-তে row-level security কোনটা দিয়ে হয়?
+<ol type="a"><li>DAX</li><li>Cognito Identity Pool + fine-grained IAM</li><li>KMS</li><li>Security group</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (b)।</div></details></div>
+<div class="q"><b>২০.</b> নতুন sign-up-এ welcome email পাঠানোর serverless পথ কোনটা?
+<ol type="a"><li>DynamoDB Streams → Lambda → SES</li><li>DAX → SNS</li><li>TTL → SQS</li><li>Athena → SES</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (a)।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t23">
+<h2>২৩. Quick Revision Cheat Sheet</h2>
+<ul>
+<li><b>DynamoDB:</b> NoSQL, serverless, multi-AZ, <b>single-digit ms</b>, million req/s, trillion row, শত শত TB। Patching window নেই। SLA ৯৯.৯৯% (global ৯৯.৯৯৯%)।</li>
+<li>Database নয়, শুধু <b>table</b> তৈরি করা যায়। Regional।</li>
+<li>Table class: <b>Standard</b> বনাম <b>Standard-IA</b> (কম ব্যবহারে সস্তা)।</li>
+<li>Primary key = <b>Partition key</b> (বাধ্যতামূলক) + <b>Sort key</b> (ঐচ্ছিক)। তৈরির সময়ই ঠিক করতে হয়। Sort key থাকলে দুটো মিলে unique।</li>
+<li>Item = row, Attribute = column। <b>Item সর্বোচ্চ 400 KB</b>। Flexible schema।</li>
+<li>Capacity: <b>Provisioned</b> (RCU/WCU + auto scaling, predictable) বনাম <b>On-Demand</b> (unpredictable, প্রতি request বেশি দাম)।</li>
+<li><b>DAX:</b> in-memory cache, <b>microsecond</b>, TTL ডিফল্ট <b>৫ মিনিট</b>। এক্সামে DynamoDB caching মানেই DAX। Aggregation result-এর জন্য ElastiCache।</li>
+<li><b>DynamoDB Streams:</b> ২৪ ঘণ্টা, সীমিত consumer, Lambda বা KCL (Kinesis Adapter)।</li>
+<li><b>Kinesis Data Streams for DynamoDB:</b> ১ বছর, অনেক consumer, Firehose/Analytics/Glue।</li>
+<li><b>Global Tables:</b> multi-region, active-active, low latency। Streams লাগে।</li>
+<li><b>TTL:</b> মেয়াদ শেষে item অটো delete (epoch timestamp, তাৎক্ষণিক না)। Session handling।</li>
+<li><b>PITR:</b> শেষ <b>৩৫ দিন</b>। <b>On-demand backup:</b> দীর্ঘমেয়াদি, performance-এ প্রভাব নেই। Restore মানে নতুন table (অন্য region-এও)।</li>
+<li><b>S3 Export:</b> PITR লাগবে। Format DynamoDB JSON বা <b>Ion</b>। Athena দিয়ে query। <b>Import:</b> CSV/JSON/Ion থেকে নতুন table। RCU/WCU খরচ নেই।</li>
+<li><b>API Gateway:</b> serverless API। HTTP, WebSocket, REST, Private REST। Versioning, stage, canary, API key + throttling, Swagger import, caching।</li>
+<li>API Gateway-র ৪ stage: Method Req → Integration Req → Integration Resp → Method Resp।</li>
+<li>Endpoint: <b>Edge-Optimized</b> (global, CloudFront), <b>Regional</b>, <b>Private</b> (VPC endpoint)।</li>
+<li>API security: <b>IAM</b> (internal), <b>Cognito User Pool</b> (public web/mobile), <b>Lambda custom authorizer</b> (নিজের লজিক)।</li>
+<li>Method বানানোর পর <b>Deploy API → Stage</b> দিলে Invoke URL। GET-এ query string-এর জন্য <b>Lambda proxy integration</b>।</li>
+<li><b>Step Functions:</b> Lambda বা সার্ভিস orchestration, visual workflow, human approval, EC2/ECS/on-prem-ও।</li>
+<li><b>Cognito User Pool:</b> sign-in/up, MFA, reset, Google/Facebook/SAML। API Gateway আর ALB-তে token যাচাই।</li>
+<li><b>Cognito Identity Pool:</b> <b>STS</b> দিয়ে temporary AWS credential। নিজের S3 folder, <b>DynamoDB row-level security</b>, guest policy।</li>
+<li>AWS-এর বাইরের বা mobile বা শত শত ইউজার হলে <b>Cognito</b>, IAM না।</li>
+<li>Serverless pattern: S3 + CloudFront (OAC), API GW + Lambda + DynamoDB + DAX, Streams → Lambda → SES, S3 → Lambda thumbnail।</li>
+<li>EC2/EFS-এর static update বিশ্বজুড়ে দিতে সামনে <b>CloudFront</b>, খরচ কমে।</li>
+<li>দ্বিতীয় এক্সাম: Module 6–9, <b>৬ তারিখ রাত ১০টা</b>। এখন পর্যন্ত ১৩টা ক্লাস, প্রায় ৬০–৬৫% শেষ।</li>
+</ul>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+</div>
+</body>
+</html>

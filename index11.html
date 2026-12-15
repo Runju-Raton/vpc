@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS Class 11 — SQS, SNS, Kinesis, Amazon MQ ও Container (ECS) পরিচিতি</title>
+<style>
+:root{--ink:#1f2937;--muted:#6b7280}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Hind Siliguri","Noto Sans Bengali","Segoe UI",Arial,sans-serif;background:#f3f5fa;color:var(--ink);line-height:1.8;font-size:17px}
+.wrap{max-width:920px;margin:auto;padding:14px}
+header{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;padding:26px 20px;border-radius:16px}
+header h1{margin:0;font-size:1.55rem;line-height:1.4}
+header p{margin:.4rem 0 0;opacity:.92}
+.box{border-radius:12px;padding:12px 16px;margin:12px 0;border-left:6px solid}
+.info{background:#eef2ff;border-color:#6366f1}
+.legend{background:#fff;border-color:#9ca3af}
+.note{background:#e9f9ef;border-color:#22a35a}
+.concept{background:#e8f1ff;border-color:#3b82f6}
+section{background:#fff;border-radius:16px;padding:18px 20px;margin:18px 0;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+section h2{margin:0 0 8px;color:#1e3a8a;font-size:1.28rem;line-height:1.45}
+h3{color:#334155;font-size:1.08rem;margin:16px 0 6px}
+.q{border:1px solid #e5e7eb;border-radius:12px;padding:10px 14px;margin:10px 0;background:#fafafa}
+.q.hot{background:#fff8db;border:1px solid #f5d76e;border-left:6px solid #f5b301}
+.q.fix{background:#ffecec;border:1px solid #f7b4b6;border-left:6px solid #e5484d}
+details{margin-top:6px}
+summary{cursor:pointer;color:#2563eb;font-weight:600;display:inline-block;padding:2px 10px;border-radius:8px;background:#eef4ff}
+details[open] summary{background:#dbe7ff}
+details>div{margin-top:8px;padding:8px 12px;background:#fff;border-radius:8px;border:1px dashed #cbd5e1}
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:.95rem}
+th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#dbeafe}
+.toc ol{padding-left:22px}
+.toc a{color:#1d4ed8;text-decoration:none}
+.toc a:hover{text-decoration:underline}
+.top{display:inline-block;margin-top:10px;font-size:.9rem;color:#64748b;text-decoration:none}
+code{background:#eef2f7;padding:1px 6px;border-radius:5px;font-family:Consolas,monospace;font-size:.9em}
+ol.steps li,ul li{margin:4px 0}
+.mcq ol[type="a"]{margin:4px 0 0}
+@media(max-width:600px){body{font-size:16px}section{padding:14px}header h1{font-size:1.25rem}table{font-size:.85rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+<h1>AWS Class 11: Messaging (SQS, SNS, Kinesis, Amazon MQ) এবং Container পরিচিতি (ECS, ECR, EKS, Fargate)</h1>
+<p>Decoupling, Queue, Pub/Sub, Real-time Streaming আর Docker-কে AWS-এ চালানোর শুরু</p>
+</header>
+
+<div class="box info">প্রতিটা topic-এ আগে ছোট করে মূল ধারণা, তারপর প্রশ্ন। প্রথমে নিজে উত্তর ভাবো, তারপর "উত্তর দেখো" তে ক্লিক করো।</div>
+
+<div class="box legend">🟨 হলুদ বক্স = পরীক্ষায় আসার সম্ভাবনা বেশি (শিক্ষক নিজে বলেছেন)। 🟥 লাল বক্স = ক্লাসে মুখে বলতে গিয়ে যেটা একটু উল্টাপাল্টা হয়েছিল, তার সঠিক রূপ।</div>
+
+<div class="box note">📝 <b>পরীক্ষা নিয়ে শিক্ষকের কথা:</b>
+<ul>
+<li>এক্সামে "<b>Decoupling</b>" শব্দ দেখলে সাথে সাথে Queue/Messaging টপিকের কথা মনে করবে।</li>
+<li>SNS-এর <b>Subscriber কারা হতে পারে</b> সেটা "কোশ্চেনে আসে"। Publisher-এর লিস্ট মুখস্থ করার দরকার নেই।</li>
+<li>SNS-এ প্রতি topic-এ <b>12.5 million subscription</b>, এটাও মনে রাখতে বলেছেন।</li>
+<li>Kinesis-এর use case বা consumer-এর লিস্ট মুখস্থ করার দরকার নেই। কনসেপ্ট বুঝবে, আর <b>সংখ্যাগুলো</b> (কত দিন, কত সেকেন্ড, কত MB) খেয়াল রাখবে।</li>
+<li>SQS, SNS আর Kinesis জানলেই এই অংশের এক্সাম প্রশ্নের উত্তর দেওয়ার জন্য যথেষ্ট।</li>
+<li>আগের এক্সামটা সবার জন্য public করে দেওয়া হবে। যেকোনো সময় দিয়ে সাথে সাথে রেজাল্ট দেখা যাবে।</li>
+</ul></div>
+
+<section class="toc" id="toc">
+<h2>📚 সূচিপত্র</h2>
+<ol>
+<li><a href="#t1">Synchronous বনাম Asynchronous Communication</a></li>
+<li><a href="#t2">Message Queue ও Decoupling (Thumbnail উদাহরণ)</a></li>
+<li><a href="#t3">AWS-এর ৩টা Messaging সমাধান</a></li>
+<li><a href="#t4">Amazon SQS: মূল ধারণা ও আর্কিটেকচার</a></li>
+<li><a href="#t5">SQS Standard Queue: Duplicate ও Best-Effort Ordering</a></li>
+<li><a href="#t6">SQS API: SendMessage, DeleteMessage ও Consumer Scaling</a></li>
+<li><a href="#t7">SQS + CloudWatch + Auto Scaling Group</a></li>
+<li><a href="#t8">SQS Security</a></li>
+<li><a href="#t9">Visibility Timeout</a></li>
+<li><a href="#t10">Long Polling বনাম Short Polling</a></li>
+<li><a href="#t11">ছাত্রদের প্রশ্নোত্তর: Laravel Queue, Cron Job</a></li>
+<li><a href="#t12">SQS FIFO Queue</a></li>
+<li><a href="#t13">Amazon SNS: Pub/Sub মডেল</a></li>
+<li><a href="#t14">SNS Subscriber, Publisher, Limit ও Security</a></li>
+<li><a href="#t15">SNS + SQS Fan-out Pattern ও S3 Event</a></li>
+<li><a href="#t16">SNS FIFO ও Message Filtering</a></li>
+<li><a href="#t17">Amazon Kinesis: পরিচিতি ও ৪টা সার্ভিস</a></li>
+<li><a href="#t18">Kinesis Data Streams: Shard ও Partition Key</a></li>
+<li><a href="#t19">Kinesis Data Streams: Capacity Mode ও VPC Endpoint</a></li>
+<li><a href="#t20">Kinesis Data Firehose</a></li>
+<li><a href="#t21">Data Streams বনাম Firehose তুলনা</a></li>
+<li><a href="#t22">Amazon MQ</a></li>
+<li><a href="#t23">Docker রিভিউ ও Image Registry (Docker Hub, ECR, Harbor)</a></li>
+<li><a href="#t24">ECS, EKS, ECR, Fargate পরিচিতি</a></li>
+<li><a href="#t25">ECS Cluster, Task ও Launch Type</a></li>
+<li><a href="#t26">🛠️ Practical Guide: SQS ও SNS ডেমো</a></li>
+<li><a href="#t27">📝 MCQ অনুশীলন (২০টা)</a></li>
+<li><a href="#t28">Quick Revision Cheat Sheet</a></li>
+</ol>
+</section>
+
+<!-- 1 -->
+<section id="t1">
+<h2>১. Synchronous বনাম Asynchronous Communication</h2>
+<div class="box concept"><b>মূল ধারণা:</b> ক্লাস শুরু হয়েছিল একজন backend ডেভেলপার ছাত্রের ব্যাখ্যা দিয়ে।
+<ul>
+<li><b>Synchronous:</b> এক backend আরেক backend-এর API hit করে <b>রেসপন্সের জন্য অপেক্ষা করে</b>। আগের কাজ শেষ হলে তবে পরের কাজ।</li>
+<li><b>Asynchronous:</b> API hit করে বা ডেটা দিয়ে বলে "আমার কাজ শেষ, রেসপন্স যাই হোক আমার দেখার বিষয় না"। পরের কাজ সাথে সাথে চলতে থাকে।</li>
+<li>Asynchronous communication-এ সাধারণত একটা <b>Messaging Queue</b> ব্যবহার করা হয়।</li>
+</ul></div>
+<div class="q"><b>প্রশ্ন:</b> Synchronous communication-এ caller কী করে?
+<details><summary>উত্তর দেখো</summary><div>Request পাঠিয়ে সফল রেসপন্স আসা পর্যন্ত (প্রসেস শেষ হওয়া পর্যন্ত) অপেক্ষা করে। তারপর পরের কাজ শুরু করে।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Asynchronous-এ sender রেসপন্সের জন্য অপেক্ষা করে কি?
+<details><summary>উত্তর দেখো</summary><div>না। Sender ডেটা পাঠিয়েই তার কাজ শেষ ধরে নেয়। রেসপন্সের দায়িত্ব তার না।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> Asynchronous communication-এ সাধারণত কোন জিনিস ব্যবহার হয়?
+<details><summary>উত্তর দেখো</summary><div>Messaging Queue (মেসেজ ব্রোকার)। AWS-এ যেমন SQS।</div></details></div>
+<div class="q fix">🟥 <b>ট্রান্সক্রিপশনের ভুল:</b> শিক্ষকের প্রশ্নে লেখা এসেছে "সিনক্রোনাস এবং সিনক্রোনাস কমিউনিকেশন"।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> Synchronous এবং <b>A</b>synchronous communication। দুটো আলাদা জিনিস।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- 2 -->
+<section id="t2">
+<h2>২. Message Queue ও Decoupling (Thumbnail উদাহরণ)</h2>
+<div class="box concept"><b>মূল ধারণা:</b> ধরো একটা EC2-তে চলা backend-এ মানুষ প্রতি সেকেন্ডে অনেক ছবি সাবমিট করছে। সে ছবিগুলো আরেকটা backend-এ পাঠায় thumbnail বানাতে। সেকেন্ডে ১০টা থেকে হঠাৎ ১০০০ বা ১০,০০০ ছবি এলে দ্বিতীয় সার্ভার crash করতে পারে, তখন ডেটাও হারিয়ে যেতে পারে।<br>
+<b>সমাধান:</b> মাঝখানে একটা <b>Queue</b> বসানো।
+<ul>
+<li><b>শিক্ষকের উপমা:</b> ছবিগুলোকে বলা হয় "তোমরা লাইনে দাঁড়াও, স্যার যখন আসবে তখন কথা হবে"। এখানে "স্যার" হলো দ্বিতীয় EC2 সার্ভার। সে ফ্রি হলে queue থেকে একটা একটা করে মেসেজ নেয়।</li>
+<li>Queue দিয়ে অ্যাপ্লিকেশনগুলোকে আলাদা করে দেওয়া হয়। তারা আর একে অপরের সাথে শক্তভাবে জোড়া (tightly integrated) থাকে না। একে বলে <b>Decoupling</b>।</li>
+</ul></div>
+<div class="q"><b>প্রশ্ন:</b> দ্বিতীয় backend-এ সরাসরি অনেক ছবি পাঠালে কী সমস্যা হতে পারে?
+<details><summary>উত্তর দেখো</summary><div>যথেষ্ট CPU/RAM না থাকলে সার্ভার লোড নিতে পারবে না বা crash করবে। Crash হলে প্রসেস না হওয়া ইনফরমেশন হারিয়ে যেতে পারে।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> শিক্ষকের "লাইনে দাঁড়াও, স্যার আসবে" উপমায় "স্যার" কে?
+<details><summary>উত্তর দেখো</summary><div>Consumer, অর্থাৎ দ্বিতীয় EC2 সার্ভার। সে ফ্রি হলে queue থেকে মেসেজ টেনে নেয়।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> এক্সামে "Decoupling" শব্দ এলে কী মনে করবে?
+<details><summary>উত্তর দেখো</summary><div>Queue/Messaging টপিক: SQS, SNS, Kinesis। Queue দিয়ে অ্যাপ্লিকেশনকে আলাদা (decouple) করা হয়।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> অ্যাপের ক্ষমতা ১০টা ছবি প্রসেস করার, হঠাৎ একসাথে ১০০০টা এলো। কীভাবে সমাধান করা যায়?
+<details><summary>উত্তর দেখো</summary><div>Message Queue বা Message Broker ব্যবহার করে। ছবিগুলো queue-তে জমা থাকবে, consumer নিজের গতিতে প্রসেস করবে।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- 3 -->
+<section id="t3">
+<h2>৩. AWS-এর ৩টা Messaging সমাধান</h2>
+<div class="box concept"><b>মূল ধারণা:</b>
+<table><tr><th>সার্ভিস</th><th>মডেল</th></tr>
+<tr><td>Amazon SQS</td><td>Queue মডেল</td></tr>
+<tr><td>Amazon SNS</td><td>Pub/Sub মডেল</td></tr>
+<tr><td>Amazon Kinesis</td><td>Real-time Streaming মডেল</td></tr></table></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> AWS decoupling-এর জন্য কোন তিনটা সার্ভিস দেয়, আর প্রতিটার মডেল কী?
+<details><summary>উত্তর দেখো</summary><div>SQS হলো Queue মডেল, SNS হলো Pub/Sub মডেল, আর Kinesis হলো Real-time streaming মডেল।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Real-time streaming ডেটার জন্য কোনটা?
+<details><summary>উত্তর দেখো</summary><div>Amazon Kinesis।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- 4 -->
+<section id="t4">
+<h2>৪. Amazon SQS: মূল ধারণা ও আর্কিটেকচার</h2>
+<div class="box concept"><b>মূল ধারণা:</b> SQS = <b>Simple Queue Service</b>। এর ৩টা অংশ: <b>Producer → SQS Queue → Consumer</b>।
+<ul>
+<li>Producer ডেটা তৈরি করে queue-তে পাঠায় (যেমন যে EC2-তে ছবি সাবমিট হচ্ছে)। Producer একটা বা একাধিক হতে পারে।</li>
+<li>Consumer (যেমন EC2) queue থেকে মেসেজ <b>Poll</b> করে (টেনে নেয়)। Queue নিজে থেকে consumer-কে push করে না। Consumer-ও একাধিক হতে পারে।</li>
+<li>Fully managed: সার্ভার, CPU বা RAM কিছুই ঠিক করতে হয় না। Standard queue-তে unlimited throughput, low latency।</li>
+<li>Retention: ডিফল্ট <b>৪ দিন</b>, কনফিগার করে সর্বনিম্ন ১ মিনিট থেকে সর্বোচ্চ <b>১৪ দিন</b>। এর মধ্যে consumer-কে মেসেজ নিতে হবে, নাহলে মুছে যাবে।</li>
+<li>SQS একটা <b>Regional service</b>। যে region সিলেক্ট করবে, সেই region-এর ডেটা সেন্টারে মেসেজ থাকবে।</li>
+<li><b>S3 + SQS pattern:</b> বড় ছবি নিজে queue-তে না দিয়ে producer ছবিটা S3-তে রাখে। Queue-তে শুধু metadata (কোন bucket, কী নাম) দেয়। Consumer metadata পড়ে S3 থেকে ছবি নিয়ে thumbnail বানায়।</li>
+</ul></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> SQS-এ মেসেজ ডিফল্টে কতদিন থাকে, আর সর্বোচ্চ কত?
+<details><summary>উত্তর দেখো</summary><div>ডিফল্ট ৪ দিন। কনফিগার করে ১ মিনিট থেকে সর্বোচ্চ ১৪ দিন।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> SQS-এ consumer কি মেসেজ push হয়ে পায়, না poll করে?
+<details><summary>উত্তর দেখো</summary><div>Poll করে। Consumer-কে queue-র কাছে গিয়ে বলতে হয় "আমাকে ডেটা দাও"।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> SQS-এর full form কী, আর এটা কি fully managed?
+<details><summary>উত্তর দেখো</summary><div>Simple Queue Service। হ্যাঁ, fully managed, সার্ভার প্রভিশন করতে হয় না।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> বড় ছবি নিয়ে কাজ করতে S3 আর SQS একসাথে কীভাবে ব্যবহার করা যায়?
+<details><summary>উত্তর দেখো</summary><div>Producer ছবিটা S3-তে রাখে আর bucket ও object name-এর মতো metadata queue-তে পাঠায়। Consumer metadata পড়ে S3 থেকে ছবি নিয়ে প্রসেস করে।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> SQS কি global না regional সার্ভিস?
+<details><summary>উত্তর দেখো</summary><div>Regional। কনসোলে region সিলেক্ট করা যায়, আর ডেটা সেই region-এই থাকে।</div></details></div>
+<div class="q fix">🟥 <b>সংশোধন (Message size):</b> ক্লাসে বলা হয়েছে "প্রতিটা মেসেজের সাইজ হইতে হবে 256 KB", ডেমোতে "1 KB থেকে 256 KB"।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> ২৫৬ KB ছিল <b>সর্বোচ্চ</b> সীমা, প্রতিটা মেসেজ ঠিক ২৫৬ KB হতে হবে না। আর <b>আগস্ট ২০২৫ থেকে সর্বোচ্চ সীমা ১ MiB</b> (১,০৪৮,৫৭৬ bytes), standard ও FIFO দুটোতেই। সর্বনিম্ন সাইজ ১ byte। কনসোলের "Maximum message size" সেটিং দিয়ে ১ KiB থেকে ১ MiB-এর মধ্যে একটা ঊর্ধ্বসীমা বেছে নেওয়া যায়। পুরনো প্রশ্নব্যাংকে 256 KB দেখলে বুঝবে সেটা পুরনো তথ্য।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- 5 -->
+<section id="t5">
+<h2>৫. SQS Standard Queue: Duplicate ও Best-Effort Ordering</h2>
+<div class="box concept"><b>মূল ধারণা:</b>
+<ul>
+<li><b>At-least-once delivery:</b> প্রতিটা মেসেজ অন্তত একবার ডেলিভার হবেই, তবে একাধিকবারও হতে পারে। তাই <b>duplicate</b> হতে পারে, আর এটা অ্যাপ্লিকেশন সাইড থেকে হ্যান্ডেল করতে হবে।</li>
+<li><b>Best-effort ordering:</b> SQS সর্বোচ্চ চেষ্টা করে লাইন ঠিক রাখতে (প্রথম জন আগে বের হবে), কিন্তু সবসময় পারে না। কেউ আগে, কেউ পিছে হয়ে যেতে পারে।</li>
+</ul></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> Standard queue-এর দুইটা caveat কী?
+<details><summary>উত্তর দেখো</summary><div>(১) At-least-once delivery, তাই duplicate হতে পারে। (২) Best-effort ordering, তাই order নিশ্চিত না।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Duplicate মেসেজ কে হ্যান্ডেল করবে?
+<details><summary>উত্তর দেখো</summary><div>অ্যাপ্লিকেশন সাইড। Consumer-এর কোড এমনভাবে লিখতে হবে যাতে একই মেসেজ দুবার এলেও সমস্যা না হয় (idempotent)।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> শিক্ষকের লাইনের উপমায় best-effort ordering মানে কী?
+<details><summary>উত্তর দেখো</summary><div>SQS চেষ্টা করে লাইনের ক্রম ঠিক রাখতে, কিন্তু মাঝে মাঝে লাইন ভেঙে যায়, কেউ আগে কেউ পিছে চলে যায়।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- 6 -->
+<section id="t6">
+<h2>৬. SQS API: SendMessage, DeleteMessage ও Consumer Scaling</h2>
+<div class="box concept"><b>মূল ধারণা:</b>
+<ul>
+<li>AWS SDK-এর API দিয়ে কাজ হয়। Producer পাঠায় <code>SendMessage</code> দিয়ে।</li>
+<li>Consumer poll করে প্রসেস শেষ হলে অবশ্যই <code>DeleteMessage</code> কল করবে, মানে "কাজ শেষ, মুছে দাও"। না করলে মেসেজ queue-তেই থেকে যাবে, আর অন্য consumer আবার প্রসেস করবে।</li>
+<li>একটা consumer একবারে সর্বোচ্চ <b>১০টা মেসেজ</b> poll করতে পারে।</li>
+<li>লোড বাড়লে consumer বাড়ানো যায় (৪ → ১০ → ১০০), লোড কমলে কমানো যায়।</li>
+<li>Consumer প্রসেস করতে বেশি সময় নিলে অন্য consumer-ও একই মেসেজ পেয়ে যেতে পারে। এটাই multiple delivery। সময়টা কনফিগারযোগ্য (Visibility Timeout, ৯ নম্বর টপিক দেখো)।</li>
+</ul></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> একটা consumer একবারে কয়টা মেসেজ poll করতে পারে?
+<details><summary>উত্তর দেখো</summary><div>সর্বোচ্চ ১০টা।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> Consumer প্রসেস শেষে DeleteMessage কল না করলে কী হবে?
+<details><summary>উত্তর দেখো</summary><div>মেসেজ queue-তে থেকে যাবে। Visibility timeout শেষ হলে আবার দেখা যাবে, তখন অন্য consumer (বা একই consumer) আবার প্রসেস করবে।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> দুইটা consumer একই ডেটা প্রসেস করে ফেলতে পারে কেন?
+<details><summary>উত্তর দেখো</summary><div>প্রথম consumer নির্দিষ্ট সময়ের মধ্যে প্রসেস করে delete না করলে মেসেজ আবার visible হয়, তখন দ্বিতীয় consumer-ও সেটা নেয়।</div></details></div>
+<div class="q fix">🟥 <b>ট্রান্সক্রিপশনের ভুল:</b> "সেম মেসেজ এপিআই ইউজ করে প্রডিউসার ডেটা পাঠায়"।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক API-র নাম:</b> <code>SendMessage</code> (একসাথে অনেকগুলো পাঠাতে <code>SendMessageBatch</code>)। মুছতে <code>DeleteMessage</code>, আর পড়তে <code>ReceiveMessage</code>।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- 7 -->
+<section id="t7">
+<h2>৭. SQS + CloudWatch + Auto Scaling Group</h2>
+<div class="box concept"><b>মূল ধারণা:</b> Consumer বাড়ানো-কমানো অটোমেট করা যায়।
+<ol>
+<li><b>CloudWatch Metric</b> দিয়ে queue length দেখা যায় (যেমন ১০টা মেসেজ থাকলে length ১০)।</li>
+<li><b>CloudWatch Alarm</b> সেট করা হয়, যেমন length ১০০ হলে trigger। এটা আসল ঘণ্টা না, একটা নোটিফিকেশনের মতো।</li>
+<li>Alarm trigger হলে <b>Auto Scaling Group</b> EC2 বাড়ায় (যেমন ১টা থেকে ১০টা)। Step scaling-এর মতো পলিসি দেওয়া যায়।</li>
+<li>Queue কমে গেলে (১০০ থেকে ১০) alarm আবার বাজে, তখন EC2 কমিয়ে দেয়।</li>
+</ol></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> SQS queue length-এর ভিত্তিতে EC2 consumer অটোমেটিক বাড়াতে কোন সার্ভিসগুলো লাগে?
+<details><summary>উত্তর দেখো</summary><div>CloudWatch Metric (queue length), CloudWatch Alarm, আর Auto Scaling Group।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> CloudWatch Alarm "বাজা" মানে কি আসল শব্দ হয়?
+<details><summary>উত্তর দেখো</summary><div>না, এটা একটা নোটিফিকেশন বা ট্রিগারের মতো, যা দিয়ে scaling action চালানো যায়।</div></details></div>
+<div class="q fix">🟥 <b>অস্পষ্ট কথা:</b> "স্টেপ ইন টেপ আউট সরি স্টেপ স্কেলিং পলিসি"।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> ASG-এর পলিসিগুলো হলো Target Tracking, <b>Step Scaling</b>, Simple Scaling আর Scheduled Scaling। "Scale-out" মানে instance বাড়ানো, "scale-in" মানে কমানো।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- 8 -->
+<section id="t8">
+<h2>৮. SQS Security</h2>
+<div class="box concept"><b>মূল ধারণা:</b>
+<ul>
+<li><b>In-flight encryption:</b> HTTPS দিয়ে।</li>
+<li><b>At-rest encryption:</b> দুইভাবে হয়: <b>SSE-KMS</b> (KMS key) অথবা <b>SSE-SQS</b> (SQS-managed key)।</li>
+<li><b>Client-side encryption:</b> AWS-কে encrypt করতে না দিয়ে নিজে encrypt করা। তখন ম্যানেজ করার দায়িত্ব নিজের।</li>
+<li><b>Access control:</b> IAM Policy দিয়ে।</li>
+<li><b>SQS Access Policy</b> (resource policy, JSON document, S3 bucket policy-র মতো)। <b>Cross-account access</b>-এর জন্য দারুণ, আর অন্য AWS service-কে (যেমন SNS বা S3) queue-তে লেখার অনুমতি দিতেও এটা লাগে।</li>
+</ul></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> অন্য AWS account-এর user-কে আমার SQS queue ব্যবহার করতে দিতে কী লাগবে?
+<details><summary>উত্তর দেখো</summary><div>SQS Access Policy (resource-based JSON policy)। এটা cross-account access-এর জন্য উপযুক্ত।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> At-rest encryption-এর দুটো অপশন কী?
+<details><summary>উত্তর দেখো</summary><div>SSE-KMS (KMS key) আর SSE-SQS (SQS-managed key)।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Client-side encryption-এ দায়িত্ব কার?
+<details><summary>উত্তর দেখো</summary><div>নিজের (ক্লায়েন্টের)। Encrypt/decrypt আর key ম্যানেজমেন্ট সব নিজে করতে হয়।</div></details></div>
+<div class="q fix">🟥 <b>ট্রান্সক্রিপশনের ভুল:</b> "এসএসসি এস কিউএস" আর "এসটিটিপিএস"।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> <b>SSE-SQS</b> (Server-Side Encryption with SQS-managed keys) আর <b>HTTPS</b>।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- 9 -->
+<section id="t9">
+<h2>৯. Visibility Timeout</h2>
+<div class="box concept"><b>মূল ধারণা:</b> Consumer মেসেজ poll করার সাথে সাথে মেসেজটা মুছে যায় না। একটা নির্দিষ্ট সময় সেটা অন্যদের কাছে <b>লুকানো</b> থাকে। এই সময়ের মধ্যে অন্য কেউ poll করলে SQS বলে "মেসেজ নেই"। সময় পার হয়ে গেলেও delete না হলে মেসেজ আবার দেখা যায়, তখন double delivery হয়।
+<ul>
+<li><b>ডিফল্ট: ৩০ সেকেন্ড।</b> ডেমোতে receive count প্রতি ৩০ সেকেন্ডে ১ থেকে ২, ২ থেকে ৩ হচ্ছিল এই কারণেই।</li>
+<li><b>অনেক বেশি</b> (যেমন ২ ঘণ্টা): consumer ফেল করলে ক্রিটিক্যাল ডেটা ২ ঘণ্টা আর কেউ প্রসেস করতে পারবে না।</li>
+<li><b>অনেক কম</b> (যেমন ১ সেকেন্ড): বারবার visible হবে, অনেক consumer একই মেসেজ প্রসেস করবে।</li>
+<li>তাই <b>optimum সময়</b> ঠিক করতে হবে।</li>
+</ul></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> Visibility timeout-এর ডিফল্ট মান কত?
+<details><summary>উত্তর দেখো</summary><div>৩০ সেকেন্ড (সর্বনিম্ন ০, সর্বোচ্চ ১২ ঘণ্টা)।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> Visibility timeout খুব কম রাখলে কী সমস্যা?
+<details><summary>উত্তর দেখো</summary><div>প্রসেস শেষ হওয়ার আগেই মেসেজ আবার visible হবে, ফলে একাধিক consumer একই মেসেজ প্রসেস করবে (duplicate processing)।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Visibility timeout খুব বেশি (২ ঘণ্টা) রাখলে কী সমস্যা?
+<details><summary>উত্তর দেখো</summary><div>Consumer প্রসেস করতে ব্যর্থ হলে মেসেজটা ২ ঘণ্টা আর কেউ ধরতে পারবে না। ক্রিটিক্যাল ডেটা দেরিতে প্রসেস হবে।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> ডেমোতে "Receive count" বারবার বাড়ছিল কেন?
+<details><summary>উত্তর দেখো</summary><div>মেসেজ poll করার পর delete করা হয়নি। প্রতি ৩০ সেকেন্ডের visibility timeout শেষে মেসেজ আবার receive হচ্ছিল।</div></details></div>
+<div class="q fix">🟥 <b>ট্রান্সক্রিপশনের ভুল:</b> "বাই ডিফল্ট ডিজেবিলিটি টাইম হলো 30 সেকেন্ড"।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> "<b>Visibility</b> timeout" হলো ৩০ সেকেন্ড, "disability" না। সর্বোচ্চ ১২ ঘণ্টা পর্যন্ত বাড়ানো যায়।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- 10 -->
+<section id="t10">
+<h2>১০. Long Polling বনাম Short Polling</h2>
+<div class="box concept"><b>মূল ধারণা:</b> প্রতিটা poll একটা API call, আর প্রতিটা API call-এর খরচ আছে।
+<table><tr><th>Short polling</th><th>Long polling</th></tr>
+<tr><td>সাথে সাথে উত্তর ফেরত দেয়, মেসেজ না থাকলেও। খালি উত্তরে বারবার call, তাই API call বেশি, খরচ বেশি।</td><td>মেসেজ আসা পর্যন্ত কিছুক্ষণ অপেক্ষা করে (১–২০ সেকেন্ড)। একসাথে বেশি মেসেজ আনে, API call কম, খরচ কম।</td></tr></table>
+Long polling সবসময় preferred। সাধারণত <b>২০ সেকেন্ড</b> ব্যবহার হয়।</div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> Long polling-এর wait time কত থেকে কত?
+<details><summary>উত্তর দেখো</summary><div>১ থেকে ২০ সেকেন্ড। সাধারণত ২০ সেকেন্ড ব্যবহার করা হয় API call কমানোর জন্য।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> API call ও খরচ কমাতে কোনটা ভালো?
+<details><summary>উত্তর দেখো</summary><div>Long polling।</div></details></div>
+<div class="q fix">🟥 <b>অসম্পূর্ণ ব্যাখ্যা:</b> ক্লাসে বলা হয়েছে "১০ সেকেন্ড poll করলে ১০ সেকেন্ড পর মেসেজগুলো নিয়ে প্রসেস শুরু করবে"।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> Long polling-এ (<code>WaitTimeSeconds</code> = ১–২০) queue-তে মেসেজ <b>আসামাত্রই</b> রেসপন্স ফেরত আসে। পুরো ১০ বা ২০ সেকেন্ড শেষ হওয়ার জন্য বসে থাকে না। মেসেজ না এলে তবেই পুরো সময় অপেক্ষা করে খালি রেসপন্স দেয়। <code>WaitTimeSeconds = 0</code> মানে short polling। Queue-র "Receive message wait time" সেটিং দিয়েও long polling চালু করা যায়।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- 11 -->
+<section id="t11">
+<h2>১১. ছাত্রদের প্রশ্নোত্তর: Laravel Queue, Cron Job</h2>
+<div class="box concept"><b>মূল ধারণা:</b>
+<ul>
+<li>এক ছাত্রের প্রশ্ন: SQS-কে কিসের সাথে মেলাবো, সার্ভার না সফটওয়্যারের messaging queue? <b>উত্তর:</b> Messaging queue-র সাথে। SQS হলো AWS-এর বানানো messaging queue।</li>
+<li>Laravel-এর queue-র সাথে তুলনা: Laravel যে queue দেয়, সেটাই AWS বড় আকারে আলাদা সার্ভিস হিসেবে দিচ্ছে। Queue চালাতে সাধারণত RabbitMQ বা ActiveMQ-র মতো message broker লাগে।</li>
+<li>সার্ভার থেকে আলাদাভাবে queue-কে কল করতে হবে কি? <b>হ্যাঁ</b>, সিস্টেমকে queue-র কাছে "মেসেজ দাও" বলে call (poll) করতে হয়।</li>
+<li>Cron job দিয়ে backend নির্দিষ্ট সময় পরপর poll করতে পারে।</li>
+</ul></div>
+<div class="q"><b>প্রশ্ন:</b> SQS-কে Laravel queue-র সাথে তুলনা করলে পার্থক্য কী?
+<details><summary>উত্তর দেখো</summary><div>ধারণা একই। AWS সেটাকে বড় আকারে, fully managed আলাদা সার্ভিস হিসেবে দিচ্ছে, যেখানে মেসেজ রাখা থাকে আর কেউ poll করলে দেয়।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> RabbitMQ আর ActiveMQ কী?
+<details><summary>উত্তর দেখো</summary><div>জনপ্রিয় open-source message broker। AWS-এ এদের managed রূপ হলো Amazon MQ (২২ নম্বর টপিক)।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Consumer কি নিজে নিজে মেসেজ পায়?
+<details><summary>উত্তর দেখো</summary><div>না। কোডে SQS-কে call (poll) করতে হয়। চাইলে cron job দিয়ে নির্দিষ্ট সময় পরপর poll করানো যায়।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- 12 -->
+<section id="t12">
+<h2>১২. SQS FIFO Queue</h2>
+<div class="box concept"><b>মূল ধারণা:</b> FIFO = <b>First In First Out</b>। যে আগে আসবে, সে আগে বের হবে।
+<table><tr><th>বিষয়</th><th>Standard</th><th>FIFO</th></tr>
+<tr><td>Ordering</td><td>Best-effort</td><td>Strict order বজায় থাকে</td></tr>
+<tr><td>Delivery</td><td>At-least-once (duplicate হতে পারে)</td><td><b>Exactly-once</b> processing (বেশিও না, কমও না)</td></tr>
+<tr><td>Throughput</td><td>Unlimited</td><td>Limited: <b>৩০০ msg/s</b> batching ছাড়া, <b>৩০০০ msg/s</b> batching সহ</td></tr></table></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> SQS FIFO-এর throughput limit কত?
+<details><summary>উত্তর দেখো</summary><div>Batching ছাড়া প্রতি সেকেন্ডে ৩০০ মেসেজ, batching সহ ৩০০০ মেসেজ। (High-throughput mode চালু করলে এর চেয়ে অনেক বেশি পাওয়া যায়।)</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> Order আর no-duplicate দুটোই দরকার হলে কোন queue?
+<details><summary>উত্তর দেখো</summary><div>SQS FIFO queue (strict ordering + exactly-once)।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> FIFO-এর full form কী?
+<details><summary>উত্তর দেখো</summary><div>First In First Out।</div></details></div>
+<div class="q fix">🟥 <b>ভুল ব্যাখ্যা (Batching):</b> ক্লাসে বলা হয়েছে "batching মানে consumer ১০টা বা ৫০টা মেসেজ জমা হওয়া পর্যন্ত অপেক্ষা করবে, তারপর pull করবে"।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> SQS-এ batching মানে <b>একটা API call-এ একাধিক মেসেজ</b> (সর্বোচ্চ ১০টা) পাঠানো, পড়া বা মোছা (<code>SendMessageBatch</code>, <code>DeleteMessageBatch</code>, ReceiveMessage-এ MaxNumberOfMessages=10)। FIFO-র limit আসলে API call-এর হিসাবে: সেকেন্ডে ৩০০ call। প্রতি call-এ ১০টা মেসেজ গেলে ৩০০ × ১০ = ৩০০০ মেসেজ। ৫০টার ব্যাচ বলে কিছু নেই, আর consumer অপেক্ষা করে বসে থাকে না।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- 13 -->
+<section id="t13">
+<h2>১৩. Amazon SNS: Pub/Sub মডেল</h2>
+<div class="box concept"><b>মূল ধারণা:</b> SNS = <b>Simple Notification Service</b>।
+<ul>
+<li><b>শিক্ষকের উদাহরণ (Evaly-তে বাইক কেনা):</b> কেনার পর Purchase service-কে আরও কয়েকটা service-কে খবর দিতে হয়: Purchase processing, SMS service (ফোনে মেসেজ), Shipping service, অন্য কোনো SQS queue।</li>
+<li>প্রতিটা service-এর জন্য আলাদা কোড লিখতে হয়। নতুন Email service এলে Purchase service-এর কোডও বদলাতে হয়। এটা একটা ঝামেলা।</li>
+<li><b>SNS-এর সমাধান:</b> Purchase service শুধু SNS <b>topic</b>-এ একবার মেসেজ <b>publish</b> করে। SNS সব <b>subscriber</b>-কে মেসেজ পৌঁছে দেয়। নতুন service যোগ করতে শুধু তার endpoint subscribe করালেই হয়।</li>
+<li><b>Pub/Sub</b> = Publish and Subscribe। SQS-এ consumer pull করে, আর SNS-এ প্রতিটা মেসেজ <b>সব subscriber-এর কাছে push</b> হয়।</li>
+</ul></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> SQS আর SNS-এর মূল পার্থক্য কী?
+<details><summary>উত্তর দেখো</summary><div>SQS: queue মডেল, consumer poll (pull) করে, একটা মেসেজ সাধারণত একজন consumer প্রসেস করে। SNS: pub/sub মডেল, মেসেজ topic-এর সব subscriber-এর কাছে push হয়।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> নতুন Email service যোগ করতে SNS থাকলে কী করতে হবে?
+<details><summary>উত্তর দেখো</summary><div>শুধু Email service-এর endpoint SNS topic-এ subscribe করাতে হবে। Purchase service-এর কোড বদলাতে হবে না।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Pub/Sub-এর full form কী?
+<details><summary>উত্তর দেখো</summary><div>Publish and Subscribe।</div></details></div>
+<div class="q fix">🟥 <b>ট্রান্সক্রিপশন বা মুখের ভুল:</b> ক্লাসে বারবার "এসএমএস" বলা হয়েছে (যেমন "endpoint-টা এসএমএস এ দিয়ে দিলে", "এসএমএস সিকিউরিটি", "এসএমএস টপিকে ফিল্টার"), আর "এসএনএস কিউ" বলা হয়েছে।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> এসব জায়গায় আসল সার্ভিস হলো <b>SNS</b> (Simple Notification Service)। SMS শুধু SNS-এর একটা subscription protocol (ফোনে টেক্সট)। আর SNS একটা <b>topic</b>, queue না। মেসেজ জমিয়ে রাখার queue হলো SQS।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- 14 -->
+<section id="t14">
+<h2>১৪. SNS Subscriber, Publisher, Limit ও Security</h2>
+<div class="box concept"><b>মূল ধারণা:</b>
+<ul>
+<li><b>Subscriber:</b> SQS, Email, Email-JSON, Lambda, HTTP/HTTPS endpoint, Platform application endpoint (মোবাইল push), SMS। (Kinesis Data Firehose-ও subscriber হতে পারে।)</li>
+<li><b>Publisher:</b> CloudWatch Alarm, ASG notification, S3 event ইত্যাদি। যেখান থেকে event আসে, সেটাই publisher হতে পারে। এটা মুখস্থ করার দরকার নেই।</li>
+<li>প্রতি topic-এ সর্বোচ্চ <b>১২.৫ million subscription</b>।</li>
+<li><b>Security, SQS-এর মতোই:</b> HTTPS দিয়ে in-flight, KMS দিয়ে at-rest, চাইলে client-side encryption। Access control-এর জন্য IAM policy আর <b>SNS Access Policy</b> (JSON, cross-account বা অন্য service-কে অনুমতি দিতে)।</li>
+</ul></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> একটা SNS topic-এ সর্বোচ্চ কতগুলো subscription থাকতে পারে?
+<details><summary>উত্তর দেখো</summary><div>১২.৫ million (১ কোটি ২৫ লক্ষ)।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> SNS-এর subscriber কারা হতে পারে?
+<details><summary>উত্তর দেখো</summary><div>SQS, Email/Email-JSON, Lambda, HTTP/HTTPS endpoint, মোবাইল push (platform application endpoint), SMS, Kinesis Data Firehose।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> SNS-এর publisher-এর কয়েকটা উদাহরণ দাও।
+<details><summary>উত্তর দেখো</summary><div>CloudWatch Alarm, Auto Scaling Group notification, S3 event। মোট কথা, যেখান থেকে event পাওয়া যায়।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> SNS-এর security কি SQS থেকে আলাদা?
+<details><summary>উত্তর দেখো</summary><div>না, প্রায় একই: HTTPS, KMS at-rest, client-side encryption, IAM policy, Access policy।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- 15 -->
+<section id="t15">
+<h2>১৫. SNS + SQS Fan-out Pattern ও S3 Event</h2>
+<div class="box concept"><b>মূল ধারণা:</b> একটা মেসেজ ১০টা SQS queue-তে পাঠাতে হবে।
+<ul>
+<li><b>অ্যাপ থেকে আলাদা আলাদা পাঠানোর সমস্যা:</b> মাঝপথে অ্যাপ crash করলে কী হবে, নতুন queue যোগ করতে কোড বদলাতে হবে, ডেলিভারি ফেল হলে কী হবে। অনেক edge case, data loss আর reliability-র ঝুঁকি।</li>
+<li><b>Fan-out:</b> অ্যাপ একবার <b>SNS</b>-এ পাঠায়। সব SQS queue সেই topic-এ subscribe করা থাকে, তাই মেসেজ সব queue-তে চলে যায়। <b>আগে SNS, তারপর SQS।</b></li>
+<li><b>সুবিধা:</b> SQS queue <b>আলাদা region</b>-এও থাকতে পারে (যেমন ভারত আর জাপান)। এটা গুরুত্বপূর্ণ ফিচার।</li>
+<li><b>S3 Event-এর সীমাবদ্ধতা:</b> একই event type (create/delete ইত্যাদি) আর একই prefix-এর জন্য <b>একটাই event rule</b> বানানো যায়। একই event থেকে অনেক কিছু trigger করতে হলে event-টা SNS-এ পাঠাও, তারপর fan-out করে অনেক SQS-এ দাও।</li>
+</ul></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> Fan-out pattern কী?
+<details><summary>উত্তর দেখো</summary><div>একটা মেসেজ SNS topic-এ publish করা হয়, আর একাধিক SQS queue সেই topic-এ subscribe করা থাকে। ফলে মেসেজ সব queue-তে পৌঁছায়।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> একটা S3 event (একই event type ও prefix) থেকে অনেকগুলো queue বা function trigger করতে কী করবে?
+<details><summary>উত্তর দেখো</summary><div>S3 event-কে SNS topic-এ পাঠাও, তারপর fan-out করে অনেক SQS queue-তে দাও। (নতুন বিকল্প: S3 → Amazon EventBridge, যেখানে অনেক rule আর target দেওয়া যায়।)</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Fan-out-এ SQS queue কি আলাদা region-এ থাকতে পারে?
+<details><summary>উত্তর দেখো</summary><div>হ্যাঁ, cross-region ডেলিভারি সম্ভব।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> অ্যাপ থেকে সরাসরি ১০টা queue-তে পাঠানোর ঝুঁকি কী?
+<details><summary>উত্তর দেখো</summary><div>মাঝপথে crash, নতুন queue-র জন্য কোড বদল, ডেলিভারি ব্যর্থতা হ্যান্ডেল করা। ফলে data loss আর reliability-র সমস্যা।</div></details></div>
+<div class="q fix">🟥 <b>অসম্পূর্ণ তথ্য:</b> ক্লাসে বলা হয়েছে "যখনই কেউ SNS-এ মেসেজ পাঠাবে, সব SQS-এ ফরওয়ার্ড হয়ে যাবে"।
+<details><summary>উত্তর দেখো</summary><div><b>যোগ করো:</b> এটা কাজ করতে হলে প্রতিটা SQS queue-র <b>Access Policy-তে SNS topic-কে লেখার (SendMessage) অনুমতি</b> দিতে হয়। Queue encrypted (KMS) হলে KMS key policy-তেও SNS-কে অনুমতি লাগে।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- 16 -->
+<section id="t16">
+<h2>১৬. SNS FIFO ও Message Filtering</h2>
+<div class="box concept"><b>মূল ধারণা:</b>
+<ul>
+<li><b>SNS FIFO:</b> SQS FIFO-র মতো ordering আর deduplication। <b>SNS FIFO + SQS FIFO + fan-out</b> একসাথে ব্যবহার করলে fan-out-ও হবে, order-ও বজায় থাকবে, duplicate-ও হবে না।</li>
+<li><b>Message Filtering:</b> কেনাকাটার উদাহরণ (পেন্সিল, খাতা, বাইক)। প্রতিটা transaction-এ SNS সব queue-তে পাঠাত। Filter policy (JSON) দিয়ে বলা যায়: <code>state = placed</code> হলে এই queue-তে, <code>cancelled</code> হলে ওই queue-তে, <code>declined</code> হলে আরেকটায়। আর filter ছাড়া queue সব মেসেজ পায়।</li>
+</ul></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> Fan-out, ordering আর no-duplication তিনটাই দরকার হলে কোন আর্কিটেকচার?
+<details><summary>উত্তর দেখো</summary><div>SNS FIFO topic + SQS FIFO queue দিয়ে fan-out pattern।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> নির্দিষ্ট ধরনের মেসেজ শুধু নির্দিষ্ট subscriber-কে পাঠাতে SNS-এর কোন ফিচার?
+<details><summary>উত্তর দেখো</summary><div>Message Filtering (subscription-এ JSON filter policy)।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Filter policy ছাড়া subscriber কী পায়?
+<details><summary>উত্তর দেখো</summary><div>সব মেসেজ।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- 17 -->
+<section id="t17">
+<h2>১৭. Amazon Kinesis: পরিচিতি ও ৪টা সার্ভিস</h2>
+<div class="box concept"><b>মূল ধারণা:</b> Big data, real-time ভিডিও বা real-time ডেটা প্রসেস করতে Kinesis। এটা streaming ডেটা সহজে collect, process আর analyze করে <b>real time</b>-এ। ক্লাসে বলা হয়েছে SQS/SNS "near real-time"। উদাহরণ ডেটা: application log, metrics, website clickstream, IoT ডেটা।
+<table><tr><th>সার্ভিস</th><th>কাজ</th></tr>
+<tr><td>Kinesis Data Streams</td><td>ডেটা ক্যাপচার, প্রসেস ও stream-এ রাখা</td></tr>
+<tr><td>Kinesis Data Firehose</td><td>Stream ডেটা লোড করে S3, Redshift ইত্যাদিতে পাঠানো</td></tr>
+<tr><td>Kinesis Data Analytics</td><td>SQL বা Apache Flink দিয়ে analyze</td></tr>
+<tr><td>Kinesis Video Streams</td><td>ভিডিও ক্যাপচার ও প্রসেস (তুলনামূলক নতুন)</td></tr></table></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> Kinesis-এর ৪টা সার্ভিস কী কী?
+<details><summary>উত্তর দেখো</summary><div>Data Streams, Data Firehose, Data Analytics, Video Streams।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Kinesis কোন ধরনের ডেটার জন্য?
+<details><summary>উত্তর দেখো</summary><div>Real-time streaming ডেটা: log, metrics, clickstream, IoT, ভিডিও।</div></details></div>
+<div class="q fix">🟥 <b>বর্তমান নাম:</b> ক্লাসে পুরনো নামগুলো বলা হয়েছে।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক (বর্তমান):</b> Kinesis Data Firehose-এর নাম এখন <b>Amazon Data Firehose</b>। Kinesis Data Analytics-এর নাম এখন <b>Amazon Managed Service for Apache Flink</b>, আর পুরনো SQL-ভিত্তিক অপশন AWS বন্ধ করে দিয়েছে, এখন মূলত Apache Flink। এক্সামে পুরনো আর নতুন দুই নামই আসতে পারে।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- 18 -->
+<section id="t18">
+<h2>১৮. Kinesis Data Streams: Shard ও Partition Key</h2>
+<div class="box concept"><b>মূল ধারণা:</b>
+<ul>
+<li>একটা <b>Stream</b>-এ অনেকগুলো <b>Shard</b> থাকে। কয়টা shard হবে, সেটা নিজে ঠিক করা যায়।</li>
+<li><b>Producer:</b> অ্যাপ, ডেস্কটপ/মোবাইল client, SDK, <b>KPL (Kinesis Producer Library)</b>, Kinesis Agent।</li>
+<li>পাঠানো রেকর্ডের দুই অংশ: <b>Partition key</b> আর <b>Data blob</b> (আসল ডেটা)।</li>
+<li><b>Uber উদাহরণ:</b> ঢাকায় ১০টা গাড়ি লোকেশন পাঠাচ্ছে। প্রতিটা গাড়ি নিজের partition key দেয় (car-1, car-2...)। Kinesis hashing করে কোন shard-এ যাবে ঠিক করে। <b>একই key গেলে একই shard-এ যায়।</b></li>
+<li>Key বৈচিত্র্যময় (diverse) না হলে একটাই shard বারবার ব্যবহার হবে (hot shard), স্লো হবে, বাকিগুলো বসে থাকবে। ভালো partition key বেছে নেওয়া <b>নিজের দায়িত্ব</b>।</li>
+<li><b>Consumer:</b> অ্যাপ, Lambda, Firehose, Data Analytics। Consumer-এ যাওয়ার সময় রেকর্ডে একটা <b>sequence number</b> যোগ হয় (shard-এ কোথায় ছিল, তার metadata)।</li>
+<li><b>Retention:</b> <b>১ থেকে ৩৬৫ দিন</b>। <b>Replay</b> (reprocess) করা যায়। ঢোকানো ডেটা <b>delete বা mutate করা যায় না</b> (immutable)।</li>
+<li>Real-time big data analytics আর ETL-এর জন্য দারুণ।</li>
+</ul></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> Kinesis Data Streams-এ ডেটা কতদিন রাখা যায়?
+<details><summary>উত্তর দেখো</summary><div>১ থেকে ৩৬৫ দিন (ডিফল্ট ২৪ ঘণ্টা)।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> একই partition key-র রেকর্ডগুলো কোথায় যায়?
+<details><summary>উত্তর দেখো</summary><div>একই shard-এ। তাই ওই key-র রেকর্ডগুলোর order shard-এর ভেতরে বজায় থাকে।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> Partition key diverse না রাখলে কী হয়?
+<details><summary>উত্তর দেখো</summary><div>একটা shard-এ সব লোড যায় (hot shard), স্লো হয়, অন্য shard ব্যবহার হয় না।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Kinesis Data Streams-এ ঢোকানো ডেটা কি delete বা edit করা যায়?
+<details><summary>উত্তর দেখো</summary><div>না। ডেটা immutable, retention শেষ হলে নিজে থেকে মুছে যায়।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Consumer-এর কাছে যাওয়ার সময় রেকর্ডে কী যোগ হয়?
+<details><summary>উত্তর দেখো</summary><div>Sequence number। এটা metadata, যেটা বলে রেকর্ড shard-এ কোন ক্রমে ছিল।</div></details></div>
+<div class="q fix">🟥 <b>ভুল উপমা:</b> "Shard মানে সার্ভারের ভেতরে একেকটা worker বা thread"।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> Shard হলো stream-এর <b>capacity-র একক</b>, অর্থাৎ রেকর্ডের একটা ক্রমিক (ordered) লাইন। প্রতিটা shard-এ ১ MB/s বা ১০০০ record/s লেখা আর ২ MB/s পড়া যায়। Shard বাড়ালে throughput বাড়ে। এটা কোনো thread না।</div></details></div>
+<div class="q fix">🟥 <b>অসম্পূর্ণ তথ্য:</b> শিক্ষক KPL-এর পুরো নাম মনে করতে পারেননি, আর বলেছেন Data Streams "কোথাও স্টোর করতেছে না"।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> KPL = <b>Kinesis Producer Library</b> (পড়ার দিকে KCL = Kinesis Client Library)। Data Streams retention সময় পর্যন্ত ডেটা <b>নিজের ভেতরে রাখে</b> (সেজন্য replay করা যায়)। তবে S3-এর মতো বাইরের destination-এ নিজে থেকে লেখে না, সেই কাজ Firehose-এর।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- 19 -->
+<section id="t19">
+<h2>১৯. Kinesis Data Streams: Capacity Mode ও VPC Endpoint</h2>
+<div class="box concept"><b>মূল ধারণা:</b>
+<table><tr><th>On-demand mode</th><th>Provisioned mode</th></tr>
+<tr><td>কত shard লাগবে জানি না, AWS অটো scale করে (pay as you go)। খরচ: <b>প্রতি stream প্রতি ঘণ্টা</b> + ডেটা in/out <b>প্রতি GB</b>।</td><td>আগে থেকে shard সংখ্যা বলে দিতে হয় (যেমন ১০টা)। UI বা API দিয়ে যেকোনো সময় বাড়ানো-কমানো যায়। প্রতিটা shard: <b>১ MB/s in, ২ MB/s out</b>। খরচ <b>প্রতি shard প্রতি ঘণ্টা</b>।</td></tr></table>
+<b>VPC Endpoint:</b> Kinesis endpoint ইন্টারনেটে public না রেখে VPC-র ভেতরের EC2 থেকে ব্যবহার করতে <b>VPC endpoint</b> লাগে। EC2 VPC-র ভেতরে থাকে, কিন্তু Kinesis বা S3 VPC-র ভেতরে থাকে না। VPC endpoint একটা "দরজা বা পোর্টের মতো" খুলে দেয়, ফলে private subnet থেকেও ব্যবহার করা যায়। বিস্তারিত VPC সেকশনে আসবে।</div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> Provisioned mode-এ প্রতিটা shard-এর throughput কত?
+<details><summary>উত্তর দেখো</summary><div>Input ১ MB/s (বা ১০০০ record/s), output ২ MB/s।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> On-demand আর provisioned mode-এর বিলিং কীভাবে হয়?
+<details><summary>উত্তর দেখো</summary><div>On-demand: প্রতি stream প্রতি ঘণ্টা + প্রতি GB ডেটা in/out। Provisioned: প্রতি shard প্রতি ঘণ্টা।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> Private subnet-এর EC2 ইন্টারনেট ছাড়া Kinesis ব্যবহার করবে। কী লাগবে?
+<details><summary>উত্তর দেখো</summary><div>VPC Endpoint (Kinesis-এর জন্য Interface endpoint, যা PrivateLink দিয়ে চলে)।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> কত shard লাগবে জানা না থাকলে কোন mode?
+<details><summary>উত্তর দেখো</summary><div>On-demand mode।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- 20 -->
+<section id="t20">
+<h2>২০. Kinesis Data Firehose</h2>
+<div class="box concept"><b>মূল ধারণা:</b> দেখতে জটিল মনে হলেও সহজ। ডেটা নেয়, চাইলে transform করে, তারপর storage বা সার্ভিসে লোড করে দেয়।
+<ul>
+<li><b>Source:</b> Data Streams, অ্যাপ, SDK, client, AWS IoT।</li>
+<li><b>Destination:</b> S3 (batch আকারে), <b>Amazon Redshift</b> (AWS-এর data warehouse), <b>OpenSearch</b>, custom <b>HTTP endpoint</b>, আর partner destination (Splunk, New Relic, MongoDB, Datadog)।</li>
+<li>Fail হওয়া ডেটা (অথবা সব ডেটা) backup হিসেবে S3-তে রাখা যায়।</li>
+<li><b>Lambda</b> দিয়ে custom data transformation করা যায় (metadata আপডেট ইত্যাদি)।</li>
+<li>Fully managed, সার্ভারলেস, অটো scaling। যত ডেটা যাবে তত খরচ।</li>
+<li><b>Near real-time</b>, কারণ এটা batch করে লেখে। ক্লাসের ব্যাখ্যা: ১ MB হওয়া পর্যন্ত অপেক্ষা করে, ৬০ সেকেন্ডেও না হলে অপূর্ণ (non-full) ব্যাচই পাঠিয়ে দেয়।</li>
+</ul></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> Firehose real-time না near real-time? কেন?
+<details><summary>উত্তর দেখো</summary><div>Near real-time। এটা buffer করে batch আকারে destination-এ লেখে।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> Firehose-এর destination কী কী হতে পারে?
+<details><summary>উত্তর দেখো</summary><div>S3, Redshift, OpenSearch, custom HTTP endpoint, আর Splunk, New Relic, MongoDB, Datadog-এর মতো partner।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Firehose-এ ডেটা transform করতে কোন সার্ভিস?
+<details><summary>উত্তর দেখো</summary><div>AWS Lambda।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> ব্যর্থ ডেটা কোথায় রাখা যায়?
+<details><summary>উত্তর দেখো</summary><div>S3 bucket-এ backup হিসেবে।</div></details></div>
+<div class="q fix">🟥 <b>সংশোধন (Buffer সংখ্যা):</b> ক্লাসে বলা হয়েছে "মিনিমাম ১ MB অপেক্ষা করে, ৬০ সেকেন্ড পর্যন্ত"।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> এগুলো কনফিগারযোগ্য। <b>Buffer size</b> সাধারণত ১–১২৮ MB আর <b>buffer interval</b> ০–৯০০ সেকেন্ড (destination অনুযায়ী আলাদা)। যেটা আগে পূর্ণ হয় (সাইজ অথবা সময়), তখনই ডেলিভারি হয়। এখন zero buffering-ও আছে। পুরনো এক্সাম প্রশ্নে "minimum 1 MB / 60 sec" দেখতে পারো।</div></details></div>
+<div class="q fix">🟥 <b>ট্রান্সক্রিপশনের ভুল:</b> "ওয়ারহাউস তাহলে কি? একটা ফুললি ম্যানেজড সার্ভিস…", আর বারবার "ফায়ার হাউস"।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> কথাটা <b>Firehose</b> নিয়ে। Firehose fully managed, সার্ভার নেই। "Warehouse" হলো Redshift (data warehouse), যেটা Firehose-এর একটা destination।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- 21 -->
+<section id="t21">
+<h2>২১. Data Streams বনাম Firehose তুলনা</h2>
+<div class="box concept"><table>
+<tr><th>বিষয়</th><th>Kinesis Data Streams</th><th>Kinesis Data Firehose</th></tr>
+<tr><td>কাজ</td><td>Streaming ডেটা ingest করা</td><td>ক্যাপচার, transform করে S3, Redshift ইত্যাদিতে লোড</td></tr>
+<tr><td>Management</td><td>Managed, কিন্তু shard কনফিগার করতে হয় (on-demand হলে লাগে না)</td><td>Fully managed, shard নেই</td></tr>
+<tr><td>Latency</td><td>Real-time (খুব কম)</td><td>Near real-time</td></tr>
+<tr><td>Storage</td><td>১–৩৬৫ দিন</td><td>ডেটা রাখে না</td></tr>
+<tr><td>Replay</td><td>আছে</td><td>নেই</td></tr></table></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> কোনটায় replay করা যায়?
+<details><summary>উত্তর দেখো</summary><div>শুধু Kinesis Data Streams-এ। Firehose ডেটা ধরে রাখে না, তাই replay নেই।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> কোনো shard ম্যানেজ না করে সরাসরি S3 বা Redshift-এ লোড করতে চাই। কোনটা?
+<details><summary>উত্তর দেখো</summary><div>Kinesis Data Firehose।</div></details></div>
+<div class="q fix">🟥 <b>পুরনো স্লাইড:</b> স্লাইডে Data Streams-এর storage "১ থেকে ৭ দিন" লেখা ছিল।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> শিক্ষক নিজেই ক্লাসে ঠিক করে দিয়েছেন: এখন <b>১ থেকে ৩৬৫ দিন</b>। ৭ দিন পুরনো তথ্য।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- 22 -->
+<section id="t22">
+<h2>২২. Amazon MQ</h2>
+<div class="box concept"><b>মূল ধারণা:</b> SQS আর SNS হলো AWS-native, AWS-এর নিজস্ব (proprietary) protocol। কিন্তু on-premises-এ আগে থেকে RabbitMQ বা ActiveMQ চলছে, আর <b>MQTT, AMQP, STOMP, OpenWire, WSS</b>-এর মতো ওপেন protocol ব্যবহার হচ্ছে। তাহলে ক্লাউডে সরাতে সহজ পথ হলো <b>Amazon MQ</b>, যেটা RabbitMQ আর ActiveMQ-র managed message broker।
+<ul>
+<li>SQS বা SNS-এর মতো স্কেল করে না।</li>
+<li>EC2-এর মতো সার্ভারে চলে। High availability-র জন্য <b>Multi-AZ failover</b> সেট করে ম্যানেজ করতে হয়।</li>
+<li>SQS বা SNS-এর মতো অত শক্তিশালী না, কিন্তু on-prem broker-কে সহজে ক্লাউডে আনা যায়।</li>
+</ul></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> On-prem-এ RabbitMQ বা ActiveMQ আছে (AMQP/MQTT protocol), কোড না বদলে ক্লাউডে নিতে চাই। কোন সার্ভিস?
+<details><summary>উত্তর দেখো</summary><div>Amazon MQ।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Amazon MQ কি SQS বা SNS-এর মতো স্কেল করে?
+<details><summary>উত্তর দেখো</summary><div>না। এটা broker সার্ভারে চলে, আর HA-র জন্য Multi-AZ failover সেট করতে হয়।</div></details></div>
+<div class="q fix">🟥 <b>ট্রান্সক্রিপশনের ভুল:</b> "লেফট হ্যান্ড শিফট" আর "এম কিউটিটি এমপি এম কিউপি স্টম"।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> "<b>Lift and shift</b>", মানে প্রায় না বদলেই ক্লাউডে তুলে আনা। Protocol-গুলো হলো <b>MQTT, AMQP, STOMP</b> (সাথে OpenWire, WSS)।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- 23 -->
+<section id="t23">
+<h2>২৩. Docker রিভিউ ও Image Registry (Docker Hub, ECR, Harbor)</h2>
+<div class="box concept"><b>মূল ধারণা:</b> নতুন মডিউল: Docker আর Kubernetes AWS-এ কীভাবে চলে। ছাত্রদের Docker-এর ৪–৫টা ক্লাস হয়ে গেছে।
+<ul>
+<li><b>Docker</b> অ্যাপ ডেভেলপ আর রান করার একটা open platform। এটা <b>container</b> বানায়। প্রতিটা container-এর নিজস্ব environment, package, utility আর version থাকে। ফলে যেকোনো প্ল্যাটফর্মে চালানো যায়, version বা package-এর সমস্যা থাকে না।</li>
+<li><b>Dockerfile → Docker image → container</b>।</li>
+<li><b>Image কোথায় রাখা যায়:</b> Docker Hub (public/private), <b>AWS ECR</b> (ECR Public Gallery = public, ECR = private), নিজের সার্ভারে <b>Harbor</b> (public/private, নিজে install করতে হয়, self-hosted GitLab-এর মতো)।</li>
+<li><b>Image কোথায় চালানো যায়:</b> লোকাল কম্পিউটার বা VM, EC2, <b>AWS ECS</b>।</li>
+</ul></div>
+<div class="q"><b>প্রশ্ন:</b> Container ব্যবহারের মূল সুবিধা কী?
+<details><summary>উত্তর দেখো</summary><div>প্রতিটা container-এর নিজস্ব environment আর package থাকে। তাই যেকোনো প্ল্যাটফর্মে একইভাবে চলে, version বা package-এর conflict হয় না।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> AWS-এ Docker image রাখার সার্ভিস কোনটা?
+<details><summary>উত্তর দেখো</summary><div>Amazon ECR (Elastic Container Registry)। Public image-এর জন্য ECR Public Gallery।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> নিজের সার্ভারে image registry বানাতে কী ব্যবহার করা যায়?
+<details><summary>উত্তর দেখো</summary><div>Harbor। নিজের সার্ভারে install করতে হয়।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- 24 -->
+<section id="t24">
+<h2>২৪. ECS, EKS, ECR, Fargate পরিচিতি</h2>
+<div class="box concept"><table>
+<tr><th>সার্ভিস</th><th>কী</th></tr>
+<tr><td>ECS (Elastic Container Service)</td><td>AWS-এর নিজস্ব container platform</td></tr>
+<tr><td>EKS (Elastic Kubernetes Service)</td><td>AWS-managed Kubernetes (Kubernetes open source)</td></tr>
+<tr><td>ECR (Elastic Container Registry)</td><td>Container image রাখার জায়গা</td></tr>
+<tr><td>Fargate</td><td>Serverless container চালানো, ECS ও EKS দুটোর সাথেই চলে</td></tr></table>
+<b>Fargate-এর ধারণা:</b> ECS বা EKS (EC2 দিয়ে) ব্যবহার করলে কতগুলো EC2 লাগবে, কত CPU আর RAM, সেসব নিজে বলতে হয়। Fargate-এ <b>কোনো সার্ভার প্রভিশন করতে হয় না</b>, শুধু container চালাও। শিক্ষকের উপমা: "<b>অসীম সমুদ্রের মতো</b>": যত container চলবে তত টাকা। Traffic বাড়লে ১ থেকে ১০, তারপর ১০০০ container হয়ে যাবে। ভেতরে অবশ্যই সার্ভার আছে, কিন্তু তোমাকে ভাবতে হবে না।</div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> সার্ভার ম্যানেজ না করে container চালাতে কোন সার্ভিস?
+<details><summary>উত্তর দেখো</summary><div>AWS Fargate (serverless)। ECS আর EKS দুটোর সাথেই ব্যবহার করা যায়।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> AWS-এ managed Kubernetes কোনটা?
+<details><summary>উত্তর দেখো</summary><div>Amazon EKS।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Fargate-এ খরচ কীভাবে হয়?
+<details><summary>উত্তর দেখো</summary><div>যতগুলো container (task) চলছে, আর তাদের যে CPU ও মেমোরি বরাদ্দ, সেই অনুযায়ী।</div></details></div>
+<div class="q fix">🟥 <b>ট্রান্সক্রিপশনের ভুল:</b> "এডবএস ইএস ইলাস্টিকবার সার্ভিস", "ইলাস্টিক কোবারটে সার্ভিস ইএস", "লোকাল ভিএনএ"।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> <b>EKS = Elastic Kubernetes Service</b>। "ভিএনএ" হবে লোকাল <b>VM</b>।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- 25 -->
+<section id="t25">
+<h2>২৫. ECS Cluster, Task ও Launch Type</h2>
+<div class="box concept"><b>মূল ধারণা:</b>
+<ul>
+<li>Docker image deploy করা হয় <b>ECS Cluster</b>-এ। EC2 launch type-এ cluster মানে কয়েকটা EC2 instance-এর সমষ্টি।</li>
+<li>Container চলে একেকটা <b>ECS Task</b> হিসেবে।</li>
+<li><b>EC2 Launch Type:</b> কতগুলো EC2 লাগবে বলতে হয়, infrastructure নিজে ম্যানেজ করতে হয়। প্রতিটা EC2-তে <b>ECS Agent</b> চলে, যেটা instance-কে cluster-এর অংশ বানায়। একটা instance-এ একাধিক task চলতে পারে। বড় instance নেওয়া (vertical) বা instance সংখ্যা বাড়ানো (horizontal, যেমন ৩ থেকে ৬) দুটোই সম্ভব।</li>
+<li><b>Fargate Launch Type:</b> Serverless। শুধু task (container) deploy করো। Resource আর scaling AWS দেখবে।</li>
+</ul></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> ECS-এর দুইটা launch type কী, আর পার্থক্য কী?
+<details><summary>উত্তর দেখো</summary><div>EC2 launch type: EC2 instance নিজে ম্যানেজ করতে হয়, প্রতিটাতে ECS agent চলে। Fargate launch type: serverless, কোনো instance ম্যানেজ করতে হয় না।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> ECS Agent কী করে?
+<details><summary>উত্তর দেখো</summary><div>EC2 instance-কে ECS cluster-এর অংশ বানায় আর cluster-এর সাথে যোগাযোগ রাখে।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> AWS-এর ভাষায় চলমান container-কে কী বলে?
+<details><summary>উত্তর দেখো</summary><div>ECS Task।</div></details></div>
+<div class="q fix">🟥 <b>অসম্পূর্ণ উত্তর (ছাত্রের প্রশ্ন):</b> "Fargate-এ কি vertical scaling হবে?" শিক্ষক বলেছিলেন "আই ডোন্ট নো, AWS কীভাবে ম্যানেজ করে"।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক (Class 12-এ শিক্ষক নিজেই বলেছেন):</b> Fargate <b>horizontal</b> scaling করে, অর্থাৎ নতুন task যোগ করে। Vertical scaling-এ সার্ভার বন্ধ করে বড় করতে হয়, তাতে downtime হয়। আর ECS-এর "cluster = অনেক EC2" কথাটা শুধু EC2 launch type-এর জন্য সত্যি। Fargate-এ cluster শুধু একটা logical grouping।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- 26 Practical -->
+<section id="t26">
+<h2>২৬. 🛠️ Practical Guide: SQS ও SNS ডেমো</h2>
+<h3>(ক) SQS Queue তৈরি, মেসেজ পাঠানো ও পড়া</h3>
+<ol class="steps">
+<li>AWS Console-এ সার্চ করো <b>SQS</b>। Simple Queue Service খুলবে। উপরে region দেখো, কারণ এটা regional সার্ভিস।</li>
+<li><b>Create queue</b>-এ যাও। Type দুইটা: <b>Standard</b> আর <b>FIFO</b>। ডেমোতে Standard নেওয়া হয়েছে (at-least-once, best-effort ordering)।</li>
+<li>Name দাও: <code>test</code>।</li>
+<li>Configuration-এ Visibility timeout, Message retention (১ মিনিট থেকে ১৪ দিন, ডিফল্ট ৪ দিন), Delivery delay, Maximum message size আছে। ডেমোতে ডিফল্ট রাখা হয়েছে।</li>
+<li>Encryption: ডেমোতে disable রাখা হয়েছে।</li>
+<li><b>Access policy (Basic):</b> "কে মেসেজ পাঠাতে পারবে" আর "কে receive করতে পারবে"। অপশন দুইটা: <b>Only the queue owner</b>, অথবা নির্দিষ্ট AWS account বা IAM user। <b>Advanced</b>-এ নিজের JSON document লেখা যায়। ডেমোতে Only owner।</li>
+<li>Dead-letter queue: পরে আলোচনা হবে। এখন <b>Create queue</b>।</li>
+<li>Queue খুলে <b>Send and receive messages</b>-এ যাও। নিচে <b>Poll for messages</b> চাপলে প্রথমে কিছু নেই (০ receive/s)। Stop polling।</li>
+<li>Message body-তে <code>first message</code> লিখে <b>Send message</b>। "Messages available = 1" দেখাবে।</li>
+<li>Poll করলে মেসেজ আসবে (ID সহ)। ক্লিক করলে body দেখা যাবে।</li>
+<li>দ্বিতীয় মেসেজ <code>second message</code>, <b>Delivery delay = 20 সেকেন্ড</b> দিয়ে পাঠাও। ২০ সেকেন্ড কেউ poll করে পাবে না, তারপর আসবে।</li>
+<li><b>Receive count</b> দেখো। Delete না করলে প্রতি ৩০ সেকেন্ডে (visibility timeout) বাড়বে।</li>
+<li>মেসেজ সিলেক্ট করে <b>Delete</b> করো, মানে "প্রসেস শেষ"। শেষে queue-টাও delete করো।</li>
+</ol>
+<div class="box note">💡 UI শুধু দেখানোর জন্য। আসল অ্যাপ্লিকেশনে SDK দিয়ে কোডে এই কাজগুলো হয় (SendMessage, ReceiveMessage, DeleteMessage)।</div>
+<h3>(খ) SNS Topic ও Email Subscription</h3>
+<ol class="steps">
+<li>Console-এ <b>SNS</b> সার্চ করো, তারপর <b>Create topic</b>। Type: FIFO অথবা Standard। ডেমোতে Standard, name <code>test001</code>।</li>
+<li>Topic-এর ভেতরে <b>Create subscription</b>। Topic ARN আগে থেকে বসানো থাকে।</li>
+<li>Protocol: <b>Email</b>। একটা temporary email সার্ভিস থেকে ঠিকানা নিয়ে Endpoint-এ বসাও।</li>
+<li>Subscription status দেখাবে <b>Pending confirmation</b>। ইমেইলে AWS-এর পাঠানো লিংকে <b>Confirm subscription</b> চাপো।</li>
+<li>Topic-এ ফিরে <b>Publish message</b>: subject আর body দিয়ে Publish।</li>
+<li>ইমেইলে একই subject আর body-র মেসেজ চলে আসবে।</li>
+<li>অন্য protocol দেখো: SQS, Lambda, Email-JSON, HTTP/HTTPS, Platform application endpoint, SMS (ফোন নম্বর দিলে আগে confirm করতে হয়)।</li>
+</ol>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> SQS queue তৈরির সময় কোন দুই type বেছে নেওয়া যায়?
+<details><summary>উত্তর দেখো</summary><div>Standard আর FIFO।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Delivery delay ২০ সেকেন্ড দিলে কী হয়?
+<details><summary>উত্তর দেখো</summary><div>পাঠানোর পর ২০ সেকেন্ড মেসেজটা কেউ poll করে পাবে না, তারপর available হবে। (Delivery delay সর্বোচ্চ ১৫ মিনিট।)</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Basic access policy-র দুই অপশন কী?
+<details><summary>উত্তর দেখো</summary><div>Only the queue owner, অথবা নির্দিষ্ট AWS account বা IAM user। Advanced-এ নিজের JSON policy।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Email subscription তৈরির পর status কী থাকে, আর কেন?
+<details><summary>উত্তর দেখো</summary><div>Pending confirmation। Email owner-কে লিংকে ক্লিক করে subscription confirm করতে হয়।</div></details></div>
+<div class="q fix">🟥 <b>অস্পষ্ট ট্রান্সক্রিপশন:</b> "ব্রাউজারে গিয়ে টেমপল…", "পাবলিশ ফম", "পাবলিশ ফ্রম ভিত্তি"।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক অর্থ:</b> শিক্ষক একটা <b>temporary email (temp mail)</b> সার্ভিস খুলেছিলেন। Subject ছিল "publish from …" ধরনের একটা টেক্সট, যা ইমেইলে হুবহু এসেছে। নামগুলো গুরুত্বপূর্ণ না, ধাপগুলো গুরুত্বপূর্ণ।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- 27 MCQ -->
+<section id="t27" class="mcq">
+<h2>২৭. 📝 MCQ অনুশীলন (২০টা)</h2>
+<div class="q"><b>১.</b> একটা অ্যাপকে অন্যটা থেকে আলাদা (decouple) করতে AWS-এর কোন সার্ভিস queue মডেল ব্যবহার করে?
+<ol type="a"><li>SNS</li><li>SQS</li><li>Kinesis</li><li>ECR</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (b) SQS।</div></details></div>
+<div class="q"><b>২.</b> SQS-এ ডিফল্ট message retention কত?
+<ol type="a"><li>১ দিন</li><li>৪ দিন</li><li>৭ দিন</li><li>১৪ দিন</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (b) ৪ দিন। সর্বোচ্চ ১৪ দিন।</div></details></div>
+<div class="q"><b>৩.</b> বর্তমানে SQS-এর সর্বোচ্চ message size কত?
+<ol type="a"><li>64 KB</li><li>256 KB</li><li>1 MiB</li><li>10 MB</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (c) 1 MiB (আগস্ট ২০২৫ থেকে)। পুরনো প্রশ্নে 256 KB থাকতে পারে।</div></details></div>
+<div class="q"><b>৪.</b> SQS visibility timeout-এর ডিফল্ট মান কত?
+<ol type="a"><li>১০ সেকেন্ড</li><li>২০ সেকেন্ড</li><li>৩০ সেকেন্ড</li><li>১২ ঘণ্টা</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (c) ৩০ সেকেন্ড।</div></details></div>
+<div class="q"><b>৫.</b> API call ও খরচ কমাতে SQS consumer কী ব্যবহার করবে?
+<ol type="a"><li>Short polling</li><li>Long polling</li><li>Delivery delay</li><li>FIFO</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (b) Long polling (১–২০ সেকেন্ড)।</div></details></div>
+<div class="q"><b>৬.</b> একটা consumer একবারে সর্বোচ্চ কয়টা মেসেজ receive করতে পারে?
+<ol type="a"><li>১</li><li>৫</li><li>১০</li><li>১০০</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (c) ১০টা।</div></details></div>
+<div class="q"><b>৭.</b> প্রসেস শেষে consumer কোন API কল না করলে মেসেজ আবার আসবে?
+<ol type="a"><li>SendMessage</li><li>DeleteMessage</li><li>PurgeQueue</li><li>Publish</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (b) DeleteMessage।</div></details></div>
+<div class="q"><b>৮.</b> SQS Standard queue সম্পর্কে কোনটা সত্য?
+<ol type="a"><li>Exactly-once delivery</li><li>Strict ordering</li><li>At-least-once delivery, best-effort ordering</li><li>৩০০ msg/s limit</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (c)।</div></details></div>
+<div class="q"><b>৯.</b> SQS FIFO-তে batching সহ throughput কত?
+<ol type="a"><li>৩০০ msg/s</li><li>১০০০ msg/s</li><li>৩০০০ msg/s</li><li>Unlimited</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (c) ৩০০০ msg/s (batching ছাড়া ৩০০)।</div></details></div>
+<div class="q"><b>১০.</b> অন্য AWS account-কে queue-তে মেসেজ পাঠানোর অনুমতি দিতে কী ব্যবহার করবে?
+<ol type="a"><li>Security Group</li><li>SQS Access Policy</li><li>NACL</li><li>KMS</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (b) SQS Access Policy।</div></details></div>
+<div class="q"><b>১১.</b> Queue length অনুযায়ী EC2 consumer অটো বাড়াতে কোন জুটি লাগবে?
+<ol type="a"><li>CloudTrail + Lambda</li><li>CloudWatch Alarm + Auto Scaling Group</li><li>SNS + Route 53</li><li>Kinesis + ECS</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (b)।</div></details></div>
+<div class="q"><b>১২.</b> একটা SNS topic-এ সর্বোচ্চ subscription কত?
+<ol type="a"><li>১০,০০০</li><li>১ million</li><li>১২.৫ million</li><li>১০০ million</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (c) ১২.৫ million।</div></details></div>
+<div class="q"><b>১৩.</b> একটা মেসেজ অনেকগুলো SQS queue-তে (আলাদা region হলেও) নির্ভরযোগ্যভাবে পাঠাতে কোন pattern?
+<ol type="a"><li>Fan-out (SNS → SQS)</li><li>Long polling</li><li>Dead-letter queue</li><li>Sharding</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (a)।</div></details></div>
+<div class="q"><b>১৪.</b> SNS subscriber-দের মধ্যে কেবল নির্দিষ্ট attribute-এর মেসেজ নির্দিষ্ট queue-তে পাঠাতে কী?
+<ol type="a"><li>Message filtering (filter policy)</li><li>Visibility timeout</li><li>Partition key</li><li>Delivery delay</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (a)।</div></details></div>
+<div class="q"><b>১৫.</b> Kinesis Data Streams-এ data retention কত পর্যন্ত?
+<ol type="a"><li>১৪ দিন</li><li>৩৫ দিন</li><li>৩৬৫ দিন</li><li>অসীম</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (c) ১–৩৬৫ দিন।</div></details></div>
+<div class="q"><b>১৬.</b> Provisioned mode-এ প্রতি shard-এর write ক্ষমতা কত?
+<ol type="a"><li>১ MB/s</li><li>২ MB/s</li><li>৫ MB/s</li><li>১০ MB/s</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (a) ১ MB/s in (আর ২ MB/s out)।</div></details></div>
+<div class="q"><b>১৭.</b> Kinesis-এ একই partition key-র রেকর্ড কোথায় যায়?
+<ol type="a"><li>Random shard-এ</li><li>একই shard-এ</li><li>সব shard-এ</li><li>Firehose-এ</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (b)।</div></details></div>
+<div class="q"><b>১৮.</b> Streaming ডেটা কোনো shard ম্যানেজ না করে near real-time-এ S3 বা Redshift-এ লোড করতে কোনটা?
+<ol type="a"><li>Kinesis Data Streams</li><li>Kinesis Data Firehose</li><li>SQS FIFO</li><li>Amazon MQ</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (b)।</div></details></div>
+<div class="q"><b>১৯.</b> On-prem RabbitMQ (AMQP) অ্যাপ কম পরিবর্তনে ক্লাউডে নিতে কোনটা?
+<ol type="a"><li>SQS</li><li>SNS</li><li>Amazon MQ</li><li>Kinesis</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (c)।</div></details></div>
+<div class="q"><b>২০.</b> কোনো সার্ভার প্রভিশন না করে ECS-এ container চালাতে কোন launch type?
+<ol type="a"><li>EC2</li><li>Fargate</li><li>Spot EC2</li><li>Dedicated Host</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (b) Fargate।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<!-- 28 Cheat -->
+<section id="t28">
+<h2>২৮. Quick Revision Cheat Sheet</h2>
+<ul>
+<li><b>Sync:</b> রেসপন্সের জন্য অপেক্ষা। <b>Async:</b> পাঠিয়ে কাজ শেষ, সাধারণত queue দিয়ে।</li>
+<li>Queue দিয়ে অ্যাপ আলাদা করা = <b>Decoupling</b>। এক্সামে এই শব্দ দেখলে messaging মনে করো।</li>
+<li>AWS: <b>SQS</b> = queue, <b>SNS</b> = pub/sub, <b>Kinesis</b> = real-time streaming।</li>
+<li><b>SQS:</b> Producer → Queue → Consumer (poll/pull)। Fully managed, regional, standard-এ unlimited throughput।</li>
+<li>SQS retention: ডিফল্ট <b>৪ দিন</b>, ১ মিনিট থেকে <b>১৪ দিন</b>।</li>
+<li>SQS max message: <b>1 MiB</b> (আগে 256 KB)। বড় ডেটা S3-তে রেখে metadata queue-তে দাও।</li>
+<li>Consumer একবারে <b>১০টা</b> মেসেজ। প্রসেস শেষে <b>DeleteMessage</b>। Producer পাঠায় <b>SendMessage</b> দিয়ে।</li>
+<li>Standard: <b>at-least-once</b> (duplicate সম্ভব), <b>best-effort ordering</b>।</li>
+<li><b>Visibility timeout:</b> ডিফল্ট <b>৩০ সেকেন্ড</b> (০ থেকে ১২ ঘণ্টা)। কম হলে duplicate, বেশি হলে দেরি।</li>
+<li><b>Long polling:</b> ১–২০ সেকেন্ড (সাধারণত ২০)। কম API call, কম খরচ। Delivery delay: ০–১৫ মিনিট।</li>
+<li>Scaling: CloudWatch metric (queue length) → Alarm → ASG।</li>
+<li>Security: HTTPS in-flight, at-rest-এ <b>SSE-KMS / SSE-SQS</b>, client-side, IAM policy, <b>Access Policy</b> (cross-account, অন্য service)।</li>
+<li><b>FIFO:</b> strict order, exactly-once। <b>৩০০ msg/s</b>, batching সহ <b>৩০০০</b>। Batch = এক API call-এ ১০টা।</li>
+<li><b>SNS:</b> publish একবার, সব subscriber পায় (push)। <b>১২.৫ million</b> subscription প্রতি topic-এ।</li>
+<li>SNS subscriber: SQS, Email, Lambda, HTTP/HTTPS, SMS, mobile push, Firehose।</li>
+<li>SNS publisher: CloudWatch Alarm, ASG, S3 event ইত্যাদি (মুখস্থ লাগবে না)।</li>
+<li><b>Fan-out:</b> SNS → অনেক SQS (cross-region-ও)। S3-এ একই event type ও prefix-এ একটাই rule, তাই SNS fan-out (অথবা EventBridge)।</li>
+<li>SNS FIFO + SQS FIFO = order + no duplicate + fan-out। Message filtering = JSON filter policy।</li>
+<li><b>Kinesis ৪টা:</b> Data Streams, Firehose (এখন Amazon Data Firehose), Data Analytics (এখন Managed Service for Apache Flink), Video Streams।</li>
+<li><b>Data Streams:</b> shard, partition key (একই key মানে একই shard), retention <b>১–৩৬৫ দিন</b>, replay আছে, immutable। KPL = Kinesis Producer Library।</li>
+<li>Shard: <b>১ MB/s in, ২ MB/s out</b>। On-demand: প্রতি stream-ঘণ্টা + GB। Provisioned: প্রতি shard-ঘণ্টা।</li>
+<li>Private access: <b>VPC Endpoint</b>।</li>
+<li><b>Firehose:</b> fully managed, near real-time (batch)। Destination: S3, Redshift, OpenSearch, HTTP, Splunk/Datadog ইত্যাদি। Lambda দিয়ে transform, ব্যর্থ ডেটা S3-তে। Replay নেই।</li>
+<li><b>Amazon MQ:</b> managed RabbitMQ বা ActiveMQ (MQTT, AMQP, STOMP)। Lift-and-shift, কম স্কেলেবল, Multi-AZ failover নিজে সেট করতে হয়।</li>
+<li>Docker: Dockerfile → Image → Container। Registry: Docker Hub, <b>ECR</b> (private/public gallery), Harbor (self-hosted)।</li>
+<li><b>ECS</b> = AWS-এর container platform। <b>EKS</b> = managed Kubernetes। <b>ECR</b> = registry। <b>Fargate</b> = serverless (ECS ও EKS দুটোতেই)।</li>
+<li>ECS launch type: <b>EC2</b> (নিজে instance ম্যানেজ, ECS agent) বনাম <b>Fargate</b> (serverless)। Container চলে <b>Task</b> হিসেবে।</li>
+</ul>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+</div>
+</body>
+</html>

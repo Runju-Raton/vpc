@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS Class 12: ECS গভীরে, ECR, EKS, App Runner, Lambda ও Serverless</title>
+<style>
+:root{--ink:#1f2937}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Hind Siliguri","Noto Sans Bengali","Segoe UI",Arial,sans-serif;background:#f3f5fa;color:var(--ink);line-height:1.8;font-size:17px}
+.wrap{max-width:920px;margin:auto;padding:14px}
+header{background:linear-gradient(135deg,#065f46,#0ea5e9);color:#fff;padding:26px 20px;border-radius:16px}
+header h1{margin:0;font-size:1.55rem;line-height:1.4}
+header p{margin:.4rem 0 0;opacity:.92}
+.box{border-radius:12px;padding:12px 16px;margin:12px 0;border-left:6px solid}
+.info{background:#eef2ff;border-color:#6366f1}
+.legend{background:#fff;border-color:#9ca3af}
+.note{background:#e9f9ef;border-color:#22a35a}
+.concept{background:#e8f1ff;border-color:#3b82f6}
+section{background:#fff;border-radius:16px;padding:18px 20px;margin:18px 0;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+section h2{margin:0 0 8px;color:#065f46;font-size:1.28rem;line-height:1.45}
+h3{color:#334155;font-size:1.08rem;margin:16px 0 6px}
+.q{border:1px solid #e5e7eb;border-radius:12px;padding:10px 14px;margin:10px 0;background:#fafafa}
+.q.hot{background:#fff8db;border:1px solid #f5d76e;border-left:6px solid #f5b301}
+.q.fix{background:#ffecec;border:1px solid #f7b4b6;border-left:6px solid #e5484d}
+details{margin-top:6px}
+summary{cursor:pointer;color:#2563eb;font-weight:600;display:inline-block;padding:2px 10px;border-radius:8px;background:#eef4ff}
+details[open] summary{background:#dbe7ff}
+details>div{margin-top:8px;padding:8px 12px;background:#fff;border-radius:8px;border:1px dashed #cbd5e1}
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:.95rem}
+th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#d1fae5}
+.toc ol{padding-left:22px}
+.toc a{color:#047857;text-decoration:none}
+.toc a:hover{text-decoration:underline}
+.top{display:inline-block;margin-top:10px;font-size:.9rem;color:#64748b;text-decoration:none}
+code{background:#eef2f7;padding:1px 6px;border-radius:5px;font-family:Consolas,monospace;font-size:.9em}
+ol.steps li,ul li{margin:4px 0}
+@media(max-width:600px){body{font-size:16px}section{padding:14px}header h1{font-size:1.25rem}table{font-size:.85rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+<h1>AWS Class 12: ECS (Role, Load Balancer, Volume, Scaling), ECR, EKS, App Runner, Lambda ও Serverless</h1>
+<p>Container-কে AWS-এ চালানো থেকে Serverless Lambda, CloudFront Functions, RDS Proxy পর্যন্ত</p>
+</header>
+
+<div class="box info">প্রতিটা topic-এ আগে ছোট করে মূল ধারণা, তারপর প্রশ্ন। প্রথমে নিজে উত্তর ভাবো, তারপর "উত্তর দেখো" তে ক্লিক করো।</div>
+
+<div class="box legend">🟨 হলুদ বক্স = পরীক্ষায় আসার সম্ভাবনা বেশি (শিক্ষক নিজে বলেছেন)। 🟥 লাল বক্স = ক্লাসে মুখে বলতে গিয়ে যেটা একটু উল্টাপাল্টা হয়েছিল, তার সঠিক রূপ।</div>
+
+<div class="box note">📝 <b>পরীক্ষা নিয়ে শিক্ষকের কথা:</b>
+<ul>
+<li>"<b>S3 cannot be mounted on ECS as file system</b>": শিক্ষক বলেছেন এটা "ইম্পর্টেন্ট ফর এক্সাম"।</li>
+<li>CloudFront Functions বনাম Lambda@Edge: খুব গভীরে যেতে হবে না। কোনটা কী, কোথায় কাজে লাগে, আর পার্থক্যগুলো মাথায় রাখলেই যথেষ্ট।</li>
+<li>Lambda-র demo-র বিস্তারিত বিষয় (logs ইত্যাদি) Developer Associate এক্সামে বেশি আসে। এই এক্সামের জন্য এতটুকুই যথেষ্ট।</li>
+<li>আগের এক্সাম (Module 1–5) এখন public, যেকোনো সময় দেওয়া যাবে। লিংক গ্রুপে।</li>
+<li><b>পরের এক্সাম:</b> Module 6 (পৃষ্ঠা ১৩২, RDS আর ElastiCache) থেকে Module 9 (CloudFront, Global Accelerator), প্রায় ১০০ পৃষ্ঠা। এক্সাম ক্লাস টাইমে হবে না। প্রস্তাবিত তারিখ <b>২৩ তারিখ রাত ১০টা</b> (পরে Class 13-এ পিছিয়ে ৬ তারিখ রাত ১০টা করা হয়েছে)।</li>
+</ul></div>
+
+<section class="toc" id="toc">
+<h2>📚 সূচিপত্র</h2>
+<ol>
+<li><a href="#t1">আগের ক্লাসের রিভিউ: ECS, ECR, EKS, Launch Type</a></li>
+<li><a href="#t2">Fargate-এর Scaling: Horizontal না Vertical?</a></li>
+<li><a href="#t3">ECS-এর IAM Role: Instance Profile ও Task Role</a></li>
+<li><a href="#t4">ECS ও Load Balancer</a></li>
+<li><a href="#t5">ECS ও Volume (EBS, EFS, S3)</a></li>
+<li><a href="#t6">ECS-এর পরিভাষা: Cluster, Task Definition, Service, Task</a></li>
+<li><a href="#t7">ECS Service Auto Scaling</a></li>
+<li><a href="#t8">Event-driven ECS: S3 → EventBridge → Fargate Task</a></li>
+<li><a href="#t9">Amazon ECR</a></li>
+<li><a href="#t10">Amazon EKS ও Kubernetes আর্কিটেকচার</a></li>
+<li><a href="#t11">AWS App Runner</a></li>
+<li><a href="#t12">Serverless কী?</a></li>
+<li><a href="#t13">AWS Lambda: মূল ধারণা ও Pricing</a></li>
+<li><a href="#t14">Lambda Configuration (Timeout, Memory, Ephemeral Storage, Role)</a></li>
+<li><a href="#t15">Lambda Use Case: Thumbnail ও Cron Job</a></li>
+<li><a href="#t16">Lambda Limits</a></li>
+<li><a href="#t17">Lambda SnapStart</a></li>
+<li><a href="#t18">CloudFront রিভিউ ও CloudFront Functions বনাম Lambda@Edge</a></li>
+<li><a href="#t19">Lambda Networking ও RDS Proxy</a></li>
+<li><a href="#t20">RDS থেকে Lambda Invoke ও RDS Event Notification</a></li>
+<li><a href="#t21">🛠️ Practical Guide: ECS, App Runner ও Lambda ডেমো</a></li>
+<li><a href="#t22">📝 MCQ অনুশীলন (২০টা)</a></li>
+<li><a href="#t23">Quick Revision Cheat Sheet</a></li>
+</ol>
+</section>
+
+<section id="t1">
+<h2>১. আগের ক্লাসের রিভিউ: ECS, ECR, EKS, Launch Type</h2>
+<div class="box concept"><b>মূল ধারণা:</b> Module 12: Docker ও Kubernetes AWS-এ।
+<ul>
+<li><b>ECS</b> = Docker-এর জন্য AWS-এর বিশেষ সার্ভিস। <b>ECR</b> = image রাখার জায়গা (Docker Hub-এর মতো), private বা public। Private হলে credential লাগে।</li>
+<li>Kubernetes চালাতে <b>EKS</b>।</li>
+<li>ECS launch type দুটো: <b>EC2</b> (কতগুলো instance আর কোন সাইজ, যেমন ২ vCPU ৪ GB, নিজে বলতে হয়, প্রতিটাতে ECS agent চলে) আর <b>Fargate</b> (serverless)। একটা instance-এ কতগুলো task চলবে, তা instance-এর সাইজের উপর নির্ভর করে।</li>
+<li>Fargate-এর ভেতরে আসলে AWS সার্ভার চালায়, কিন্তু সেটা আমাদের থেকে <b>abstracted</b>। আমাদের কাজ শুধু task চালানো।</li>
+</ul></div>
+<div class="q"><b>প্রশ্ন:</b> ECR-এ private image রাখলে কীভাবে access করতে হয়?
+<details><summary>উত্তর দেখো</summary><div>Credential বা IAM permission দিয়ে। Public রাখলে যে কেউ দেখতে ও ব্যবহার করতে পারে।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> EC2 launch type-এ একটা instance-এ কতগুলো task চলবে, তা কিসের উপর নির্ভর করে?
+<details><summary>উত্তর দেখো</summary><div>Instance-এর সাইজ (CPU ও RAM) আর প্রতিটা task-এর resource চাহিদার উপর।</div></details></div>
+<div class="q fix">🟥 <b>ট্রান্সক্রিপশনের ভুল:</b> "কুবারনেটস রান করতে চাইলে এডবএস এর একটা সার্ভিস হলো <i>ইয়েস</i>", আর "2জিবিজি সিপিইউ আরচ জিবি র‍্যাম"।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> সার্ভিসটা <b>EKS</b>। সাইজটা ছিল <b>২ vCPU, ৪ GB RAM</b>।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t2">
+<h2>২. Fargate-এর Scaling: Horizontal না Vertical?</h2>
+<div class="box concept"><b>মূল ধারণা (গত ক্লাসে কাইয়ুম ভাইয়ের প্রশ্ন):</b> ECS Fargate নিশ্চিতভাবে <b>horizontal</b> scaling করে।
+<ul>
+<li><b>Vertical:</b> ২ vCPU ৪ GB-এর সার্ভার বন্ধ করে বড় সার্ভার নিতে হয়, তারপর domain redirect। এতে <b>downtime</b> হয়।</li>
+<li><b>Horizontal:</b> পাশাপাশি নতুন সার্ভার বা task যোগ হয়, downtime নেই। Fargate-এ downtime দেখা যায় না, তাই horizontal-ই সেরা।</li>
+<li>এটা আমাদের মেইনটেইন করতে হয় না, AWS করে।</li>
+</ul></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> Fargate কোন ধরনের scaling করে, আর কেন?
+<details><summary>উত্তর দেখো</summary><div>Horizontal (নতুন task যোগ করে), কারণ vertical scaling-এ সার্ভার বন্ধ করতে হয়, ফলে downtime হয়।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Vertical scaling-এ downtime হয় কেন?
+<details><summary>উত্তর দেখো</summary><div>পুরনো instance বন্ধ করে বড় instance চালু করতে হয়, তারপর traffic redirect করতে হয়।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t3">
+<h2>৩. ECS-এর IAM Role: Instance Profile ও Task Role</h2>
+<div class="box concept"><b>মূল ধারণা:</b> EC2 launch type-এ দুইটা অংশ: <b>ECS agent</b> আর <b>task</b> (তোমার অ্যাপ container)। তাই role-ও আলাদা।
+<table><tr><th>Role</th><th>কার জন্য</th><th>কাজ</th></tr>
+<tr><td><b>EC2 Instance Profile</b></td><td>ECS Agent (শুধু EC2 launch type)</td><td>ECS-এ API call, image pull, CloudWatch Logs-এ লগ পাঠানো, resource মনিটর</td></tr>
+<tr><td><b>ECS Task Role</b></td><td>প্রতিটা task বা container</td><td>অ্যাপের কোড অন্য AWS সার্ভিস ব্যবহার করবে, যেমন DynamoDB-তে ইউজারের ডেটা রাখা, S3 access। আলাদা কাজের জন্য আলাদা role।</td></tr></table>
+Fargate-এ কোনো agent আমাদের হাতে দেওয়া হয় না, তাই <b>instance profile লাগে না</b>।</div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> ECS-এ container-এর কোড DynamoDB-তে লিখবে। কোন role লাগবে?
+<details><summary>উত্তর দেখো</summary><div>ECS Task Role।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> EC2 Instance Profile কি Fargate-এ লাগে?
+<details><summary>উত্তর দেখো</summary><div>না। এটা ECS agent-এর জন্য, শুধু EC2 launch type-এ লাগে।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Agent-এর permission আর container-এর permission কি এক?
+<details><summary>উত্তর দেখো</summary><div>না, দুটো আলাদা। Agent পায় instance profile, container পায় task role।</div></details></div>
+<div class="q fix">🟥 <b>অসম্পূর্ণ তথ্য:</b> ডেমোতে "<i>ECS task execution role</i>" অটো তৈরি হয়েছে, কিন্তু ক্লাসে এটাকে "আমার কন্টেইনারের রোল" বলা হয়েছে। "ব্লাডওয়াচ লক"-ও শোনা গেছে।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> আসলে তিনটা আলাদা জিনিস আছে। (১) <b>Task Execution Role:</b> ECS নিজে ব্যবহার করে ECR থেকে image pull করতে, CloudWatch Logs-এ লগ পাঠাতে আর Secrets পড়তে। Fargate-এও লাগে। (২) <b>Task Role:</b> তোমার অ্যাপ-কোড যেসব AWS সার্ভিস (DynamoDB, S3) ব্যবহার করবে। (৩) <b>EC2 Instance Profile:</b> শুধু EC2 launch type-এ, agent-এর জন্য। "ব্লাডওয়াচ লক" মানে <b>CloudWatch Logs</b>।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t4">
+<h2>৪. ECS ও Load Balancer</h2>
+<div class="box concept"><b>মূল ধারণা:</b>
+<ul>
+<li><b>Application Load Balancer (ALB)</b> ECS-এর জন্য best fit।</li>
+<li><b>Network Load Balancer (NLB):</b> TCP বা UDP-তে লোড ব্যালেন্স, high throughput বা high performance লাগলে, আর <b>AWS PrivateLink</b>-এর সাথে জোড়া লাগাতে হলে অবশ্যই NLB।</li>
+<li><b>Classic Load Balancer:</b> সাপোর্ট করে কিন্তু recommended না। Advanced ফিচার নেই, AWS ব্যবহার করতে বলে না।</li>
+<li>EC2-তে LB <b>instance level</b>-এ ব্যালেন্স করত, ECS-এ LB <b>task level</b>-এ করে। একটা EC2-তে ১০০টা task থাকলে ALB সেই ১০০টার মধ্যে লোড ভাগ করে।</li>
+</ul></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> ECS-এর জন্য কোন load balancer সবচেয়ে উপযুক্ত?
+<details><summary>উত্তর দেখো</summary><div>Application Load Balancer।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> ECS service-কে AWS PrivateLink দিয়ে expose করতে কোন LB?
+<details><summary>উত্তর দেখো</summary><div>Network Load Balancer।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> ECS-এ LB কোন level-এ লোড ভাগ করে?
+<details><summary>উত্তর দেখো</summary><div>Task level-এ (প্রতিটা container ধরে), instance level-এ না।</div></details></div>
+<div class="q fix">🟥 <b>ট্রান্সক্রিপশন ও তথ্য সংশোধন:</b> "ইউডিবি বা টিসিপি", "হাই থ্রি ফুট", আর Classic LB "অলরেডি ডেপ্লিকেটেড"।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> <b>UDP</b> বা TCP, আর <b>high throughput</b>। Classic LB হলো পুরনো প্রজন্মের (legacy), AWS ব্যবহার না করতে বলে। শব্দটা "deprecated", "deplicated" না। আরও একটা কথা: ECS-এ Classic LB শুধু EC2 launch type-এ চলে, <b>Fargate task-এর সাথে চলে না</b>।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t5">
+<h2>৫. ECS ও Volume (EBS, EFS, S3)</h2>
+<div class="box concept"><b>মূল ধারণা:</b>
+<ul>
+<li>ECS-এর container বা instance <b>বিভিন্ন Availability Zone</b>-এ লঞ্চ হয়।</li>
+<li><b>EBS একটা AZ-এ বাঁধা।</b> ap-south-1a-তে বানানো ভলিউম শুধু 1a-র instance-এ লাগবে, 1b-তে না। তাই shared storage হিসেবে ভালো অপশন না।</li>
+<li><b>EFS</b> region-এর ভেতরে সব AZ থেকে mount করা যায়। তাই ECS task-গুলোর মধ্যে storage share করতে EFS।</li>
+<li><b>মজার তথ্য:</b> S3-কে EC2-তে file system হিসেবে mount করা যায় (কিছু প্রক্রিয়া মেনে)। কিন্তু <b>S3 cannot be mounted on ECS as a file system</b>।</li>
+</ul></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> বিভিন্ন AZ-এর ECS task-গুলো একই storage share করবে। কোনটা?
+<details><summary>উত্তর দেখো</summary><div>Amazon EFS।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> S3-কে কি ECS-এ file system হিসেবে mount করা যায়?
+<details><summary>উত্তর দেখো</summary><div>না। (শিক্ষক বলেছেন এটা এক্সামের জন্য গুরুত্বপূর্ণ।)</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> EBS কেন ECS-এর shared storage হিসেবে ভালো না?
+<details><summary>উত্তর দেখো</summary><div>EBS একটা নির্দিষ্ট AZ-এ বাঁধা, অন্য AZ-এর instance বা task-এর সাথে যুক্ত হতে পারে না।</div></details></div>
+<div class="q fix">🟥 <b>বর্তমান বাস্তবতা:</b> ক্লাসের কথা ছিল "ECS-এ EBS ভালো অপশন না"।
+<details><summary>উত্তর দেখো</summary><div><b>যোগ করো:</b> ২০২৪ থেকে ECS (Fargate সহ) প্রতিটা task-এর সাথে <b>নিজস্ব একটা EBS volume</b> attach করতে পারে। কিন্তু সেটা ওই task-এর একার, <b>shared না</b>। <b>Shared, multi-AZ</b> storage-এর জন্য উত্তর এখনো <b>EFS</b>। EC2-তে S3 mount করার টুলের নাম <b>Mountpoint for Amazon S3</b>। ট্রান্সক্রিপশনে "ইবিডিএস" এসেছে, সেটা EBS।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t6">
+<h2>৬. ECS-এর পরিভাষা: Cluster, Task Definition, Service, Task</h2>
+<div class="box concept"><b>মূল ধারণা (ডেমো থেকে):</b>
+<table><tr><th>শব্দ</th><th>অর্থ</th></tr>
+<tr><td>Cluster</td><td>যেখানে container চলবে (EC2 বা Fargate infrastructure)</td></tr>
+<tr><td>Task Definition</td><td>শুধু একটা <b>configuration ফাইল</b> (image, port, CPU/RAM, env var, logging)। নিজে কিছু চালায় না। আপডেট করলে revision ১ থেকে ২ হয়।</td></tr>
+<tr><td>Service</td><td>দীর্ঘ সময় চলা জিনিস (যেমন ওয়েবসাইট)। Desired task সংখ্যা ধরে রাখে, LB-র সাথে জোড়া।</td></tr>
+<tr><td>Task</td><td>স্বল্পমেয়াদি কাজ (১০ সেকেন্ড থেকে কয়েক মিনিট), যেমন S3-র CSV ডেটাবেসে তোলা, পরিষ্কারের কাজ</td></tr></table>
+এগুলো <b>ECS-এর নিজস্ব term</b>, Docker-এর সাথে সরাসরি সম্পর্কিত না। Cluster তৈরির পেছনে <b>CloudFormation</b> সব resource বানায়। (CloudFormation হলো AWS-এর Infrastructure as Code, Terraform-এর মতো।)</div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> Task Definition তৈরি করলে কি container চালু হয়?
+<details><summary>উত্তর দেখো</summary><div>না। এটা শুধু configuration ফাইল হিসেবে সেভ থাকে। চালাতে service বা task হিসেবে deploy করতে হয়।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> একটা ওয়েবসাইট অনির্দিষ্টকাল চালাতে Service না Task?
+<details><summary>উত্তর দেখো</summary><div>Service। স্বল্পমেয়াদি এককালীন কাজের জন্য Task।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> ECS cluster বানানোর সময় পেছনে কোন সার্ভিস resource তৈরি করে?
+<details><summary>উত্তর দেখো</summary><div>AWS CloudFormation (Infrastructure as Code)।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Task definition-এ কী কী বলা হয়?
+<details><summary>উত্তর দেখো</summary><div>Family name, launch type (Fargate বা EC2), OS (Linux/Windows), task-এর CPU ও memory, task role, container নাম, image URI, port mapping, env variable, log collection ইত্যাদি।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t7">
+<h2>৭. ECS Service Auto Scaling</h2>
+<div class="box concept"><b>মূল ধারণা:</b> একটা container লোড নিতে না পারলে container (task) বাড়াও। EC2-তে পুরো সার্ভার scale হতো, ECS-এ <b>task</b> scale হয়। Instance ভরে গেলে তবে instance বাড়ানো হয়।
+<ul>
+<li><b>Metric:</b> Average CPU utilization, Average Memory utilization, ALB-র <b>Request Count Per Target</b>।</li>
+<li><b>পদ্ধতি:</b> Target tracking, Step scaling, Scheduled scaling।</li>
+</ul></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> ECS service scale করতে কোন ৩টা metric ব্যবহার করা যায়?
+<details><summary>উত্তর দেখো</summary><div>Average CPU utilization, Average Memory utilization, ALB Request Count Per Target।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> ECS-এ প্রথমে কী scale হয়: instance না task?
+<details><summary>উত্তর দেখো</summary><div>Task (container)। Instance-এ জায়গা না থাকলে তখন instance (EC2 launch type-এ)।</div></details></div>
+<div class="q fix">🟥 <b>অস্পষ্ট কথা:</b> "সেটা টার্গেট ট্রেকিং বা স্টেপ স্কেলিং স্কেজল স্কেলিং…যেটা আমরা লোড ব্যালেন্স দেখেছিলাম"।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> Target Tracking, Step Scaling আর <b>Scheduled</b> Scaling। এগুলো আগে দেখা হয়েছিল <b>Auto Scaling Group</b>-এর অধ্যায়ে, Load Balancer-এ না। ECS-এ task বাড়ানোকে বলে <b>ECS Service Auto Scaling</b>। EC2 instance বাড়াতে লাগে ASG বা Capacity Provider।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t8">
+<h2>৮. Event-driven ECS: S3 → EventBridge → Fargate Task</h2>
+<div class="box concept"><b>মূল ধারণা:</b> S3 bucket-এ কিছু (ছবি, CSV, Excel) আপলোড হলে <b>Amazon EventBridge</b> trigger হয়। EventBridge rule একটা <b>ECS task</b> চালায়। Container CSV পড়ে ডেটাবেসে রাখে, তারপর নিজে বন্ধ হয়ে যায়।<br>
+<b>লাভ:</b> সারাদিন (২৪/৭) container চালাতে হয় না, যতক্ষণ কাজ ততক্ষণই খরচ। রিসোর্স আর টাকা দুটোই বাঁচে।</div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> S3-এ ফাইল আপলোড হলে একটা Fargate container চালিয়ে প্রসেস করতে চাই। কোন সার্ভিস trigger করবে?
+<details><summary>উত্তর দেখো</summary><div>Amazon EventBridge। এর rule-এর target হবে ECS task।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> EC2-তে ২৪/৭ চালানোর তুলনায় এর সুবিধা কী?
+<details><summary>উত্তর দেখো</summary><div>কাজ থাকলেই container চলে, কাজ শেষে বন্ধ। তাই খরচ ও রিসোর্স কম লাগে।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t9">
+<h2>৯. Amazon ECR</h2>
+<div class="box concept"><b>মূল ধারণা:</b>
+<ul>
+<li>Container image রাখা যায় public বা private ভাবে।</li>
+<li>ECS আর EKS-এর সাথে fully integrated।</li>
+<li><b>মজার তথ্য:</b> পেছনে image-গুলো <b>S3 bucket</b>-এ সেভ হয়।</li>
+<li>ECS থেকে ECR repo-র image pull করতে <b>IAM role</b> লাগে, কারণ একটা AWS সার্ভিস আরেকটা ব্যবহার করছে।</li>
+<li>ডেমোতে image নেওয়া হয়েছিল Docker Hub থেকে।</li>
+</ul></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> ECR-এর image পেছনে কোথায় store হয়?
+<details><summary>উত্তর দেখো</summary><div>Amazon S3-তে।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> ECS task ECR থেকে image pull করতে পারছে না। কী লাগবে?
+<details><summary>উত্তর দেখো</summary><div>IAM role-এ ECR pull permission। (Fargate-এ এটা Task Execution Role, EC2 launch type-এ instance profile।)</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t10">
+<h2>১০. Amazon EKS ও Kubernetes আর্কিটেকচার</h2>
+<div class="box concept"><b>মূল ধারণা:</b>
+<ul>
+<li><b>Kubernetes:</b> Docker container ম্যানেজ, scale আর orchestrate করার platform। <b>EKS</b> হলো AWS-এ সেই Kubernetes environment ম্যানেজ করার সার্ভিস।</li>
+<li>Kubernetes-এ থাকে <b>Master node (Control plane)</b>, যেটা সব নিয়ন্ত্রণ করে (ECS agent-এর মতো ভূমিকা), আর <b>Worker node</b>, যেখানে অ্যাপ container চলে। প্রতিটা node আসলে একটা সার্ভার বা EC2।</li>
+<li><b>Worker node-এর ৩ অপশন:</b>
+<ul><li><b>Managed Node Groups:</b> AWS EC2 তৈরি ও ম্যানেজ করে।</li>
+<li><b>Self-Managed Nodes:</b> নিজে EC2 বানিয়ে cluster-এ যোগ করো।</li>
+<li><b>Fargate:</b> serverless, কোনো node ম্যানেজ করতে হয় না।</li></ul></li>
+</ul></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> EKS-এ worker node-এর ৩টা অপশন কী?
+<details><summary>উত্তর দেখো</summary><div>Managed Node Groups, Self-Managed Nodes, AWS Fargate।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Kubernetes-এ অ্যাপের container কোথায় চলে?
+<details><summary>উত্তর দেখো</summary><div>Worker node-এ। Control plane (master) শুধু ম্যানেজ করে।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> কোনো node ম্যানেজ না করে EKS চালাতে কোন অপশন?
+<details><summary>উত্তর দেখো</summary><div>Fargate।</div></details></div>
+<div class="q fix">🟥 <b>ভুল কথা:</b> "ইকেএস হলো একটা ওপেন সোর্স প্লটফর্ম কিন্তু ইসিএস যে আমরা ইউজ করছি এটা ওপেন সোর্স"।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> <b>Kubernetes</b> open source, তাই EKS open-source Kubernetes চালায়। <b>ECS হলো AWS-এর নিজস্ব (proprietary)</b>, open source না। Class 11-এও তাই বলা হয়েছিল: ECS = AWS-এর নিজের container platform।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t11">
+<h2>১১. AWS App Runner</h2>
+<div class="box concept"><b>মূল ধারণা:</b> অ্যাপ চালানোর সবচেয়ে সহজ platform, "plug and play"।
+<ul>
+<li>Infrastructure প্রভিশন বা কনফিগারেশনের ঝামেলা নেই। <b>সরাসরি source code</b> অথবা <b>container image</b> দিলেই চলে।</li>
+<li>Scaling, high availability, load balancing, encryption সব AWS ম্যানেজ করে। ভেতরের database, cache, message queue-ও access করা যায়।</li>
+<li><b>Free tier-এ পড়ে না</b>, সবসময় খরচ হয়।</li>
+<li>Logs, activity, metrics (request count, CPU), tracing, custom domain সব কনসোলে পাওয়া যায়।</li>
+<li>শিক্ষকের পর্যবেক্ষণ: ECS-এর মতো CloudFormation-এ App Runner-এর deployment দেখা যায়নি।</li>
+</ul></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> কোনো infrastructure না ভেবে সরাসরি source code বা container image দিয়ে web app চালানোর সবচেয়ে সহজ AWS সার্ভিস কোনটা?
+<details><summary>উত্তর দেখো</summary><div>AWS App Runner। (বর্তমান অবস্থা নিচের লাল বক্সে দেখো।)</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> App Runner কি free tier-এ পড়ে?
+<details><summary>উত্তর দেখো</summary><div>না, সবসময় খরচ হয়। ডেমো শেষে তাই service delete করা হয়েছিল।</div></details></div>
+<div class="q fix">🟥 <b>বর্তমান বাস্তবতা:</b> ক্লাসে App Runner-কে চলমান সার্ভিস হিসেবে দেখানো হয়েছে। ট্রান্সক্রিপশনে "অ্যাপার" আর "অ্যাড ব্যানার" এসেছে।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> AWS <b>৩০ এপ্রিল ২০২৬</b> থেকে App Runner-এ <b>নতুন customer নিচ্ছে না</b>। পুরনো customer ব্যবহার চালিয়ে যেতে পারবে, তবে নতুন ফিচার আসবে না। AWS এখন বিকল্প হিসেবে <b>Amazon ECS Express Mode</b> সাজেস্ট করে। পুরনো এক্সাম প্রশ্নে App Runner থাকতে পারে, তাই ধারণাটা জেনে রাখো। "অ্যাপার" আর "অ্যাড ব্যানার" দুটোই আসলে <b>App Runner</b>।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t12">
+<h2>১২. Serverless কী?</h2>
+<div class="box concept"><b>মূল ধারণা:</b> "No servers to manage": CPU বা সার্ভার নিয়ে ভাবতে হয় না, শুধু কোড deploy করো।
+<ul>
+<li>শুরু হয়েছিল <b>FaaS (Function as a Service)</b> দিয়ে: ছোট ফাংশন, একটা কাজ (নোটিফিকেশন পাঠানো, thumbnail বানানো, API call)।</li>
+<li>এখন serverless মানে যেকোনো জিনিস যা প্রভিশন বা ম্যানেজ করতে হয় না: <b>Lambda, API Gateway, S3, DynamoDB, Cognito, SNS, SQS, Step Functions, Fargate</b>।</li>
+<li><b>উদাহরণ আর্কিটেকচার:</b> S3-তে static website, সেখান থেকে API Gateway endpoint ডাকা হয়, আগে Cognito দিয়ে login, তারপর Lambda চলে, আর Lambda DynamoDB-র সাথে কাজ করে।</li>
+</ul></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> নিচের কোনগুলো serverless: Lambda, EC2, DynamoDB, Fargate, RDS (সাধারণ)?
+<details><summary>উত্তর দেখো</summary><div>Lambda, DynamoDB, Fargate। EC2 আর সাধারণ RDS-এ instance ম্যানেজ করতে হয়।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> FaaS কী?
+<details><summary>উত্তর দেখো</summary><div>Function as a Service: ছোট একটা ফাংশন deploy করো, trigger হলে চলে।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Cognito আর API Gateway-র কাজ কী (সংক্ষেপে)?
+<details><summary>উত্তর দেখো</summary><div>Cognito: authentication ও authorization। API Gateway: API endpoint দেয়।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t13">
+<h2>১৩. AWS Lambda: মূল ধারণা ও Pricing</h2>
+<div class="box concept"><b>মূল ধারণা:</b>
+<table><tr><th>EC2</th><th>Lambda</th></tr>
+<tr><td>RAM ও CPU নিজে ঠিক করো, সবসময় চলে (৩০ দিন, ১ বছর)। Scaling মানে পুরো সার্ভার যোগ বা বাদ।</td><td>ছোট ফাংশন। Trigger হলে স্বল্প সময় চলে, বেশি ডাক এলে অটো scale।</td></tr></table>
+<ul>
+<li><b>Pricing:</b> প্রতি request + compute time (যতক্ষণ চলেছে)।</li>
+<li><b>Free tier:</b> প্রথম <b>১ million request</b> আর <b>৪,০০,০০০ GB-seconds</b> compute ফ্রি।</li>
+<li>অনেক AWS সার্ভিস আর অনেক ভাষার সাথে কাজ করে। Container image-ও চালানো যায় (বিশেষভাবে বানাতে হয়)। Monitoring সহজ।</li>
+<li>শুধু <b>RAM</b> ঠিক করলেই হয়। RAM বাড়ালে <b>CPU আর network performance-ও বাড়ে</b>।</li>
+<li>AWS-এর ডেমো দেখিয়েছে: প্রায় ২ million request-এ খরচ মাত্র প্রায় ২০ সেন্ট।</li>
+</ul></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> Lambda free tier-এ কী পাওয়া যায়?
+<details><summary>উত্তর দেখো</summary><div>প্রতি মাসে ১ million request আর ৪,০০,০০০ GB-seconds compute time।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> Lambda-তে CPU বাড়াতে কী করতে হয়?
+<details><summary>উত্তর দেখো</summary><div>Memory (RAM) বাড়াতে হয়। CPU আর network আনুপাতিক হারে বাড়ে।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Lambda-র খরচ কিসের উপর?
+<details><summary>উত্তর দেখো</summary><div>Request সংখ্যা আর execution duration (বরাদ্দ memory অনুযায়ী)।</div></details></div>
+<div class="q fix">🟥 <b>অস্পষ্ট কথা:</b> "১০ সেকেন্ড হতে পারে, এক ঘন্টা হতে পারে… যদিও ল্যামডা এক ঘন্টা রান করে না", আর "ফ্রিটির… আরএনটি চালাইতে পারবেন"।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> Lambda <b>সর্বোচ্চ ১৫ মিনিট</b> (৯০০ সেকেন্ড) চলতে পারে, এক ঘণ্টা কখনোই না। "ফ্রিটির" মানে <b>free tier</b>, অর্থাৎ ফ্রি টিয়ারেই ভালো পরিমাণ চালানো যায়।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t14">
+<h2>১৪. Lambda Configuration (Timeout, Memory, Ephemeral Storage, Role)</h2>
+<div class="box concept"><b>মূল ধারণা:</b>
+<ul>
+<li><b>Timeout:</b> ফাংশন আটকে গেলে (যেমন ১০ মিনিট ধরে চলছে) খরচ বাড়ে। Timeout দিলে নির্দিষ্ট সময় পর থেমে যায়। ডিফল্ট <b>৩ সেকেন্ড</b>।</li>
+<li><b>Memory:</b> ডিফল্ট <b>128 MB</b>, সর্বোচ্চ <b>10 GB</b>।</li>
+<li><b>Ephemeral storage (/tmp):</b> স্থায়ী না। ডিফল্ট <b>512 MB</b>, বাড়ানো যায় ১০ GB পর্যন্ত।</li>
+<li><b>Execution role:</b> ডিফল্টে শুধু <b>CloudWatch Logs</b>-এ লেখার permission থাকে। S3 বা অন্য সার্ভিস লাগলে role-এ permission যোগ করতে হয়।</li>
+<li>ডেমোর ফলাফল: Duration প্রায় <b>1.8 ms</b>, Billed duration <b>2 ms</b>, Memory 128 MB।</li>
+<li>Monitor ট্যাবে <b>View CloudWatch logs</b>: সব লগ CloudWatch-এ জমা থাকে, troubleshooting-এর জন্য।</li>
+</ul></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> Lambda-র ডিফল্ট memory আর ephemeral storage কত?
+<details><summary>উত্তর দেখো</summary><div>Memory 128 MB, ephemeral storage (/tmp) 512 MB।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Timeout কম রাখার সুবিধা কী?
+<details><summary>উত্তর দেখো</summary><div>Error-এর কারণে ফাংশন আটকে গেলে বেশিক্ষণ চলবে না, তাই টাকা বাঁচে।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> নতুন Lambda-র role-এ ডিফল্টে কোন permission থাকে?
+<details><summary>উত্তর দেখো</summary><div>CloudWatch Logs-এ log তৈরি ও লেখার permission।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> "Billed duration" কী?
+<details><summary>উত্তর দেখো</summary><div>যত সময়ের জন্য বিল হলো (millisecond-এ round up)। যেমন 1.8 ms চললে 2 ms বিল।</div></details></div>
+<div class="q fix">🟥 <b>ট্রান্সক্রিপশনের ভুল:</b> "এফএমএল স্টোরেজ", আর রানটাইম "পাইথন 3.2"।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> "<b>Ephemeral</b> storage", মানে অস্থায়ী storage। রানটাইম <b>Python 3.12 / 3.13</b>-এর মতো আধুনিক ভার্সন। Python 3.2 Lambda-তে নেই।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t15">
+<h2>১৫. Lambda Use Case: Thumbnail ও Cron Job</h2>
+<div class="box concept"><b>মূল ধারণা:</b>
+<ul>
+<li><b>Thumbnail:</b> S3-তে ছবি আপলোড হলে Lambda trigger হয়। ছোট সাইজের thumbnail বানিয়ে আরেকটা S3 bucket-এ রাখে, আর ছবির metadata (নাম, সাইজ) ডেটাবেসে রাখে।</li>
+<li><b>Cron job:</b> আগে ছোট একটা EC2 সারা বছর চালিয়ে cron লেখা হতো, যদিও কাজ শুধু রাত ১২টায় বা প্রতি ঘণ্টায়। এখন <b>EventBridge (CloudWatch Events)</b> schedule দেয়, যেমন প্রতি ঘণ্টায় Lambda চালাও। Lambda হয়তো দেখে কোনো EC2 পড়ে আছে কিনা, থাকলে delete করে।</li>
+</ul></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> EC2 সারাদিন না চালিয়ে serverless-ভাবে cron job চালাতে কী ব্যবহার করবে?
+<details><summary>উত্তর দেখো</summary><div>Amazon EventBridge schedule (আগের নাম CloudWatch Events), যা Lambda trigger করবে।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> S3-এ ছবি আপলোডের পর thumbnail বানানোর serverless ফ্লো কী?
+<details><summary>উত্তর দেখো</summary><div>S3 event → Lambda → thumbnail অন্য S3 bucket-এ, আর metadata DynamoDB-তে।</div></details></div>
+<div class="q fix">🟥 <b>ট্রান্সক্রিপশনের ভুল:</b> "লাউডওয়াচ ইভেন্ট ফ্রিজে লিখে দিতে পারব… ফিগার হবা"।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> "CloudWatch Events / <b>EventBridge</b>-এ লিখে দেবো: তুমি প্রতি ঘণ্টায় <b>trigger</b> হবে।" (আরও নতুন অপশন: EventBridge Scheduler।)</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t16">
+<h2>১৬. Lambda Limits</h2>
+<div class="box concept"><b>মূল ধারণা:</b> Limit-গুলো <b>প্রতি region</b>-এর হিসাবে।
+<table><tr><th>বিষয়</th><th>সীমা</th></tr>
+<tr><td>Memory</td><td>128 MB থেকে 10 GB</td></tr>
+<tr><td>সর্বোচ্চ execution time</td><td>900 সেকেন্ড (১৫ মিনিট)</td></tr>
+<tr><td>Environment variables</td><td>৪ KB</td></tr>
+<tr><td>/tmp storage</td><td>512 MB থেকে 10 GB</td></tr>
+<tr><td>Concurrent execution</td><td>১০০০ (ডিফল্ট), support-এ বলে বাড়ানো যায়</td></tr>
+<tr><td>Deployment package (compressed .zip)</td><td>50 MB</td></tr>
+<tr><td>Deployment package (uncompressed, code + dependency)</td><td>250 MB</td></tr></table>
+Library অনেক বড় হলে /tmp ব্যবহার করা যায়।</div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> একটা Lambda সর্বোচ্চ কতক্ষণ চলতে পারে?
+<details><summary>উত্তর দেখো</summary><div>৯০০ সেকেন্ড, অর্থাৎ ১৫ মিনিট।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> Lambda deployment package-এর compressed আর uncompressed limit কত?
+<details><summary>উত্তর দেখো</summary><div>Compressed (zip) 50 MB, uncompressed 250 MB।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> ডিফল্ট concurrent execution কত, আর বাড়ানো যায় কি?
+<details><summary>উত্তর দেখো</summary><div>প্রতি region-এ ১০০০। AWS Support-এ request করে বাড়ানো যায়।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Environment variable-এর সর্বোচ্চ সাইজ কত?
+<details><summary>উত্তর দেখো</summary><div>৪ KB।</div></details></div>
+<div class="q fix">🟥 <b>মুখের ভুল:</b> "28 মেগাবাইট থেকে 10 গিগাবাইট" আর "কনকারেন্ট এক্সিকিউশন 1000 মানে… 100 টা ফাংশন রান করবে"।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> Memory <b>128 MB</b> থেকে 10 GB। Concurrent execution <b>১০০০</b>, অর্থাৎ একই সময়ে ১০০০টা execution, ১০০টা না। আরেকটা তথ্য: Lambda container image হিসেবে দিলে সর্বোচ্চ 10 GB পর্যন্ত image চলে।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t17">
+<h2>১৭. Lambda SnapStart</h2>
+<div class="box concept"><b>মূল ধারণা:</b>
+<ul>
+<li><b>SnapStart ছাড়া:</b> প্রতিবার trigger হলে Initialize → Invoke → Shutdown।</li>
+<li><b>SnapStart সহ:</b> একবার initialize হওয়ার পর সেই অবস্থার <b>snapshot</b> সেভ থাকে। পরের বার আগে থেকেই initialized, সরাসরি <b>Invoke</b> ধাপ থেকে শুরু।</li>
+<li>পারফরম্যান্স <b>১০ গুণ পর্যন্ত</b> ভালো হতে পারে। Java-তে অতিরিক্ত খরচ নেই।</li>
+</ul></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> SnapStart কোন ধাপটা এড়িয়ে যায়?
+<details><summary>উত্তর দেখো</summary><div>Initialization (init) ধাপ। আগে নেওয়া snapshot থেকে সরাসরি invoke শুরু হয়, ফলে cold start কমে।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> SnapStart কোন সমস্যা কমায়?
+<details><summary>উত্তর দেখো</summary><div>Cold start latency।</div></details></div>
+<div class="q fix">🟥 <b>পুরনো তথ্য:</b> ক্লাসে বলা হয়েছে "শুধু Java 11+-এ SnapStart, আর AWS EBS snapshot নিয়ে রাখে"।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক (বর্তমান):</b> SnapStart এখন <b>Java 11+, Python 3.12+, .NET 8+</b> সাপোর্ট করে (নভেম্বর ২০২৪ থেকে Python ও .NET)। Java-তে অতিরিক্ত খরচ নেই, তবে <b>Python ও .NET-এ snapshot caching আর restoration-এর জন্য চার্জ আছে</b>। আর snapshot EBS snapshot না। Lambda execution environment-এর (Firecracker microVM-এর) <b>memory ও disk অবস্থার snapshot</b> encrypt করে cache করে রাখে। পুরনো এক্সাম প্রশ্নে "only Java" থাকতে পারে।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t18">
+<h2>১৮. CloudFront রিভিউ ও CloudFront Functions বনাম Lambda@Edge</h2>
+<div class="box concept"><b>রিভিউ:</b> CloudFront static ও dynamic content দ্রুত পৌঁছায়। দূরের সার্ভারের latency কমাতে <b>Edge location</b>-এ content cache করে রাখে। প্রথম request origin থেকে আসে, পরেরগুলো cache থেকে (ছাত্রের ইমেজ উদাহরণ)।<br>
+<b>৪টা ধাপ:</b> ① Viewer Request (client থেকে CloudFront) ② Origin Request (CloudFront থেকে origin, যেমন S3/EC2) ③ Origin Response ④ Viewer Response।<br>
+<b>Edge-এ ফাংশনের ব্যবহার:</b> caching কনফিগার, security বা privacy, SEO, user authentication বা authorization, user tracking, real-time image transformation, bot mitigation।
+<table><tr><th>বিষয়</th><th>CloudFront Functions</th><th>Lambda@Edge</th></tr>
+<tr><td>কী</td><td>CloudFront-এর নিজস্ব হালকা ফাংশন (Lambda না)</td><td>আসল Lambda ফাংশন</td></tr>
+<tr><td>ভাষা</td><td>শুধু JavaScript</td><td>Node.js ও Python</td></tr>
+<tr><td>ধাপ</td><td>শুধু Viewer Request ও Viewer Response (১ ও ৪)</td><td>৪টা ধাপেই</td></tr>
+<tr><td>Scale</td><td>Million request/s</td><td>Thousands request/s</td></tr>
+<tr><td>Startup</td><td>Sub-millisecond</td><td>ধীর</td></tr>
+<tr><td>Network, file system, request body access</td><td>নেই</td><td>আছে</td></tr>
+<tr><td>খরচ</td><td>সস্তা</td><td>বেশি</td></tr>
+<tr><td>কাজ</td><td>Header manipulation, URL rewrite/redirect, request auth বা validation, attribute বদল</td><td>একই কাজ, কিন্তু বেশি execution time, adjustable CPU/memory, network বা file system access লাগলে</td></tr></table></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> CloudFront Functions কোন ভাষায় লেখা হয়, আর কোন ধাপে কাজ করে?
+<details><summary>উত্তর দেখো</summary><div>শুধু JavaScript। কাজ করে শুধু Viewer Request আর Viewer Response-এ।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> Origin request বা response বদলাতে হবে। কোনটা ব্যবহার করবে?
+<details><summary>উত্তর দেখো</summary><div>Lambda@Edge (৪টা ধাপেই কাজ করে)।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> খুব বেশি traffic আর latency-sensitive header বা URL rewrite-এর জন্য কোনটা?
+<details><summary>উত্তর দেখো</summary><div>CloudFront Functions (sub-ms startup, million req/s, সস্তা)।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Request body পড়তে বা বাইরের API (network) ডাকতে হলে কোনটা?
+<details><summary>উত্তর দেখো</summary><div>Lambda@Edge।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> CloudFront-এর ৪টা ধাপের নাম কী?
+<details><summary>উত্তর দেখো</summary><div>Viewer Request, Origin Request, Origin Response, Viewer Response।</div></details></div>
+<div class="q fix">🟥 <b>ভুল ব্যাখ্যা:</b> "Lambda@Edge অন্য ফাইল সিস্টেম যেমন S3, EBS, EFS এক্সেস করতে পারবে"।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> AWS-এর তুলনা টেবিলে "file system access" মানে ফাংশনের <b>নিজস্ব local file system</b> (যেমন /tmp)। Lambda@Edge EFS বা EBS <b>mount করতে পারে না</b>। S3 বা অন্য সার্ভিস ব্যবহার করে <b>network access</b> দিয়ে (SDK বা HTTP call)। ট্রান্সক্রিপশনে "ক্লারফ্রন্ট/ক্লাটফর্ম/প্লাটফর্ম ফাংশন" এসেছে, সব জায়গায় আসলে <b>CloudFront Functions</b>।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t19">
+<h2>১৯. Lambda Networking ও RDS Proxy</h2>
+<div class="box concept"><b>মূল ধারণা:</b>
+<ul>
+<li>EC2 বা RDS তোমার <b>VPC-র ভেতরে</b> থাকে। Lambda ডিফল্টে তোমার VPC-র <b>বাইরে</b> চলে। তাই ডিফল্টে Lambda private RDS-কে access করতে পারে না। তবে DynamoDB-র মতো VPC-র বাইরের সার্ভিস পারে।</li>
+<li><b>সমাধান:</b> Lambda-কে <b>নিজের VPC-তে deploy</b> (VPC configuration) করো।</li>
+<li><b>সমস্যা:</b> ১০ সেকেন্ডে ১০০টা Lambda চললে প্রতিটা আলাদা DB connection খোলে। অনেক open connection জমে, RDS-এর performance পড়ে যায়, timeout হয়, নতুনরা connect করতে পারে না।</li>
+<li><b>RDS Proxy:</b> <b>connection pool</b> দেয়। Lambda proxy-র সাথে connect করে, proxy RDS-এর সাথে। এতে connection সমস্যা কমে। <b>IAM authentication</b> দিয়ে নিরাপত্তাও যোগ করা যায়।</li>
+<li>RDS Proxy access করতে Lambda-কে <b>অবশ্যই VPC-র ভেতরে</b> deploy করতে হবে।</li>
+</ul></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> হাজারো Lambda invocation RDS-এ অনেক connection খুলছে, ফলে timeout হচ্ছে। সমাধান?
+<details><summary>উত্তর দেখো</summary><div>Amazon RDS Proxy (connection pooling)।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> RDS Proxy ব্যবহার করতে Lambda-কে কোথায় deploy করতে হবে?
+<details><summary>উত্তর দেখো</summary><div>VPC-র ভেতরে।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> ডিফল্ট Lambda কি DynamoDB access করতে পারে?
+<details><summary>উত্তর দেখো</summary><div>হ্যাঁ। DynamoDB VPC-র বাইরের public endpoint সার্ভিস, তাই IAM permission থাকলেই পারে।</div></details></div>
+<div class="q fix">🟥 <b>অস্পষ্ট কথা:</b> "ল্যামডা… ভিপিসির বাইরে হয়, এডবএস নিজের একটা <i>ডিফল্ট ভিপিসি</i>র মধ্যে রাখে"।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> Lambda চলে <b>AWS-owned (AWS-এর মালিকানাধীন) VPC</b>-তে, তোমার account-এর "Default VPC"-তে না। দুটো আলাদা জিনিস। Lambda-কে VPC-তে দিলে সে তোমার subnet-এ ENI ব্যবহার করে। তখন ইন্টারনেট লাগলে NAT Gateway বা VPC endpoint লাগবে। আর "বেবিস এর ভিতর" মানে <b>VPC-র ভেতর</b>।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t20">
+<h2>২০. RDS থেকে Lambda Invoke ও RDS Event Notification</h2>
+<div class="box concept"><b>মূল ধারণা:</b>
+<ul>
+<li><b>Database-এর ভেতর থেকে Lambda invoke:</b> যেমন user table-এ নতুন রেজিস্ট্রেশন (ডেটা CRUD) হলে Lambda চলে, নতুন ইউজারকে welcome email পাঠায়। এই native integration শুধু <b>RDS for PostgreSQL</b> আর <b>Aurora MySQL</b>-এ আছে।</li>
+<li><b>RDS Event Notifications:</b> ডেটার ভেতরের পরিবর্তন না, বরং <b>DB instance level</b>-এর ঘটনা (DB তৈরি, কনফিগারেশন বদল ইত্যাদি)। <b>Near real-time</b>, পৌঁছাতে <b>৫ মিনিট পর্যন্ত</b> লাগতে পারে।</li>
+</ul></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> কোন RDS engine থেকে সরাসরি Lambda invoke করা যায়?
+<details><summary>উত্তর দেখো</summary><div>RDS for PostgreSQL আর Aurora MySQL।</div></details></div>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> RDS Event Notification কি table-এর ডেটা পরিবর্তনের খবর দেয়?
+<details><summary>উত্তর দেখো</summary><div>না। শুধু instance-level ঘটনা (তৈরি, কনফিগ বদল, failover ইত্যাদি)। Near real-time, ৫ মিনিট পর্যন্ত দেরি হতে পারে।</div></details></div>
+<div class="q fix">🟥 <b>ভুল কথা:</b> "ল্যামডা সিকিউরিটি গ্রুপে বলে দিতে হবে যে তুমি আরডিএস থেকে ইনবাউন্ড কানেকশন এক্সেপ্ট করো", আর "পোস্টকেল", "অররা মাইসকল", "মাইক্রোসফট মাইসকল"।
+<details><summary>উত্তর দেখো</summary><div><b>সঠিক:</b> Lambda invoke করা হয় API call দিয়ে। তাই <b>DB instance-এর security group-এ Lambda-র দিকে outbound traffic</b> খোলা রাখতে হয়, আর private subnet-এ থাকলে NAT Gateway বা Lambda VPC endpoint লাগে। DB-কে Lambda invoke করার <b>IAM permission</b>-ও লাগে। Lambda-র security group-এ inbound খোলার দরকার নেই। নামগুলো হবে <b>PostgreSQL</b>, <b>Aurora MySQL</b>, আর শেষেরটা <b>Microsoft SQL Server</b> বা সাধারণ RDS MySQL, যেগুলোতে এই native integration নেই। RDS event notification SNS বা EventBridge দিয়ে পাঠানো হয়।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t21">
+<h2>২১. 🛠️ Practical Guide: ECS, App Runner ও Lambda ডেমো</h2>
+<h3>(ক) ECS Fargate-এ Nginx container + ALB</h3>
+<ol class="steps">
+<li>Console-এ <b>ECS</b> সার্চ করো। <b>Create cluster</b>-এ নাম দাও <code>demo-cluster</code>।</li>
+<li>Infrastructure: <b>Fargate</b> (serverless)। EC2 নিলে min/max instance আর সাইজ (২ vCPU ৪ GB থেকে ৯৬ vCPU ১৯২ GB) দিতে হতো।</li>
+<li>Create করো। পেছনে <b>CloudFormation</b>-এ resource তৈরি হচ্ছে দেখা যাবে।</li>
+<li>Cluster-এর ভেতরে Services, Tasks, Infrastructure (Fargate, Fargate Spot), Metrics (CPU, memory), Scheduled tasks (যেমন রাত ১০টায় চলবে) দেখো।</li>
+<li>বাম মেনুতে <b>Task definitions → Create</b>। Family name: <code>task-test</code>। Launch type: Fargate। OS: Linux। CPU/RAM (যেমন ১ vCPU / ২ GB)।</li>
+<li>Task execution role: "Create new role" বেছে নাও, অটো তৈরি হবে।</li>
+<li>Container name: <code>test</code>। Image URI: Docker Hub-এর <b>nginx demo</b> image (পেজে server address, নাম, তারিখ দেখায়, auto-refresh করে)। <b>Port mapping: 80</b>।</li>
+<li>Env var, log collection ইত্যাদি এখন বাদ দিয়ে <b>Create</b> করো। এখনো কিছু চলছে না, শুধু config সেভ হলো।</li>
+<li>Cluster-এ গিয়ে <b>Create service</b>। Compute হিসেবে existing cluster। Deployment configuration-এ <b>Service</b> (Task না)। Task definition family বাছো (latest revision)।</li>
+<li>Service name: <code>test-svc</code>। <b>Desired tasks = 1</b>।</li>
+<li>Load balancing: <b>Application Load Balancer</b> → Create new: <code>test-lb</code>। Listener আর target group (<code>test</code>) দাও।</li>
+<li>Networking: VPC বাছো। Security group: ডেমোতে All TCP, source Anywhere (শুধু ডেমোর জন্য, বাস্তবে শুধু দরকারি পোর্ট খোলা রাখো)।</li>
+<li><b>Create</b> করো, CloudFormation progress দেখো। শেষে service-এ ১টা task running থাকবে।</li>
+<li>Service থেকে <b>View load balancer</b> খুলে <b>DNS name</b> কপি করে browser-এ খোলো। Nginx demo page দেখা যাবে।</li>
+<li><b>Update service → Desired tasks = 3</b>। প্রথমে "৩৩% live" দেখাবে (৩ ভাগের ১), কিছুক্ষণ পর ৩টা। Page refresh করলে <b>আলাদা server address</b> দেখাবে, অর্থাৎ লোড ব্যালেন্সিং চলছে।</li>
+<li>কাজ শেষে service আর cluster delete করো।</li>
+</ol>
+<h3>(খ) App Runner (ECR Public image)</h3>
+<ol class="steps">
+<li><b>App Runner → Create service</b>। Repository type: <b>Container registry</b> (source code-ও দেওয়া যায়)।</li>
+<li>Provider: <b>Amazon ECR Public</b>। <b>ECR Public Gallery</b> থেকে একটা image-এর URI কপি করে পেস্ট করো।</li>
+<li>Service name <code>test-svc</code>, CPU/memory, env var, <b>Port 80</b>, auto scaling সেট করো।</li>
+<li>Networking: public endpoint আর outgoing traffic চালু। তারপর <b>Create & deploy</b>।</li>
+<li>Logs-এ "Health check successful, routing traffic" এলে status <b>Running</b> হবে। Default domain-এ ক্লিক করলে ওয়েবপেজ খুলবে।</li>
+<li>Metrics, activity, custom domain দেখো। খরচ এড়াতে service delete করো।</li>
+</ol>
+<h3>(গ) প্রথম Lambda Function</h3>
+<ol class="steps">
+<li><b>Lambda</b>-তে যাও। "Getting started" ডেমোতে দেখো trigger হলে কীভাবে instance তৈরি হয় আর শেষ হয়, আর খরচ কত কম।</li>
+<li><b>Create function</b>। Name: <code>test</code>। Runtime: Python (3.12/3.13)।</li>
+<li>ডিফল্ট কোড "Hello from Lambda" return করে। <b>Test</b> চাপলে test event-এর নাম দিতে হয়। Event-এ key1, key2, key3 JSON থাকে, যা <code>event</code> প্যারামিটারে যায়।</li>
+<li>কোড বদলাও: <code>print("hello from …")</code> আর <code>return 10</code>।</li>
+<li>কোড বদলালে আগে <b>Deploy</b>, তারপর <b>Test</b>। Response 10, আর log-এ print-এর লেখা আসবে।</li>
+<li>Execution result-এ Duration (প্রায় 1.8 ms), Billed (2 ms), Memory (128 MB) দেখো।</li>
+<li>Configuration-এ Timeout, Memory (128 MB থেকে 10 GB), Ephemeral storage (512 MB), Execution role দেখো।</li>
+<li>Permissions-এ ডিফল্ট role-এ CloudWatch Logs permission আছে। <b>Monitor → View CloudWatch logs</b>-এ লগ পড়ো।</li>
+</ol>
+<div class="q hot">🟨 <b>প্রশ্ন:</b> ECS ডেমোতে desired task ১ থেকে ৩ করলে শুরুতে "৩৩%" দেখাল কেন?
+<details><summary>উত্তর দেখো</summary><div>তখন ৩টার মধ্যে মাত্র ১টা task চালু ছিল (১/৩ ≈ ৩৩%)। বাকি দুইটা চালু হচ্ছিল।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> তিনটা container সত্যিই আলাদা, সেটা কীভাবে বোঝা গেল?
+<details><summary>উত্তর দেখো</summary><div>Refresh করলে nginx demo page-এ আলাদা আলাদা server address (IP) দেখা যাচ্ছিল, কারণ ALB তিন task-এ request ভাগ করছিল।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Lambda-তে কোড বদলানোর পর Test-এর আগে কী করতে হয়?
+<details><summary>উত্তর দেখো</summary><div>Deploy।</div></details></div>
+<div class="q"><b>প্রশ্ন:</b> Fargate cluster-এর task definition-এ EC2 launch type বেছে নেওয়া গেল না কেন?
+<details><summary>উত্তর দেখো</summary><div>ডেমোর cluster-টা Fargate infrastructure দিয়ে বানানো ছিল।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t22">
+<h2>২২. 📝 MCQ অনুশীলন (২০টা)</h2>
+<div class="q"><b>১.</b> ECS Fargate কোন ধরনের scaling করে?
+<ol type="a"><li>Vertical</li><li>Horizontal</li><li>Diagonal</li><li>Scale করে না</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (b) Horizontal।</div></details></div>
+<div class="q"><b>২.</b> ECS container-এর কোড S3-এ লিখবে। কোন role?
+<ol type="a"><li>EC2 Instance Profile</li><li>ECS Task Role</li><li>Service-linked role</li><li>Root user</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (b) ECS Task Role।</div></details></div>
+<div class="q"><b>৩.</b> EC2 Instance Profile ECS-এ কার জন্য?
+<ol type="a"><li>Container অ্যাপ</li><li>ECS Agent</li><li>ALB</li><li>Fargate task</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (b) ECS Agent (শুধু EC2 launch type)।</div></details></div>
+<div class="q"><b>৪.</b> ECS-এর জন্য best-fit load balancer কোনটা?
+<ol type="a"><li>CLB</li><li>ALB</li><li>NLB</li><li>GWLB</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (b) ALB।</div></details></div>
+<div class="q"><b>৫.</b> PrivateLink-এর সাথে ECS service জুড়তে কোনটা লাগবে?
+<ol type="a"><li>ALB</li><li>CLB</li><li>NLB</li><li>CloudFront</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (c) NLB।</div></details></div>
+<div class="q"><b>৬.</b> Multi-AZ ECS task-গুলোর shared persistent storage কোনটা?
+<ol type="a"><li>EBS</li><li>Instance store</li><li>EFS</li><li>S3 mount</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (c) EFS।</div></details></div>
+<div class="q"><b>৭.</b> কোন বাক্যটা সঠিক?
+<ol type="a"><li>S3-কে ECS-এ file system হিসেবে mount করা যায়</li><li>S3-কে ECS-এ file system হিসেবে mount করা যায় না</li><li>EBS সব AZ-এ share হয়</li><li>EFS শুধু একটা AZ-এ</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (b)।</div></details></div>
+<div class="q"><b>৮.</b> ECS service auto scaling-এর metric কোনটা না?
+<ol type="a"><li>Average CPU</li><li>Average Memory</li><li>ALB Request Count Per Target</li><li>S3 bucket size</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (d)।</div></details></div>
+<div class="q"><b>৯.</b> S3 আপলোডে ECS Fargate task চালাতে কোন সার্ভিস trigger করে?
+<ol type="a"><li>EventBridge</li><li>Route 53</li><li>CloudTrail</li><li>Config</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (a)।</div></details></div>
+<div class="q"><b>১০.</b> ECR image পেছনে কোথায় থাকে?
+<ol type="a"><li>EBS</li><li>EFS</li><li>S3</li><li>DynamoDB</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (c) S3।</div></details></div>
+<div class="q"><b>১১.</b> EKS-এ কোন অপশনে node নিজে বানিয়ে cluster-এ যোগ করতে হয়?
+<ol type="a"><li>Managed node group</li><li>Self-managed nodes</li><li>Fargate</li><li>App Runner</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (b)।</div></details></div>
+<div class="q"><b>১২.</b> Lambda-র সর্বোচ্চ execution time কত?
+<ol type="a"><li>৫ মিনিট</li><li>১৫ মিনিট</li><li>৩০ মিনিট</li><li>১ ঘণ্টা</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (b) ১৫ মিনিট (৯০০ সেকেন্ড)।</div></details></div>
+<div class="q"><b>১৩.</b> Lambda memory-র সীমা কত?
+<ol type="a"><li>64 MB–3 GB</li><li>128 MB–10 GB</li><li>256 MB–16 GB</li><li>1 GB–10 GB</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (b)।</div></details></div>
+<div class="q"><b>১৪.</b> Lambda-র ডিফল্ট concurrent execution limit (প্রতি region) কত?
+<ol type="a"><li>১০০</li><li>৫০০</li><li>১০০০</li><li>১০,০০০</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (c) ১০০০।</div></details></div>
+<div class="q"><b>১৫.</b> Lambda uncompressed deployment package-এর সীমা কত?
+<ol type="a"><li>50 MB</li><li>250 MB</li><li>512 MB</li><li>10 GB</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (b) 250 MB (zip হলে 50 MB)।</div></details></div>
+<div class="q"><b>১৬.</b> Lambda free tier-এ মাসে কত request ফ্রি?
+<ol type="a"><li>১ লক্ষ</li><li>১ million</li><li>১০ million</li><li>৪,০০,০০০</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (b) ১ million (সাথে ৪,০০,০০০ GB-seconds)।</div></details></div>
+<div class="q"><b>১৭.</b> Lambda SnapStart মূলত কী কমায়?
+<ol type="a"><li>Memory খরচ</li><li>Cold start (init) latency</li><li>Timeout</li><li>Package size</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (b)।</div></details></div>
+<div class="q"><b>১৮.</b> CloudFront Functions কোন ধাপে কাজ করতে পারে?
+<ol type="a"><li>সব ৪টা</li><li>শুধু origin request/response</li><li>শুধু viewer request/response</li><li>কোনোটাই না</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (c)।</div></details></div>
+<div class="q"><b>১৯.</b> অনেক Lambda থেকে RDS-এর connection সমস্যা কমাতে কী লাগবে?
+<ol type="a"><li>DAX</li><li>RDS Proxy</li><li>ElastiCache</li><li>NAT Gateway</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (b) RDS Proxy।</div></details></div>
+<div class="q"><b>২০.</b> RDS Event Notification সম্পর্কে কোনটা সঠিক?
+<ol type="a"><li>Table row বদলালে খবর দেয়</li><li>Instance-level ঘটনা জানায়, ৫ মিনিট পর্যন্ত দেরি হতে পারে</li><li>শুধু Aurora-তে আছে</li><li>Real-time, ১ সেকেন্ডের কম</li></ol>
+<details><summary>উত্তর দেখো</summary><div>✅ (b)।</div></details></div>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+<section id="t23">
+<h2>২৩. Quick Revision Cheat Sheet</h2>
+<ul>
+<li>ECS = AWS-এর নিজস্ব (proprietary) container platform। EKS = managed Kubernetes (open source)। ECR = registry (পেছনে S3)।</li>
+<li>Launch type: <b>EC2</b> (instance + ECS agent) বনাম <b>Fargate</b> (serverless)। Fargate-এ scaling <b>horizontal</b>, downtime নেই।</li>
+<li>Role: <b>Instance Profile</b> হলো agent-এর (শুধু EC2 launch type)। <b>Task Role</b> হলো অ্যাপ-কোডের। <b>Task Execution Role</b> দিয়ে image pull আর log পাঠানো হয়।</li>
+<li>LB: <b>ALB</b> best fit। <b>NLB</b> TCP/UDP, high throughput আর PrivateLink-এর জন্য। <b>CLB</b> recommended না। ECS-এ LB task level-এ কাজ করে।</li>
+<li>Storage: EBS AZ-এ বাঁধা। Shared multi-AZ storage-এর জন্য <b>EFS</b>। <b>S3 ECS-এ mount করা যায় না</b> (EC2-তে যায়, Mountpoint দিয়ে)।</li>
+<li>Task Definition = শুধু config (revision থাকে)। <b>Service</b> = দীর্ঘ সময় চলে, LB-র সাথে। <b>Task</b> = স্বল্পমেয়াদি কাজ।</li>
+<li>ECS scaling metric: <b>Avg CPU, Avg Memory, ALB RequestCountPerTarget</b>। পদ্ধতি: target tracking, step, scheduled।</li>
+<li>S3 → <b>EventBridge</b> → ECS Fargate task, কাজ শেষে বন্ধ। খরচ কম।</li>
+<li>EKS node: <b>Managed node group / Self-managed / Fargate</b>। Master (control plane) + worker node।</li>
+<li>App Runner: source code বা image দিলেই চলে, free tier নেই। <b>৩০ এপ্রিল ২০২৬ থেকে নতুন customer নেয় না</b> (বিকল্প ECS Express Mode)।</li>
+<li>Serverless: Lambda, API Gateway, S3, DynamoDB, Cognito, SNS, SQS, Step Functions, Fargate।</li>
+<li>Lambda pricing: request + duration। Free: <b>১M request + ৪,০০,০০০ GB-s</b>।</li>
+<li>Lambda memory <b>128 MB–10 GB</b> (RAM বাড়ালে CPU বাড়ে)। Timeout সর্বোচ্চ <b>১৫ মিনিট</b> (ডিফল্ট ৩ সেকেন্ড)।</li>
+<li>Lambda: env var <b>৪ KB</b>, /tmp <b>512 MB–10 GB</b>, concurrency <b>১০০০</b> (বাড়ানো যায়), package <b>50 MB zip / 250 MB unzipped</b>।</li>
+<li>ডিফল্ট Lambda role-এ শুধু CloudWatch Logs permission।</li>
+<li>Cron-এর জন্য EventBridge schedule → Lambda। Thumbnail-এর জন্য S3 → Lambda → S3 + DynamoDB।</li>
+<li><b>SnapStart:</b> init snapshot, ১০ গুণ পর্যন্ত দ্রুত। Java 11+ (বিনা খরচে), Python 3.12+ ও .NET 8+ (চার্জ আছে)।</li>
+<li>CloudFront-এর ৪ ধাপ: Viewer Req → Origin Req → Origin Resp → Viewer Resp।</li>
+<li><b>CloudFront Functions:</b> JS, শুধু viewer ধাপ, million rps, sub-ms, সস্তা, network বা body access নেই।</li>
+<li><b>Lambda@Edge:</b> Node.js ও Python, ৪ ধাপেই, thousands rps, network ও body access আছে, দামি।</li>
+<li>Lambda ডিফল্টে AWS-owned VPC-তে চলে, private RDS access করতে চাইলে নিজের VPC-তে দাও। <b>RDS Proxy</b> = connection pool + IAM auth (Lambda অবশ্যই VPC-তে)।</li>
+<li>DB থেকে Lambda invoke: শুধু <b>RDS PostgreSQL ও Aurora MySQL</b>। DB-র SG-তে outbound খোলা লাগে।</li>
+<li><b>RDS Event Notification:</b> instance-level, near real-time (৫ মিনিট পর্যন্ত)।</li>
+<li>পরের এক্সাম: Module 6–9 (প্রায় পৃষ্ঠা ১৩২–২৩৫), রাত ১০টা। তারিখ পরে ৬ তারিখ হয়েছে।</li>
+</ul>
+<a class="top" href="#toc">↑ উপরে যাও</a>
+</section>
+
+</div>
+</body>
+</html>
