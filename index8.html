@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS Class 8 — Route 53 Routing, Elastic Beanstalk ও S3 পরিচিতি</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1f2937;--muted:#6b7280;--pri:#2563eb;--blue:#eff6ff;--yel:#fef9c3;--yelb:#eab308;--red:#fee2e2;--redb:#ef4444;--grn:#ecfdf5;--grnb:#10b981}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Hind Siliguri','Noto Sans Bengali','Nirmala UI',Vrinda,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.75;font-size:17px}
+.wrap{max-width:920px;margin:auto;padding:16px}
+header{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;padding:26px 20px;border-radius:16px}
+header h1{margin:0 0 6px;font-size:1.55em;line-height:1.4}header p{margin:0;opacity:.9}
+.card{background:var(--card);border-radius:14px;padding:18px 20px;margin:16px 0;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+h2{color:#1e3a8a;border-bottom:2px solid #e5e7eb;padding-bottom:6px;margin-top:0;font-size:1.3em}
+h3{color:#1e40af;margin:14px 0 6px;font-size:1.08em}
+.box{border-left:5px solid;border-radius:10px;padding:11px 14px;margin:12px 0}
+.idea{background:var(--blue);border-color:var(--pri)}.fix{background:var(--red);border-color:var(--redb)}.note{background:var(--grn);border-color:var(--grnb)}
+.q{background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:10px 14px;margin:10px 0}
+.q.hot{background:var(--yel);border:1px solid #fde047;border-left:5px solid var(--yelb)}
+summary{cursor:pointer;color:var(--pri);font-weight:600;margin-top:4px}
+details[open] summary{margin-bottom:6px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:8px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #d1d5db;padding:6px 8px;text-align:left;vertical-align:top}th{background:#e0e7ff}
+code{background:#eef2ff;padding:1px 5px;border-radius:4px;font-size:.88em;word-break:break-word}
+pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;overflow-x:auto;font-size:.82em;line-height:1.5}
+.top{display:inline-block;margin-top:10px;font-size:.9em;text-decoration:none;color:var(--muted)}
+.toc ol{padding-left:24px;margin:0}.toc a{color:var(--pri);text-decoration:none}
+.mcq{border:1px solid #e5e7eb;border-radius:10px;padding:10px 14px;margin:12px 0}
+.mcq .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;background:#fff;font:inherit;cursor:pointer}
+.mcq .opt.ok{background:#dcfce7;border-color:#22c55e}.mcq .opt.no{background:#fee2e2;border-color:#ef4444}
+.mcq .ex{display:none;margin-top:6px;font-size:.95em;color:#374151}.mcq.done .ex{display:block}
+@media(max-width:600px){body{font-size:16px}.card{padding:14px}header h1{font-size:1.25em}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+<h1>AWS Class 8 — Route 53 Routing Policy, Golden AMI, Elastic Beanstalk ও S3 পরিচিতি</h1>
+<p>AWS Solutions Architect Associate প্রস্তুতি • novice-দের জন্য প্রশ্নোত্তর রিভিশন</p>
+</header>
+
+<div class="card">
+<div class="box idea"><b>📌 নির্দেশনা:</b> প্রতিটা topic-এ আগে ছোট করে মূল ধারণা, তারপর প্রশ্ন। প্রথমে নিজে উত্তর ভাবো, তারপর "উত্তর দেখো" তে ক্লিক করো।</div>
+<p><b>Legend:</b> 🟨 হলুদ বক্স = পরীক্ষায় আসার সম্ভাবনা বেশি (শিক্ষক নিজে বলেছেন)। 🟥 লাল বক্স = ক্লাসে মুখে বলতে গিয়ে যেটা একটু উল্টাপাল্টা হয়েছিল, তার সঠিক রূপ।</p>
+<div class="box note"><b>📝 পরীক্ষা নিয়ে শিক্ষকের নির্দেশনা:</b>
+<ul style="margin:4px 0">
+<li>ক্লাস টেস্ট: মঙ্গলবার, ৯ তারিখ। প্রথমে রাত ৯টা ঠিক হয়েছিল, ছাত্রদের অনুরোধে <b>১০টায়</b> সরানো হয়েছে। লিংক WhatsApp গ্রুপে দেওয়া হবে।</li>
+<li><b>৪৫টা প্রশ্ন, ৪৫ মিনিট।</b> সময় শেষ হলে আর সাবমিট করা যাবে না। সাবমিটের পর কোনটা সঠিক বা ভুল দেখা যাবে, পরে যেকোনো সময় আবার দেওয়া যাবে।</li>
+<li>সিলেবাস: <b>Module ১–৫</b>, অর্থাৎ স্লাইডের ১৩১ পেজ পর্যন্ত (Auto Scaling ও Load Balancer পর্যন্ত, Database শুরুর আগে)।</li>
+<li>শিক্ষক "খেয়াল রাখবেন" বলেছেন: hosted zone $0.50, Alias যে EC2 DNS name-এ হয় না, Multi-value-এর ৮, S3-এর 5 TB / 5 GB।</li>
+</ul></div>
+</div>
+
+<nav class="card toc"><h2>📚 সূচিপত্র</h2><ol>
+<li><a href="#t1">আসল AWS পরীক্ষা কীভাবে হয়</a></li>
+<li><a href="#t2">Route 53 রিভিউ (আগের ক্লাস)</a></li>
+<li><a href="#t3">TTL (Time To Live)</a></li>
+<li><a href="#t4">CNAME বনাম Alias Record</a></li>
+<li><a href="#t5">Alias Target ও ব্যতিক্রম</a></li>
+<li><a href="#t6">Routing Policy পরিচিতি ও Simple Routing</a></li>
+<li><a href="#t7">Weighted Routing (সাথে Load Balancer প্রশ্নোত্তর)</a></li>
+<li><a href="#t8">Latency-based Routing</a></li>
+<li><a href="#t9">Health Checks</a></li>
+<li><a href="#t10">Failover Routing</a></li>
+<li><a href="#t11">Geolocation Routing</a></li>
+<li><a href="#t12">Geoproximity Routing</a></li>
+<li><a href="#t13">IP-based Routing</a></li>
+<li><a href="#t14">Multi-value Answer Routing</a></li>
+<li><a href="#t15">অ্যাপ দ্রুত চালু করা: Golden AMI, User Data, Snapshot</a></li>
+<li><a href="#t16">Elastic Beanstalk</a></li>
+<li><a href="#t17">Amazon S3 পরিচিতি: Bucket ও Object</a></li>
+<li><a href="#t18">Object Key, Prefix ও সাইজ লিমিট</a></li>
+<li><a href="#t19">S3 Security ও Bucket Policy</a></li>
+<li><a href="#t20">প্র্যাকটিক্যাল গাইড (ক্লাসের ডেমো)</a></li>
+<li><a href="#t21">MCQ অনুশীলন</a></li>
+<li><a href="#t22">Quick Revision Cheat Sheet</a></li>
+</ol></nav>
+
+<section id="t1" class="card"><h2>১. আসল AWS পরীক্ষা কীভাবে হয়</h2>
+<div class="box idea"><b>মূল ধারণা:</b> দুইভাবে পরীক্ষা দেওয়া যায়। <b>বাসা থেকে (online proctored)</b>: একজন proctor ভিডিও কলে নজর রাখেন, কম্পিউটার পুরো লক থাকে। <b>Test center</b>: সেন্টারের কম্পিউটারে পরীক্ষা, স্টাফরা সরাসরি নজর রাখেন।</div>
+<div class="q hot">🟨 <b>প্র:</b> বাসা থেকে পরীক্ষা দিলে কী কী নিয়ম মানতে হয়?
+<details><summary>উত্তর দেখো</summary>পরীক্ষার আগে ওদের সফটওয়্যার দিয়ে system check হয়। পরীক্ষার সময় সফটওয়্যারটা পুরো সিস্টেম দখল করে রাখে: অন্য ব্রাউজার বা অ্যাপ খোলা যাবে না। Ctrl+Alt+Del দিয়ে কিছু খুললেও পরীক্ষা সাথে সাথে বাতিল। Proctor রুম আর টেবিল খুঁটিয়ে চেক করেন, পুরো সময় ভিডিও ও অডিও চালু থাকে। টেবিলে খাতা-কলম রাখা যাবে না।</details></div>
+<div class="q"><b>প্র:</b> Test center-এ পরীক্ষা কেমন হয়?
+<details><summary>উত্তর দেখো</summary>ডকুমেন্ট চেক করে একটা রুমে বসায়, ওদের কম্পিউটারে পরীক্ষা হয়। ভিডিও কলে কেউ থাকে না, স্টাফরা আশেপাশে থেকে নজর রাখে। নোট নেওয়ার জন্য লেখার বোর্ড বা কাগজ দেয়।</details></div>
+<div class="q"><b>প্র:</b> আগে শেষ করলে কী হয়? রেজাল্ট কখন আসে?
+<details><summary>উত্তর দেখো</summary>আগে শেষ হলে proctor-কে জানালে পরীক্ষা শেষ হয়, না জানালে সময় ফুরালে নিজে থেকেই শেষ হয়। শিক্ষকের অভিজ্ঞতায় pass/fail তখনই দেখায়, নম্বর পরে ইমেইলে আসে।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ক্লাসে বলা হয়েছে পরীক্ষা প্রায় "১ ঘণ্টা ২০ মিনিট", প্রতি প্রশ্নে প্রায় ৪৫ সেকেন্ড।<br><b>সঠিক (SAA-C03):</b> <b>৬৫টা প্রশ্ন, ১৩০ মিনিট</b>, অর্থাৎ প্রতি প্রশ্নে গড়ে ২ মিনিট। AWS এখন সাধারণত ৫ কর্মদিবসের মধ্যে রেজাল্ট জানায়। বাসার পরীক্ষায় স্ক্রিনে একটা virtual whiteboard থাকে। নিয়ম মাঝে মাঝে বদলায়, তাই বুক করার আগে AWS Certification পেজ দেখে নিও।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t2" class="card"><h2>২. Route 53 রিভিউ (আগের ক্লাস)</h2>
+<div class="box idea"><b>মূল ধারণা:</b> Route 53-এর কাজ দুইটা: (১) <b>Domain Registrar</b>, মানে ডোমেইন কেনা যায় (যেমন <code>dipti.com</code>); (২) <b>DNS Server</b>, মানে ডোমেইনের সাথে কোন IP যুক্ত তা জমা রাখে আর উত্তর দেয়।<br>
+<b>Public Hosted Zone</b> = ইন্টারনেট থেকে সবাই resolve করতে পারে। <b>Private Hosted Zone</b> = শুধু তোমার VPC বা অর্গানাইজেশনের ভেতরে।</div>
+<div class="q"><b>প্র:</b> Route 53-এর দুইটা মূল কাজ কী?
+<details><summary>উত্তর দেখো</summary>Domain Registrar (ডোমেইন কেনা) এবং DNS Server (ডোমেইন থেকে IP resolve করা)।</details></div>
+<div class="q"><b>প্র:</b> ক্লাসে কোন কোন record type-এর কথা এসেছিল?
+<details><summary>উত্তর দেখো</summary><b>A</b> (ডোমেইন → IPv4), <b>AAAA</b> (ডোমেইন → IPv6), <b>CNAME</b> (ডোমেইন → অন্য একটা ডোমেইন নাম), <b>NS</b> (hosted zone-এর name server)।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ট্রান্সক্রিপ্টে আছে "এ রেকর্ড তারপর চারটা এ"।<br><b>সঠিক:</b> এটা <b>AAAA record</b> (চারটা A), যেটা IPv6 address-এর জন্য।</div>
+<div class="q"><b>প্র:</b> ডোমেইন শুধু অফিসের ভেতরে ব্যবহার করতে চাইলে কোন hosted zone?
+<details><summary>উত্তর দেখো</summary>Private Hosted Zone।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> প্রতিটা hosted zone-এর খরচ কত?
+<details><summary>উত্তর দেখো</summary>প্রতি মাসে <b>$0.50</b> (৫০ সেন্ট)। এর বাইরে প্রতিটা DNS query (resolve)-র জন্যও আলাদা চার্জ হয়।</details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t3" class="card"><h2>৩. TTL (Time To Live)</h2>
+<div class="box idea"><b>মূল ধারণা:</b> Route 53 একটা IP দেওয়ার পর তোমার ISP আর ব্রাউজার উত্তরটা <b>TTL সময় পর্যন্ত cache করে রাখে</b>। ওই সময়ের মধ্যে আবার Route 53-কে জিজ্ঞেস করে না।
+<table><tr><th></th><th>High TTL (যেমন ২৪ ঘণ্টা)</th><th>Low TTL (যেমন ৬০ সেকেন্ড)</th></tr>
+<tr><td>Route 53-এ query</td><td>কম</td><td>বেশি</td></tr><tr><td>খরচ</td><td>কম</td><td>বেশি</td></tr><tr><td>IP বদলালে</td><td>পুরোনো IP অনেকক্ষণ থেকে যায়</td><td>দ্রুত নতুন IP পায়</td></tr></table></div>
+<div class="q hot">🟨 <b>প্র:</b> TTL ২৪ ঘণ্টা। ১০ ঘণ্টা পর সার্ভারের IP বদলালে client কী দেখবে?
+<details><summary>উত্তর দেখো</summary>Cache শেষ না হওয়া পর্যন্ত client পুরোনো IP-তেই যাবে, পরিবর্তনটা বুঝবে না।</details></div>
+<div class="q"><b>প্র:</b> (ছাত্রের প্রশ্ন) TTL কখন সেট করি?
+<details><summary>উত্তর দেখো</summary>DNS record তৈরির সময়ই সেট করা হয়, পরে চাইলে বদলানো যায়।</details></div>
+<div class="q"><b>প্র:</b> TTL কমালে খরচ বাড়ে কেন?
+<details><summary>উত্তর দেখো</summary>Cache তাড়াতাড়ি শেষ হয়, ফলে বেশি query Route 53-এ যায়। প্রতিটা query-র জন্য চার্জ হয়।</details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t4" class="card"><h2>৪. CNAME বনাম Alias Record</h2>
+<div class="box idea"><b>মূল ধারণা:</b> শিক্ষকের উদাহরণ: দুইটা EC2-এর সামনে একটা Load Balancer আছে। Load Balancer একটা লম্বা, মনে রাখা কঠিন hostname দেয়। আমরা চাই <code>home.test.com</code> দিয়ে ইউজার সেখানে পৌঁছাক। এটা দুইভাবে করা যায়:
+<table><tr><th></th><th>CNAME</th><th>Alias (মনে রাখো: <b>A</b> দিয়ে Alias, <b>A</b> দিয়ে AWS)</th></tr>
+<tr><td>কোথায় point করে</td><td>যেকোনো hostname-এ</td><td>শুধু AWS resource-এ</td></tr>
+<tr><td>Root domain (<code>test.com</code>)</td><td>❌ চলে না, শুধু non-root (<code>home.test.com</code>)</td><td>✅ চলে (zone apex)</td></tr>
+<tr><td>খরচ</td><td>query-তে চার্জ</td><td>AWS resource-এ query ফ্রি</td></tr>
+<tr><td>Health check</td><td>নিজে থেকে নেই</td><td>target-এর health দেখতে পারে</td></tr>
+<tr><td>TTL</td><td>নিজে সেট করা যায়</td><td>সেট করা যায় না, AWS ঠিক করে</td></tr></table></div>
+<div class="q hot">🟨 <b>প্র:</b> <code>test.com</code> (root domain) একটা ALB-তে point করাতে চাই। CNAME দেব নাকি Alias?
+<details><summary>উত্তর দেখো</summary><b>Alias।</b> Zone apex-এ CNAME দেওয়া যায় না।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> Alias record-এর দুইটা বড় সুবিধা কী?
+<details><summary>উত্তর দেখো</summary>(১) AWS resource-এ query ফ্রি, (২) health check করার সুবিধা। সাথে root domain-এও কাজ করে।</details></div>
+<div class="q"><b>প্র:</b> এক সাবডোমেইন থেকে অন্য একটা সাবডোমেইনে (যা AWS resource না) পাঠাতে চাই। কোনটা?
+<details><summary>উত্তর দেখো</summary>CNAME।</details></div>
+<div class="q"><b>প্র:</b> Alias record সাধারণত কোন type-এর হয়?
+<details><summary>উত্তর দেখো</summary>A (IPv4) বা AAAA (IPv6)।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ক্লাসে বলা হয়েছে Alias "সবসময় A অথবা AAAA"।<br><b>সঠিক:</b> AWS resource (ELB, CloudFront ইত্যাদি)-এর জন্য প্রায় সবসময় A/AAAA। তবে একই hosted zone-এর অন্য record-এ point করলে Alias অন্য type-এরও হতে পারে। পরীক্ষার জন্য "A/AAAA" মনে রাখলেই চলবে।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t5" class="card"><h2>৫. Alias Target ও ব্যতিক্রম</h2>
+<div class="box idea"><b>মূল ধারণা:</b> Alias যেসব AWS resource-এ point করতে পারে: <b>Elastic Load Balancer, CloudFront Distribution, API Gateway, Elastic Beanstalk environment, S3 Website, VPC Interface Endpoint, Global Accelerator, একই hosted zone-এর Route 53 record</b>।<br>ব্যতিক্রম: <b>EC2-এর DNS name-এ Alias দেওয়া যায় না।</b></div>
+<div class="q hot">🟨 <b>প্র:</b> কোন AWS resource-এর জন্য Alias record বানানো যায় না?
+<details><summary>উত্তর দেখো</summary><b>EC2 instance-এর DNS name।</b> শিক্ষক বলেছেন এই শেষ লাইনটা পরীক্ষার জন্য আলাদা করে মনে রাখতে।</details></div>
+<div class="q"><b>প্র:</b> CloudFront সহজ ভাষায় কী করে?
+<details><summary>উত্তর দেখো</summary>Caching service। Production-এ সাধারণত Load Balancer-এর সামনে বসে static content cache করে রাখে। (বিস্তারিত Class 10-এ।)</details></div>
+<div class="q"><b>প্র:</b> API Gateway সহজ ভাষায় কী?
+<details><summary>উত্তর দেখো</summary>Serverless ভাবে ছোট API বানানোর সার্ভিস। যেমন database-এ POST করার কোড লিখে দিলে এটা একটা endpoint দেয়। endpoint-এ hit করলেই কোড চলে।</details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t6" class="card"><h2>৬. Routing Policy পরিচিতি ও Simple Routing</h2>
+<div class="box idea"><b>মূল ধারণা:</b> DNS query এলে Route 53 কীভাবে উত্তর দেবে, সেটাই <b>Routing Policy</b>। মোট ৮টা: <b>Simple, Weighted, Failover, Latency-based, Geolocation, Multi-value Answer, Geoproximity, IP-based</b>।<br>
+<b>Simple:</b> একটা নামের বিপরীতে যতগুলো IP রাখা আছে, সবগুলো ফেরত দেয়। কোনটায় যাবে, ক্লায়েন্ট (ব্রাউজার) নিজে random বেছে নেয়। <b>Health check নেই।</b></div>
+<div class="q"><b>প্র:</b> <code>google.com</code>-এর বিপরীতে <code>1.2.3.4</code> আর <code>4.5.6.7</code> দুইটা IP রাখা। Simple policy-তে query করলে কী আসবে?
+<details><summary>উত্তর দেখো</summary>দুইটা IP-ই আসবে। Value একটা থাকলে একটা আসে।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> Simple routing-এ একটা সার্ভার বন্ধ থাকলে কী হবে?
+<details><summary>উত্তর দেখো</summary>Simple routing health check করে না। বন্ধ সার্ভারের IP-ও পাঠাবে, ক্লায়েন্ট সেখানে গেলে "সাইট নেই" দেখবে।</details></div>
+<div class="q"><b>প্র:</b> (ছাত্রের প্রশ্ন) একাধিক IP থাকলে ব্রাউজার কি কাছের IP বেছে নেয়?
+<details><summary>উত্তর দেখো</summary>না। কোনো অ্যালগরিদম নেই, পুরোপুরি random। <code>nslookup</code> চালালে দেখবে সব IP আসছে।</details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t7" class="card"><h2>৭. Weighted Routing (সাথে Load Balancer প্রশ্নোত্তর)</h2>
+<div class="box idea"><b>মূল ধারণা:</b> প্রতিটা record-এ একটা <b>weight (ভার)</b> দেওয়া হয়। যার weight বেশি, Route 53 তার IP বেশিবার ফেরত দেয়। শিক্ষকের উদাহরণ: তিনটা EC2-তে 30%, 10%, 60%। বড় সার্ভারে বেশি ট্রাফিক, ছোটটায় কম। এটা এক ধরনের DNS-লেভেলের load balancing।</div>
+<div class="q hot">🟨 <b>প্র:</b> একটা record-এর weight 0 করলে কী হয়?
+<details><summary>উত্তর দেখো</summary>সেই record-এ আর কোনো ট্রাফিক যায় না। সার্ভার আপগ্রেড বা মেইনটেন্যান্সের সময় কাজে লাগে।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> সব record-এর weight 0 হলে কী হয়?
+<details><summary>উত্তর দেখো</summary>সবগুলোর মধ্যে সমানভাবে ট্রাফিক ভাগ হয়।</details></div>
+<div class="q"><b>প্র:</b> Weight-এর যোগফল কি 100 হতে হবে?
+<details><summary>উত্তর দেখো</summary>না, 100 হওয়ার কোনো নিয়ম নেই।</details></div>
+<div class="q"><b>প্র:</b> Weighted-এ health check করা যায়? কোনো সার্ভার unhealthy হলে কী হয়?
+<details><summary>উত্তর দেখো</summary>যায়। Unhealthy record-এর IP আর দেয় না, বাকিগুলোর মধ্যে নিজে থেকে ভাগ করে নেয়।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ক্লাসে weight-কে "পারসেন্ট" বলা হয়েছে, আর বলা হয়েছে যোগফল 100%-এর বেশি হলে Route 53 "নিজের অ্যালগরিদম" দিয়ে ঠিক করে।<br><b>সঠিক:</b> Weight হলো <b>0 থেকে 255</b>-এর মধ্যে একটা সংখ্যা, পারসেন্ট না। কোনো record কত ট্রাফিক পাবে = <b>নিজের weight ÷ সব weight-এর যোগফল</b>। যেমন weight 30, 10, 60 হলে ট্রাফিক 30%, 10%, 60%।</div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ক্লাসে বলা হয়েছে সব record "সেম টাইপের" হতে হবে, অর্থাৎ সবগুলো EC2 অথবা সবগুলো Load Balancer।<br><b>সঠিক:</b> AWS-এর আসল নিয়ম হলো সব record-এর <b>DNS name আর record type (যেমন A) এক হতে হবে</b>। তবে বাস্তবে একই ধরনের target রাখাই ভালো অভ্যাস।</div>
+<h3>ক্লাসে ছাত্রদের প্রশ্নোত্তর</h3>
+<div class="q"><b>প্র:</b> একটা ডোমেইনের জন্য তিনটা instance লাগবে কেন?
+<details><summary>উত্তর দেখো</summary>ট্রাফিক বাড়লে একটা সার্ভারে কুলায় না। একটা সার্ভার বড় করা (৪ GB → ৮ GB, vertical scaling) যায়, কিন্তু তাতে বন্ধ করে নতুনভাবে চালু করতে হয়, মানে <b>downtime</b>। তাই একাধিক instance রাখা হয় (horizontal scaling), নিজে হাতে বা Auto Scaling Group দিয়ে। Stateless app হলে ঝামেলা নেই। Stateful হলে সবাই শেয়ার করতে পারে এমন storage (যেমন EFS) লাগে।</details></div>
+<div class="q"><b>প্র:</b> Load Balancer এক কথায় কী?
+<details><summary>উত্তর দেখো</summary>ধরো ৪টা সার্ভারে একই app চলছে। সবাই এক সার্ভারে গেলে সেটা hang হবে, বাকিগুলো বসে থাকবে। Load Balancer সব request নিয়ে পালা করে ভাগ করে দেয়: প্রথমটা সার্ভার ১-এ, দ্বিতীয়টা সার্ভার ২-এ, এভাবে। Production-এ সাধারণত এর সামনে Route 53 থাকে, যে ডোমেইনকে Load Balancer-এ পাঠায়।</details></div>
+<div class="q"><b>প্র:</b> Database-এর জন্যও কি Load Balancer লাগে?
+<details><summary>উত্তর দেখো</summary>EC2-তে নিজে database চালালে লাগতে পারে। AWS-এর managed database-এ এই ঝামেলা AWS নিজেই অনেকটা সামলায়।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ক্লাসে বলা হয়েছে AWS database-এ "বিল্ট-ইন লোড ব্যালেন্সার থাকে"।<br><b>সঠিক:</b> RDS-এ write হয় একটা primary-তে। Read ট্রাফিক ভাগ করতে <b>Read Replica</b> বানাতে হয়। Aurora-তে একটা <b>Reader Endpoint</b> থাকে, যেটা replica-গুলোর মধ্যে read connection ভাগ করে। এটাকে আলাদা "Load Balancer" বলা হয় না।</div>
+<div class="q"><b>প্র:</b> ELB কি cache করতে পারে?
+<details><summary>উত্তর দেখো</summary>না। Route 53-এ শুধু DNS উত্তর cache হয় (TTL)। Content cache-এর জন্য <b>CloudFront</b>, আর অ্যাপের ডেটা cache-এর জন্য <b>ElastiCache (Redis)</b>।</details></div>
+<div class="q"><b>প্র:</b> সামনে আলাদা Load Balancer না থাকলেও কি Weighted দিয়ে মোটামুটি ট্রাফিক ভাগ করা যায়?
+<details><summary>উত্তর দেখো</summary>হ্যাঁ, DNS লেভেলে (কোন IP কতবার দেবে)। তবে Route 53 load balancing-এর জন্য বিশেষভাবে বানানো না, তাই production-এ সামনে ELB রাখা ভালো।</details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t8" class="card"><h2>৮. Latency-based Routing</h2>
+<div class="box idea"><b>মূল ধারণা:</b> Request যাওয়া থেকে response আসা পর্যন্ত সময়কে <b>latency</b> বলে। এই policy-তে ইউজারকে সেই record দেওয়া হয়, যেটায় তার latency <b>সবচেয়ে কম</b>। উদাহরণ: Load Balancer আছে Singapore আর US-এ। বাংলাদেশ বা ইন্ডিয়ার ইউজার পাবে Singapore, ব্রাজিলের ইউজার পাবে US।</div>
+<div class="q hot">🟨 <b>প্র:</b> ইউজারকে সবচেয়ে দ্রুত response দেওয়া, মানে সবচেয়ে কম latency — কোন policy?
+<details><summary>উত্তর দেখো</summary>Latency-based routing।</details></div>
+<div class="q"><b>প্র:</b> (ছাত্রের প্রশ্ন) Route 53 কীভাবে বোঝে আমি বাংলাদেশে আছি?
+<details><summary>উত্তর দেখো</summary>Load Balancer কোন region-এ আছে, সেটা জানা থাকে। ইউজার কোথায়, সেটা বোঝা যায় IP দেখে। VPN দিয়ে লোকেশন USA দেখালে Route 53 ধোঁকা খাবে, US-এর record দেবে।</details></div>
+<div class="q"><b>প্র:</b> Load Balancer না রেখে দুই জায়গায় সরাসরি দুইটা instance রাখলেও কি চলে?
+<details><summary>উত্তর দেখো</summary>হ্যাঁ, চলে।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ক্লাসে উদাহরণ হিসেবে Facebook-এর কথা এসেছে।<br><b>সঠিক:</b> Facebook নিজের DNS ও নেটওয়ার্ক ব্যবহার করে, Route 53 না। ধারণাটা বোঝানোর জন্য উপমা হিসেবে ঠিক আছে। আর Route 53 প্রতিবার ping করে latency মাপে না। AWS-এর নিজের মাপা latency ডেটা (ইউজারের নেটওয়ার্ক থেকে কোন region কত দূরে) দিয়ে সিদ্ধান্ত নেয়।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t9" class="card"><h2>৯. Health Checks</h2>
+<div class="box idea"><b>মূল ধারণা:</b> Route 53-এর পৃথিবী জুড়ে প্রায় <b>১৫টা health checker</b> আছে। এরা বারবার তোমার endpoint-এ request পাঠায়। <b>2xx বা 3xx</b> response এলে healthy, অন্য কিছু (যেমন 5xx, 404) এলে unhealthy।</div>
+<div class="q hot">🟨 <b>প্র:</b> একটা checker কখন একটা endpoint-কে healthy বা unhealthy ধরে?
+<details><summary>উত্তর দেখো</summary>পরপর <b>৩ বার</b> (default threshold) একই ফল পেলে। ৩ বার healthy পেলে healthy, ৩ বার unhealthy পেলে unhealthy।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> দুইটা চেকের মাঝে default interval কত? কমানো যায়?
+<details><summary>উত্তর দেখো</summary>Default <b>৩০ সেকেন্ড</b>। চাইলে <b>১০ সেকেন্ড</b> (fast) করা যায়, তবে খরচ বেশি।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> সব checker মিলে কখন endpoint-কে healthy ধরা হয়?
+<details><summary>উত্তর দেখো</summary>যখন <b>১৮%-এর বেশি</b> checker বলে healthy।</details></div>
+<div class="q"><b>প্র:</b> শুধু status code না দেখে response-এর লেখা দেখে চেক করা যায়?
+<details><summary>উত্তর দেখো</summary>যায়। Response body-র <b>প্রথম 5120 byte</b>-এ নির্দিষ্ট লেখা আছে কি না দেখে pass বা fail ঠিক হয়। এর জন্য আলাদা কনফিগারেশন আছে।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ট্রান্সক্রিপ্টে প্রথমে এসেছে "first 520 বাইট"।<br><b>সঠিক:</b> <b>5120 byte</b>।</div>
+<div class="q hot">🟨 <b>প্র:</b> Health checker-রা তোমার ALB বা EC2-এ ঢুকতে পারছে না। কী করবে?
+<details><summary>উত্তর দেখো</summary>AWS ডকুমেন্টেশনে Route 53 health checker-দের IP range দেওয়া আছে। সেই range Security Group-এ allow করে দাও।</details></div>
+<div class="q"><b>প্র:</b> Health check কোন path-এ করানো হয়?
+<details><summary>উত্তর দেখো</summary>অ্যাপে একটা আলাদা endpoint রাখা হয়, যেমন <code>/health</code>। সেটা Route 53-কে বলে দেওয়া হয়।</details></div>
+<div class="box note"><b>বাড়তি তথ্য:</b> শুধু endpoint না, অন্য health check-এর ফল মিলিয়ে <b>Calculated health check</b>, আর <b>CloudWatch Alarm</b>-ভিত্তিক health check-ও বানানো যায়।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t10" class="card"><h2>১০. Failover Routing</h2>
+<div class="box idea"><b>মূল ধারণা:</b> দুইটা record থাকে: Primary আর Secondary। ট্রাফিক সবসময় <b>Primary</b>-তে যায়। Health check যখন দেখে Primary ডাউন, তখনই ট্রাফিক Secondary-তে চলে যায় (failover)। এটা Health Check ছাড়া চলে না।</div>
+<div class="q hot">🟨 <b>প্র:</b> Primary ডাউন হলে Secondary-তে স্বয়ংক্রিয়ভাবে যেতে কোন policy আর কী লাগবে?
+<details><summary>উত্তর দেখো</summary>Failover routing, সাথে Primary-তে health check।</details></div>
+<div class="q"><b>প্র:</b> বাস্তবে এর একটা ব্যবহার বলো।
+<details><summary>উত্তর দেখো</summary>একটা আলাদা Load Balancer-এর পেছনে দুইটা ছোট instance ব্যাকআপ হিসেবে রাখা, যার খরচ গায়ে লাগে না। Primary পুরো বসে গেলে এটা সামলাবে।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ক্লাসে দ্বিতীয় record-কে "Standby" বলা হয়েছে।<br><b>সঠিক:</b> AWS console আর পরীক্ষায় নাম হলো <b>Primary</b> আর <b>Secondary</b>। ধারণাটা একই: Secondary-তে app চলতে থাকে, শুধু Primary ঠিক থাকলে request পায় না।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t11" class="card"><h2>১১. Geolocation Routing</h2>
+<div class="box idea"><b>মূল ধারণা:</b> ইউজার <b>কোন দেশ বা মহাদেশ থেকে</b> আসছে, সেটা দেখে record দেওয়া হয়। যেমন France আর Germany-র জন্য আলাদা সার্ভার, বাকি সবাই (USA, ইন্ডিয়া, বাংলাদেশ) একটা <b>Default</b> record-এ। Localization (ভাষা, কনটেন্ট) আর কোনো দেশ আটকানোর কাজে লাগে।</div>
+<div class="q hot">🟨 <b>প্র:</b> ইউজারের দেশ অনুযায়ী আলাদা কনটেন্ট দেখাতে কোন policy?
+<details><summary>উত্তর দেখো</summary>Geolocation routing।</details></div>
+<div class="q"><b>প্র:</b> কোনো দেশের জন্য record না থাকলে কী হয়?
+<details><summary>উত্তর দেখো</summary>Default record থাকলে সেটা দেয়। Default না থাকলে Route 53 কোনো উত্তর দেয় না। তাই একটা Default record রাখা ভালো।</details></div>
+<div class="q"><b>প্র:</b> ক্লাসের YouTube ডেমোতে কী দেখা গেল?
+<details><summary>উত্তর দেখো</summary>বাংলাদেশ থেকে youtube.com খুললে লোগোর পাশে "BD" দেখায়। অর্থাৎ সাইট বুঝছে ইউজার বাংলাদেশ থেকে। USA থেকে খুললে BD দেখাত না।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> YouTube-এর "BD" দেখানোটা Google-এর নিজের অ্যাপ্লিকেশন লেভেলের কাজ, Route 53 না। ধারণা বোঝার জন্য উপমা হিসেবে ঠিক আছে। আর কোনো দেশকে পুরোপুরি ব্লক করতে বাস্তবে <b>CloudFront Geo Restriction</b> বা <b>AWS WAF</b> বেশি কার্যকর।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t12" class="card"><h2>১২. Geoproximity Routing</h2>
+<div class="box idea"><b>মূল ধারণা:</b> এখানে দেশের সীমানা দেখা হয় না। দেখা হয় ইউজার আর resource (যেমন Load Balancer)-এর <b>ভৌগোলিক দূরত্ব</b>। সাথে প্রতিটা resource-এ একটা <b>bias</b> দেওয়া যায়। Bias যেন একটা চুম্বক: যত বেশি bias, তত বড় এলাকার ট্রাফিক সে নিজের দিকে টানে।<br>দুইটা LB-তেই bias 0 হলে মাঝখানের সীমারেখা সমান থাকে। ডানেরটার bias বাড়ালে সীমারেখা সরে যায়, বেশি ইউজার ডানেরটায় যায়।
+<table><tr><th>Policy</th><th>কিসের উপর ভিত্তি করে</th></tr>
+<tr><td>Weighted</td><td>শুধু ভার, লোকেশন দেখে না</td></tr><tr><td>Geolocation</td><td>ইউজারের দেশ বা মহাদেশ</td></tr><tr><td>Geoproximity</td><td>ইউজার আর resource-এর দূরত্ব + bias</td></tr></table></div>
+<div class="q hot">🟨 <b>প্র:</b> একটা region-এর Load Balancer-এ বেশি instance আছে। ওই দিকে বেশি ট্রাফিক টানতে চাই, লোকেশন মাথায় রেখে। কোন policy, কী বাড়াবে?
+<details><summary>উত্তর দেখো</summary>Geoproximity routing, ওই resource-এর <b>bias বাড়াও</b>।</details></div>
+<div class="q"><b>প্র:</b> Bias-এর মান কত পর্যন্ত হয়?
+<details><summary>উত্তর দেখো</summary>-99 থেকে +99। পজিটিভ হলে এলাকা বড় হয়, নেগেটিভ হলে ছোট।</details></div>
+<div class="q"><b>প্র:</b> (ছাত্রের প্রশ্ন) এটা কি Geolocation-এর সাথে bias যোগ করা?
+<details><summary>উত্তর দেখো</summary>না। Geoproximity দেশ (বাংলাদেশ, USA) আলাদা করে চেনে না। শুধু resource-এর অবস্থান আর ইউজারের দূরত্ব হিসাব করে। ছাত্রের "proximity marketing" উপমাটা (শপিং মলে গেলে কাছের অফার পাঠানো) কাছাকাছি।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ক্লাসে আলোচনার সময় Geoproximity আর Geolocation কয়েকবার মিশে গেছে।<br><b>সঠিক:</b> Geolocation = "তুমি কোন দেশে আছ"। Geoproximity = "তুমি কোন resource-এর কত কাছে" + bias। আগে Geoproximity শুধু Route 53 <b>Traffic Flow</b>-এ করা যেত, এখন সাধারণ record হিসেবেও বানানো যায়।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t13" class="card"><h2>১৩. IP-based Routing</h2>
+<div class="box idea"><b>মূল ধারণা:</b> ইউজারের IP কোন <b>CIDR range</b>-এ পড়ে, সেটা আগে থেকে জানা থাকলে সেই অনুযায়ী record দেওয়া যায়। যেমন অফিসের IP range থেকে এলে সার্ভার A, অন্য একটা ISP-র range থেকে এলে সার্ভার B।</div>
+<div class="q"><b>প্র:</b> অফিসের লোকেরা নির্দিষ্ট একটা IP range ব্যবহার করে, তাদের আলাদা সার্ভারে পাঠাতে চাই। কোন policy?
+<details><summary>উত্তর দেখো</summary>IP-based routing। CIDR range-গুলো Route 53-এ একটা "CIDR collection" হিসেবে রাখা হয়।</details></div>
+<div class="q"><b>প্র:</b> এই policy-তে সিদ্ধান্ত কিসের উপর?
+<details><summary>উত্তর দেখো</summary>ক্লায়েন্টের IP address-এর উপর।</details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t14" class="card"><h2>১৪. Multi-value Answer Routing</h2>
+<div class="box idea"><b>মূল ধারণা:</b> দেখতে Simple-এর মতোই, একাধিক IP ফেরত দেয়। পার্থক্য হলো <b>health check করে শুধু healthy IP-গুলো</b> পাঠায়। একবারে সর্বোচ্চ <b>৮টা</b> healthy record।</div>
+<div class="q hot">🟨 <b>প্র:</b> Multi-value একবারে সর্বোচ্চ কয়টা record ফেরত দেয়?
+<details><summary>উত্তর দেখো</summary><b>৮টা</b> healthy record। শিক্ষক বলেছেন এই সংখ্যাটা খেয়াল রাখতে।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> Simple আর Multi-value-এর মূল পার্থক্য কী?
+<details><summary>উত্তর দেখো</summary>Simple health check করে না, মরা IP-ও পাঠাতে পারে। Multi-value health check করে, শুধু healthy IP পাঠায়।</details></div>
+<div class="q"><b>প্র:</b> (ছাত্রের প্রশ্ন) স্লাইডে আছে "client-side load balancing"। এর মানে কী?
+<details><summary>উত্তর দেখো</summary>ক্লায়েন্ট শুধু healthy IP-গুলোর মধ্যে থেকে random একটা বেছে নেয়। তাই লোড healthy সার্ভারগুলোর মধ্যে ছড়িয়ে যায়। এটা আসল ELB-এর বিকল্প না।</details></div>
+<div class="q"><b>প্র:</b> (ছাত্রের প্রশ্ন) এই routing policy-গুলো কি শুধু Alias record-এ চলে, নাকি CNAME-এও?
+<details><summary>উত্তর দেখো</summary>CNAME-এও চলে (root domain বাদে)।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> একটা ছাত্র জিজ্ঞেস করেছিল "এগুলো তো সব Alias record-এর?" — শিক্ষক প্রথমে "হ্যাঁ" বলে পরে বলেছেন CNAME-এও করা যায়।<br><b>সঠিক:</b> Routing policy যেকোনো সাধারণ record-এ (A, AAAA, CNAME ইত্যাদি) দেওয়া যায়, Alias হওয়া বাধ্যতামূলক না। Alias শুধু AWS resource-এ ফ্রিতে আর root domain-এ point করার সুবিধা দেয়।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t15" class="card"><h2>১৫. অ্যাপ দ্রুত চালু করা: Golden AMI, User Data, Snapshot</h2>
+<div class="box idea"><b>মূল ধারণা:</b> নতুন অ্যাপ চালু করতে EC2 বানানো, প্যাকেজ ইনস্টল, runtime সেটআপ, ডেটাবেস বানানো, শুরুর ডেটা ঢোকানো — অনেক সময় লাগে। দ্রুত করার উপায়:
+<table><tr><th>উপায়</th><th>কাজ</th></tr>
+<tr><td><b>Golden AMI</b></td><td>OS + সব প্যাকেজ + ডিপেন্ডেন্সি আগে থেকে ইনস্টল করা নিজের AMI</td></tr>
+<tr><td><b>User Data</b></td><td>প্রথম boot-এ যে স্ক্রিপ্ট চলে (পরিবর্তনশীল বা dynamic কাজের জন্য)</td></tr>
+<tr><td><b>Hybrid</b></td><td>স্থায়ী জিনিস Golden AMI-তে, dynamic জিনিস User Data-তে (সবচেয়ে ভালো)</td></tr>
+<tr><td><b>RDS/EBS Snapshot</b></td><td>Snapshot থেকে নতুন DB বা ভলিউম বানানো, ডেটা আগে থেকেই থাকে</td></tr></table></div>
+<div class="q"><b>প্র:</b> AMI (Amazon Machine Image) কী?
+<details><summary>উত্তর দেখো</summary>Instance চালুর সময় যে ইমেজ বেছে নাও: OS (Ubuntu, Windows, macOS) + আগে থেকে ইনস্টল করা প্যাকেজ। ক্লাসে Community AMI-তে "Jenkins" খুঁজে দেখানো হয়েছে: Debian-এ Jenkins ইনস্টল করা AMI। চালু করলেই Jenkins চলে।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> "Golden AMI" কী?
+<details><summary>উত্তর দেখো</summary>একটা EC2-তে অ্যাপের দরকারি সব OS ডিপেন্ডেন্সি আর প্যাকেজ ইনস্টল করে তা থেকে বানানো AMI। এরপর এটা দিয়ে instance চালু করলে ইনস্টলের সময় আর লাগে না।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> অ্যাপ সবচেয়ে দ্রুত চালু করার সেরা কম্বিনেশন কী?
+<details><summary>উত্তর দেখো</summary><b>Golden AMI + User Data</b>। যা সবসময় একই থাকে তা AMI-তে, যা প্রতিবার বদলায় তা User Data-তে।</details></div>
+<div class="q"><b>প্র:</b> User Data আর AMI-র পার্থক্য কী? (ছাত্র দুটো গুলিয়ে ফেলেছিল)
+<details><summary>উত্তর দেখো</summary>User Data হলো boot-এর সময় চলা কমান্ড বা স্ক্রিপ্ট। আগের ক্লাসে Nginx ইনস্টলের কমান্ড দেওয়া হয়েছিল, সেটা User Data। AMI হলো আগে থেকে বানানো পুরো ইমেজ। User Data প্রতিবার চালাতে সময় লাগে, AMI-তে জিনিস আগে থেকেই থাকে।</details></div>
+<div class="q"><b>প্র:</b> RDS আর EBS-এর ক্ষেত্রে কীভাবে দ্রুত করা যায়?
+<details><summary>উত্তর দেখো</summary>পুরোনো DB বা ভলিউমের Snapshot নিয়ে তা থেকে নতুন RDS DB বা EBS volume বানানো। Replication সিস্টেম বানানোর চেয়ে দ্রুত, ডেটাও তৈরি থাকে।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ক্লাসে বলা হয়েছে snapshot থেকে বানালে "সব ডেটা রেডি"।<br><b>সঠিক:</b> EBS snapshot থেকে বানানো volume সাথে সাথে ব্যবহার করা যায়, কিন্তু ডেটা S3 থেকে <b>ধীরে ধীরে (lazy load)</b> আসে। তাই প্রথমবার পড়তে ধীর লাগে। পুরো গতি সাথে সাথে চাইলে <b>Fast Snapshot Restore (FSR)</b> চালু করতে হয় (বাড়তি খরচে)।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t16" class="card"><h2>১৬. Elastic Beanstalk</h2>
+<div class="box idea"><b>মূল ধারণা:</b> যে developer শুধু কোড লিখতে চায়, Load Balancer, Auto Scaling, Security Group, VPC নিজে হাতে বানাতে চায় না — তার জন্য Beanstalk। কয়েকটা ক্লিকে পুরো environment বানিয়ে দেয়: EC2, ASG, ELB, Database, Monitoring, Logs, Health। <b>Beanstalk নিজে ফ্রি</b>, কিন্তু এটা যেসব resource বানায় তার খরচ দিতে হয়।
+<table><tr><th>Tier</th><th>কী থাকে</th></tr>
+<tr><td>Web Server Tier</td><td>ELB → ASG → EC2</td></tr>
+<tr><td>Worker Tier</td><td>SQS queue (message broker) → ASG → EC2</td></tr></table></div>
+<div class="q hot">🟨 <b>প্র:</b> Developer infrastructure নিয়ে ভাবতে চায় না, শুধু কোড deploy করতে চায়। কোন সার্ভিস?
+<details><summary>উত্তর দেখো</summary>AWS Elastic Beanstalk।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> Elastic Beanstalk-এর খরচ কেমন?
+<details><summary>উত্তর দেখো</summary>Beanstalk ফ্রি। এর বানানো EC2, ELB, RDS ইত্যাদির খরচ দিতে হয়।</details></div>
+<div class="q"><b>প্র:</b> Worker Tier কখন লাগে?
+<details><summary>উত্তর দেখো</summary>যখন app request সরাসরি না সামলে একটা message broker (AWS-এ SQS)-এ পাঠায়, আর পেছনের সার্ভার সেখান থেকে কাজ তুলে নেয়। দুটো মিলিয়ে Web Tier + Worker Tier করা যায়।</details></div>
+<div class="q"><b>প্র:</b> কোন কোন platform সাপোর্ট করে?
+<details><summary>উত্তর দেখো</summary>.NET, Docker, Go, Java, Node.js, PHP, Python, Ruby, Tomcat ইত্যাদি।</details></div>
+<div class="q"><b>প্র:</b> ডেমোতে কোন preset নেওয়া হয়েছিল? আর কী কী preset আছে?
+<details><summary>উত্তর দেখো</summary><b>Single instance (free tier eligible, On-Demand)</b>। আরও আছে: Single instance (Spot), High availability (একাধিক AZ, Load Balancer সহ), High availability (Spot + On-Demand মিশিয়ে), Custom configuration।</details></div>
+<div class="q"><b>প্র:</b> Production-এ কি Beanstalk বেশি চলে?
+<details><summary>উত্তর দেখো</summary>শিক্ষকের মতে না। একটা সীমা পর্যন্ত কনফিগার করা যায়, বড় কাজে শেষে হাতে করতে হয়। ছোট প্রজেক্টের জন্য দারুণ।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ক্লাসে বলা হয়েছে কোনো ভাষা (যেমন Rust) সাপোর্ট না থাকলে "Custom Platform" দিয়ে যোগ করা যায়।<br><b>সঠিক:</b> Custom Platform এখন পুরোনো (legacy) পদ্ধতি। AWS এখন অসমর্থিত ভাষার জন্য <b>Docker platform</b> ব্যবহারের পরামর্শ দেয়। <b>পরীক্ষার টিপ:</b> Beanstalk environment-এর ভেতরে RDS বানালে environment মুছলে database-ও মুছে যায়। তাই production-এ RDS আলাদা করে বানানো ভালো।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t17" class="card"><h2>১৭. Amazon S3 পরিচিতি: Bucket ও Object</h2>
+<div class="box idea"><b>মূল ধারণা:</b> S3 = <b>Simple Storage Service</b>। ভিডিও, ছবি, log-এর মতো static content রাখার আদর্শ জায়গা। AWS-এর ভাষায় "infinitely scaling": যত দরকার তত জায়গা।<br>
+শিক্ষকের উপমা: কম্পিউটারের একেকটা ড্রাইভ = একেকটা <b>Bucket</b>। ড্রাইভের ভেতরের ফাইল = <b>Object</b>।</div>
+<div class="q"><b>প্র:</b> S3 কোন কোন কাজে লাগে?
+<details><summary>উত্তর দেখো</summary>Backup ও storage (যেমন on-premise সার্ভারের log এক বছর রাখা, খরচ কম), Disaster Recovery, Archive, Media hosting, Static website hosting।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> Bucket-এর নাম নিয়ে নিয়ম কী?
+<details><summary>উত্তর দেখো</summary>নাম <b>globally unique</b> হতে হবে, মানে পৃথিবীর কোনো S3 ব্যবহারকারী আগে সেই নাম নিলে তুমি নিতে পারবে না। ডেমোতে "test" নেওয়া যায়নি। Underscore (_) দেওয়া যায় না।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> S3 regional নাকি global সার্ভিস?
+<details><summary>উত্তর দেখো</summary><b>Regional।</b> প্রতিটা bucket একটা নির্দিষ্ট region-এ তৈরি হয়। তবে S3 <b>console বা dashboard global</b>, সেখানে সব region-এর bucket একসাথে দেখা যায়।</details></div>
+<div class="q"><b>প্র:</b> "Regional service" মানে কী?
+<details><summary>উত্তর দেখো</summary>Resource-টা একটা নির্দিষ্ট region-এর ডেটা সেন্টারে থাকে। Mumbai-তে বানানো bucket US region-এ খুঁজলে পাবে না।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> একজন ছাত্র বলেছিল regional service মানে "সব region-এ সব সার্ভিস থাকে না"।<br><b>সঠিক:</b> সেটা সার্ভিসের <b>available থাকা</b> নিয়ে কথা। Regional service মানে resource একটা region-এর ভেতরে থাকে। আর ক্লাসে বলা হয়েছে S3-এ "অ্যাপ্লিকেশন হোস্ট" করা যায় — আসলে S3 শুধু <b>static website</b> (HTML, CSS, JS, ছবি) হোস্ট করতে পারে। সার্ভার-সাইড কোড (PHP, Node) চালাতে পারে না।</div>
+<div class="box note"><b>বাড়তি তথ্য (নামের নিয়ম):</b> ৩–৬৩ অক্ষর, শুধু ছোট হাতের অক্ষর, সংখ্যা, হাইফেন আর ডট। বড় হাতের অক্ষর বা underscore চলবে না।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t18" class="card"><h2>১৮. Object Key, Prefix ও সাইজ লিমিট</h2>
+<div class="box idea"><b>মূল ধারণা:</b> S3 আসলে একটা <b>key-value store</b>। উদাহরণ: <code>s3://the-bucket/folder/another_folder/file.txt</code><br>
+• <b>Key</b> = bucket-এর পরের পুরো path: <code>folder/another_folder/file.txt</code><br>
+• <b>Prefix</b> = ফাইলের নামের আগের অংশ: <code>folder/another_folder/</code><br>
+• <b>Object name</b> = <code>file.txt</code><br>
+• <b>Value</b> = ফাইলের ভেতরের content<br>
+S3-এ আসলে কোনো "ফোল্ডার" নেই, সব একটা flat structure। Console-এ ফোল্ডার দেখায় শুধু বোঝার সুবিধার জন্য।</div>
+<div class="q"><b>প্র:</b> ডেমোতে <code>test/</code> ফোল্ডারে <code>file1.txt</code> আপলোড হলো। Key কী, value কী?
+<details><summary>উত্তর দেখো</summary>Key = <code>test/file1.txt</code>। Value = ফাইলের লেখাগুলো।</details></div>
+<div class="q"><b>প্র:</b> S3-এ কি আসল directory আছে?
+<details><summary>উত্তর দেখো</summary>না। "ফোল্ডার" নামটা key-র একটা অংশ মাত্র।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> একটা object-এর সর্বোচ্চ সাইজ কত?
+<details><summary>উত্তর দেখো</summary><b>5 TB।</b> শিক্ষক বলেছেন "অনেক বেশি ইম্পর্টেন্ট"।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> একবারে কত বড় ফাইল আপলোড করা যায়? এর বেশি হলে কী করতে হয়?
+<details><summary>উত্তর দেখো</summary>একবারে (single PUT) সর্বোচ্চ <b>5 GB</b>। এর বেশি হলে <b>Multipart Upload</b> বাধ্যতামূলক।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ক্লাসে বলা হয়েছে "10 GB হলে 5 GB 5 GB করে দুইবার আপলোড করতে হবে"।<br><b>সঠিক:</b> Multipart-এ ফাইলকে অনেকগুলো ছোট অংশে (প্রতিটা <b>5 MB থেকে 5 GB</b>, সর্বোচ্চ <b>10,000 অংশ</b>) ভাগ করে <b>একসাথে (parallel)</b> আপলোড করা হয়। শেষে S3 সব জোড়া লাগায়। AWS CLI বা SDK এটা নিজেই করে, হাতে দুইবার আপলোড করতে হয় না। AWS-এর পরামর্শ হলো <b>100 MB-এর বেশি</b> ফাইলেই multipart ব্যবহার করা।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t19" class="card"><h2>১৯. S3 Security ও Bucket Policy</h2>
+<div class="box idea"><b>মূল ধারণা:</b>
+<table><tr><th>ধরন</th><th>কীভাবে</th></tr>
+<tr><td>User-based</td><td><b>IAM Policy</b>: কোন IAM user কোন API (যেমন কোন bucket) ব্যবহার করতে পারবে</td></tr>
+<tr><td>Resource-based</td><td><b>Bucket Policy</b>: bucket-এর গায়ে লাগানো নিয়ম; public access আর cross-account access দেওয়া যায়</td></tr>
+<tr><td>ACL</td><td><b>Object ACL / Bucket ACL</b>: আরও সূক্ষ্ম স্তরের permission (খুব কম ব্যবহার হয়)</td></tr></table>
+একটা IAM principal (user, role, EC2) access পায় যদি IAM policy <b>বা</b> resource policy allow করে, এবং <b>কোথাও explicit Deny না থাকে</b>।</div>
+<div class="q hot">🟨 <b>প্র:</b> IAM policy সব S3 allow করছে, কিন্তু bucket policy-তে Deny আছে। ফল কী?
+<details><summary>উত্তর দেখো</summary><b>Access পাবে না।</b> Explicit Deny সবসময় জেতে, যত Allow-ই থাকুক।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> অন্য AWS account-কে নিজের bucket ব্যবহার করতে দিতে চাই। কী ব্যবহার করবে?
+<details><summary>উত্তর দেখো</summary>Bucket Policy (cross-account access)।</details></div>
+<div class="q"><b>প্র:</b> Bucket Policy-র চারটা মূল অংশ কী?
+<details><summary>উত্তর দেখো</summary><b>Effect</b> (Allow বা Deny), <b>Principal</b> (কারা, <code>*</code> মানে সবাই), <b>Action</b> (কোন কাজ), <b>Resource</b> (কোন bucket বা object, ARN দিয়ে)। মানুষ বেশি গুলিয়ে ফেলে Principal আর Resource।</details></div>
+<div class="q"><b>প্র:</b> Bucket Policy দিয়ে আর কী করা যায়?
+<details><summary>উত্তর দেখো</summary>Bucket public করা, আপলোড হওয়া ফাইল encrypted হতে বাধ্য করা, অন্য account-কে access দেওয়া।</details></div>
+<div class="q"><b>প্র:</b> (ছাত্রের প্রশ্ন) আপলোডের সময় virus scan কি policy দিয়ে করা যায়?
+<details><summary>উত্তর দেখো</summary>Policy দিয়ে যায় না। শিক্ষকের পরামর্শ: আলাদা একটা scanning সার্ভার রাখো। ফাইল আগে সেখানে scan হবে, নিরাপদ হলে তারপর S3-এ যাবে।</details></div>
+<div class="box fix">🟥 <b>সংশোধন (AWS-এর বর্তমান অবস্থা):</b> Policy দিয়ে scan হয় না, এটা ঠিক। তবে এখন AWS-এর নিজস্ব সমাধান আছে: <b>Amazon GuardDuty Malware Protection for S3</b>, যেটা নতুন আপলোড হওয়া object নিজে থেকে scan করে। আরেকটা তথ্য: এপ্রিল ২০২৩ থেকে নতুন bucket-এ <b>ACL default-ভাবে বন্ধ</b> থাকে ("Bucket owner enforced"), AWS এখন policy ব্যবহারের পরামর্শ দেয়। আর cross-account-এর ক্ষেত্রে <b>দুই দিকেই</b> allow লাগে: নিজের account-এর IAM policy এবং bucket policy।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t20" class="card"><h2>২০. প্র্যাকটিক্যাল গাইড (ক্লাসের ডেমো)</h2>
+<div class="box idea"><b>মূল ধারণা:</b> ক্লাসে তিনটা ডেমো হয়েছে: (ক) Elastic Beanstalk দিয়ে Node.js app, (খ) S3 bucket বানিয়ে ফাইল আপলোড, (গ) Bucket Policy দিয়ে একটা object public করা। নিচের ধাপগুলো নিজে করে দেখো। কাজ শেষে resource মুছে ফেলো, নইলে বিল আসবে।</div>
+<h3>(ক) Elastic Beanstalk দিয়ে প্রথম app</h3>
+<ol class="steps">
+<li>Console-এ সার্চ করো <b>Elastic Beanstalk</b> → <b>Create application</b>।</li>
+<li>Environment tier: <b>Web server environment</b>।</li>
+<li>Application name (যেমন <code>dipti</code>), Environment name দাও। Domain ফাঁকা রাখলে AWS নিজে একটা নাম দেবে।</li>
+<li>Platform: <b>Managed platform → Node.js</b>।</li>
+<li>Application code: <b>Sample application</b>।</li>
+<li>Preset: <b>Single instance (free tier eligible)</b> → Next।</li>
+<li>Service role আর EC2 instance profile Beanstalk নিজে বানিয়ে দেয় → Next।</li>
+<li>VPC বেছে নাও। Public IP দরকার নেই। সব Subnet টিক দাও। Database বাদ → Next।</li>
+<li>Root volume, monitoring interval, instance type default রাখো। Health reporting: <b>Basic</b>। ইমেইল নোটিফিকেশন বা আপডেট লাগবে না → Next → Review → <b>Submit</b>।</li>
+<li>কয়েক মিনিটে environment তৈরি হবে। "Waiting for EC2 instances to launch" শেষ হলে ডোমেইনে ক্লিক করে sample পেজ দেখো।</li>
+<li>পরে চাইলে নিজের কোড আপলোড করা যায়, বা Route 53-এ Alias দিয়ে নিজের ডোমেইন যুক্ত করা যায়।</li>
+</ol>
+<h3>(খ) S3 bucket বানানো ও আপলোড</h3>
+<ol class="steps">
+<li>S3 → <b>Create bucket</b>। নাম দাও (globally unique, underscore ছাড়া)। Region বেছে নাও (ডেমোতে US East, N. Virginia)।</li>
+<li>বাকি সব default রেখে Create।</li>
+<li>Bucket-এ ঢুকে <b>Create folder</b> → <code>test</code>। ভেতরে <b>Upload → Add files</b> দিয়ে একটা <code>.txt</code> ফাইল আপলোড করো।</li>
+<li>Bucket-এর বাইরের লেভেলেও একটা ছবি আপলোড করো। ছবিতে ক্লিক করে <b>Open</b> করলে দেখা যাবে।</li>
+</ol>
+<h3>(গ) Bucket Policy দিয়ে object public করা</h3>
+<ol class="steps">
+<li>ছবির <b>Object URL</b> নতুন ট্যাবে খোলো → <b>Access Denied</b> আসবে।</li>
+<li><b>Permissions → Block public access → Edit</b> → "Block all public access" টিক তুলে দাও → Confirm।</li>
+<li>আবার URL খোলো → এখনো Access Denied। কারণ policy দেওয়া হয়নি।</li>
+<li><b>Bucket policy → Edit → Policy generator</b>: Type = S3 Bucket Policy, Effect = Allow, Principal = <code>*</code>, Action = <code>s3:GetObject</code>, ARN = bucket-এর ARN → Add statement → Generate policy।</li>
+<li>Policy কপি করে পেস্ট করো, আর Resource-এর শেষে <code>/*</code> যোগ করো → Save।</li>
+<li>এবার URL খুললে ছবি দেখা যাবে, যে কেউ দেখতে পারবে।</li>
+</ol>
+<pre>{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Principal": "*",
+    "Action": "s3:GetObject",
+    "Resource": "arn:aws:s3:::তোমার-bucket-নাম/*"
+  }]
+}</pre>
+<div class="q"><b>প্র:</b> Console-এর "Open" দিয়ে ছবি দেখা গেল, কিন্তু Object URL দিয়ে কেন Access Denied?
+<details><summary>উত্তর দেখো</summary>"Open" করলে URL-এর সাথে নিজের account-এর security token যুক্ত থাকে, তাই কাজ করে। Public URL-এ কোনো credential নেই, আর bucket তখন public ছিল না।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> একটা object public করতে কোন দুইটা ধাপ লাগে?
+<details><summary>উত্তর দেখো</summary>(১) Block Public Access বন্ধ করা, (২) public read allow করে Bucket Policy দেওয়া (Resource-এ <code>/*</code> সহ)।</details></div>
+<div class="q"><b>প্র:</b> Resource-এ <code>/*</code> না দিলে কী হয়?
+<details><summary>উত্তর দেখো</summary>Policy শুধু bucket-এর উপর লাগে, ভেতরের object-গুলোর উপর না। ফলে object খোলা যায় না।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ডেমোতে Action-এ <b>"All Actions" (<code>s3:*</code>)</b> আর Principal <code>*</code> দেওয়া হয়েছিল।<br><b>সঠিক:</b> এতে যে কেউ পুরো bucket মুছে ফেলতে বা ফাইল বদলাতে পারে, খুব বিপজ্জনক। Public দেখানোর জন্য শুধু <b><code>s3:GetObject</code></b> দাও, উপরের নমুনার মতো।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t21" class="card"><h2>২১. MCQ অনুশীলন</h2>
+<p>একটা অপশনে ক্লিক করো। সঠিক উত্তর সবুজ হবে, সাথে ব্যাখ্যা দেখাবে।</p>
+<div class="mcq" data-a="2"><p><b>১.</b> Root domain <code>example.com</code>-কে একটা ALB-তে point করাতে কোনটা ব্যবহার করবে?</p><button class="opt">CNAME record</button><button class="opt">MX record</button><button class="opt">Alias record</button><button class="opt">NS record</button><div class="ex">Zone apex-এ CNAME দেওয়া যায় না। Alias দেওয়া যায়, আর AWS resource-এ query ফ্রি।</div></div>
+<div class="mcq" data-a="3"><p><b>২.</b> নিচের কোনটার জন্য Alias record বানানো যায় না?</p><button class="opt">CloudFront distribution</button><button class="opt">S3 website</button><button class="opt">API Gateway</button><button class="opt">EC2 DNS name</button><div class="ex">EC2-এর DNS name হলো Alias-এর একমাত্র উল্লেখযোগ্য ব্যতিক্রম।</div></div>
+<div class="mcq" data-a="1"><p><b>৩.</b> একটা নতুন version-এ মাত্র ১০% ট্রাফিক পাঠিয়ে টেস্ট করতে চাই। কোন routing policy?</p><button class="opt">Latency</button><button class="opt">Weighted</button><button class="opt">Failover</button><button class="opt">Geolocation</button><div class="ex">Weighted দিয়ে record অনুযায়ী ট্রাফিকের অনুপাত ঠিক করা যায়।</div></div>
+<div class="mcq" data-a="0"><p><b>৪.</b> Route 53 health check-এ একটা endpoint কখন healthy ধরা হয়?</p><button class="opt">১৮%-এর বেশি checker healthy বললে</button><button class="opt">৫০%-এর বেশি checker healthy বললে</button><button class="opt">সব checker healthy বললে</button><button class="opt">একটা checker healthy বললেই</button><div class="ex">Route 53-এর নিয়ম: ১৮%-এর বেশি checker healthy বললে endpoint healthy।</div></div>
+<div class="mcq" data-a="2"><p><b>৫.</b> Multi-value answer একবারে সর্বোচ্চ কয়টা healthy record দেয়?</p><button class="opt">4</button><button class="opt">6</button><button class="opt">8</button><button class="opt">10</button><div class="ex">সর্বোচ্চ ৮টা।</div></div>
+<div class="mcq" data-a="1"><p><b>৬.</b> Weighted routing-এ সব record-এর weight 0 হলে কী হয়?</p><button class="opt">কোনো ট্রাফিক যায় না</button><button class="opt">সবগুলোতে সমান ট্রাফিক যায়</button><button class="opt">প্রথম record সব পায়</button><button class="opt">Error দেয়</button><div class="ex">সব 0 হলে সবার মধ্যে সমানভাবে ভাগ হয়।</div></div>
+<div class="mcq" data-a="3"><p><b>৭.</b> Resource-এর দূরত্ব আর bias দেখে ট্রাফিক ভাগ করে কোন policy?</p><button class="opt">Geolocation</button><button class="opt">IP-based</button><button class="opt">Latency</button><button class="opt">Geoproximity</button><div class="ex">Geoproximity = দূরত্ব + bias।</div></div>
+<div class="mcq" data-a="0"><p><b>৮.</b> Elastic Beanstalk-এর খরচ কেমন?</p><button class="opt">Beanstalk ফ্রি, শুধু তৈরি হওয়া resource-এর খরচ</button><button class="opt">প্রতি ঘণ্টায় আলাদা Beanstalk ফি</button><button class="opt">প্রতি deploy-তে ফি</button><button class="opt">সবকিছু ফ্রি</button><div class="ex">Beanstalk নিজে ফ্রি। EC2, ELB ইত্যাদির খরচ দিতে হয়।</div></div>
+<div class="mcq" data-a="2"><p><b>৯.</b> 8 GB-র একটা ফাইল S3-এ আপলোড করতে হবে। কী লাগবে?</p><button class="opt">সাধারণ single PUT</button><button class="opt">S3 Select</button><button class="opt">Multipart Upload (বাধ্যতামূলক)</button><button class="opt">এটা আপলোড করা যাবে না</button><div class="ex">5 GB-এর বেশি হলে multipart বাধ্যতামূলক।</div></div>
+<div class="mcq" data-a="1"><p><b>১০.</b> IAM policy সব S3 allow করছে, কিন্তু bucket policy-তে explicit Deny আছে। ফল?</p><button class="opt">Access পাবে</button><button class="opt">Access পাবে না</button><button class="opt">শুধু read পাবে</button><button class="opt">শুধু root পাবে</button><div class="ex">Explicit Deny সবসময় জেতে।</div></div>
+<div class="mcq" data-a="3"><p><b>১১.</b> অ্যাপ সবচেয়ে দ্রুত চালু করার সেরা উপায়?</p><button class="opt">প্রতিবার সব কিছু হাতে ইনস্টল</button><button class="opt">শুধু User Data</button><button class="opt">শুধু ছোট instance নেওয়া</button><button class="opt">Golden AMI + User Data</button><div class="ex">স্থায়ী জিনিস AMI-তে, dynamic জিনিস User Data-তে।</div></div>
+<div class="mcq" data-a="0"><p><b>১২.</b> Primary ডাউন হলে Secondary-তে ট্রাফিক পাঠাতে কোন policy?</p><button class="opt">Failover</button><button class="opt">Simple</button><button class="opt">Weighted</button><button class="opt">IP-based</button><div class="ex">Failover routing, সাথে Primary-তে health check।</div></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t22" class="card"><h2>২২. Quick Revision Cheat Sheet</h2>
+<ul>
+<li><b>Real exam (SAA-C03):</b> ৬৫ প্রশ্ন, ১৩০ মিনিট। বাসা থেকে দিলে কম্পিউটার লক থাকে, অন্য অ্যাপ খুললেই পরীক্ষা শেষ।</li>
+<li><b>Route 53:</b> Registrar + DNS। Hosted zone <b>$0.50/মাস</b>। Public বনাম Private hosted zone।</li>
+<li><b>Record:</b> A = IPv4, AAAA = IPv6, CNAME = নাম থেকে নাম, NS।</li>
+<li><b>TTL:</b> বেশি = কম খরচ কিন্তু পুরোনো IP থাকে। কম = বেশি খরচ কিন্তু সবসময় নতুন IP।</li>
+<li><b>CNAME:</b> root domain-এ চলে না। <b>Alias:</b> শুধু AWS resource, root-এ চলে, ফ্রি, health check আছে, TTL সেট করা যায় না।</li>
+<li><b>Alias target:</b> ELB, CloudFront, API Gateway, Beanstalk, S3 website, VPC Interface Endpoint, Global Accelerator। <b>EC2 DNS name-এ চলে না।</b></li>
+<li><b>Simple:</b> সব IP দেয়, ক্লায়েন্ট random বেছে নেয়, health check নেই।</li>
+<li><b>Weighted:</b> weight 0–255, ভাগ = weight ÷ মোট। 0 = ট্রাফিক বন্ধ, সব 0 = সমান ভাগ। Health check আছে।</li>
+<li><b>Latency:</b> সবচেয়ে কম latency-র region। VPN দিলে ভুল region দিতে পারে।</li>
+<li><b>Health check:</b> প্রায় ১৫টা checker, interval ৩০s (fast ১০s, বেশি খরচ), threshold ৩, 2xx/3xx = healthy, >১৮% = healthy, body-র প্রথম 5120 byte দেখা যায়। Security Group-এ checker-দের IP allow করো।</li>
+<li><b>Failover:</b> Primary → Secondary, health check বাধ্যতামূলক।</li>
+<li><b>Geolocation:</b> দেশ বা মহাদেশ অনুযায়ী, Default record রাখো।</li>
+<li><b>Geoproximity:</b> দূরত্ব + bias (-99 থেকে +99)। Bias বাড়ালে বেশি ট্রাফিক টানে।</li>
+<li><b>IP-based:</b> CIDR range অনুযায়ী।</li>
+<li><b>Multi-value:</b> শুধু healthy IP দেয়, সর্বোচ্চ <b>৮টা</b>, ELB-এর বিকল্প না।</li>
+<li><b>দ্রুত চালু:</b> Golden AMI + User Data। RDS আর EBS snapshot থেকে restore (EBS lazy load; পুরো গতির জন্য FSR)।</li>
+<li><b>Beanstalk:</b> developer-দের জন্য, Beanstalk ফ্রি, resource-এর খরচ দিতে হয়। Web tier (ELB+ASG+EC2) বনাম Worker tier (SQS+ASG+EC2)।</li>
+<li><b>S3:</b> regional (console global), bucket নাম globally unique, underscore চলে না, key-value, আসল ফোল্ডার নেই।</li>
+<li><b>S3 সাইজ:</b> object সর্বোচ্চ <b>5 TB</b>। Single upload সর্বোচ্চ <b>5 GB</b>। এর বেশি হলে multipart বাধ্যতামূলক, 100 MB-এর বেশিতেই পরামর্শ দেওয়া হয়।</li>
+<li><b>S3 security:</b> IAM policy (user), Bucket policy (resource, cross-account, public), ACL (এখন default-এ বন্ধ)। Explicit Deny সবসময় জেতে।</li>
+<li><b>Public করা:</b> Block Public Access বন্ধ + Bucket policy (<code>s3:GetObject</code>, Resource-এ <code>/*</code>)।</li>
+</ul>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+</div>
+<script>
+document.querySelectorAll('.mcq').forEach(function(m){var o=m.querySelectorAll('.opt');o.forEach(function(b,i){b.onclick=function(){if(m.classList.contains('done'))return;var a=+m.dataset.a;b.classList.add(i===a?'ok':'no');o[a].classList.add('ok');m.classList.add('done');};});});
+</script>
+</body>
+</html>

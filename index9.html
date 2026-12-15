@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS Class 9 — Amazon S3 Deep Dive</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1f2937;--muted:#6b7280;--pri:#2563eb;--blue:#eff6ff;--yel:#fef9c3;--yelb:#eab308;--red:#fee2e2;--redb:#ef4444;--grn:#ecfdf5;--grnb:#10b981}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Hind Siliguri','Noto Sans Bengali','Nirmala UI',Vrinda,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.75;font-size:17px}
+.wrap{max-width:920px;margin:auto;padding:16px}
+header{background:linear-gradient(135deg,#065f46,#059669);color:#fff;padding:26px 20px;border-radius:16px}
+header h1{margin:0 0 6px;font-size:1.55em;line-height:1.4}header p{margin:0;opacity:.9}
+.card{background:var(--card);border-radius:14px;padding:18px 20px;margin:16px 0;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+h2{color:#065f46;border-bottom:2px solid #e5e7eb;padding-bottom:6px;margin-top:0;font-size:1.3em}
+h3{color:#047857;margin:14px 0 6px;font-size:1.08em}
+.box{border-left:5px solid;border-radius:10px;padding:11px 14px;margin:12px 0}
+.idea{background:var(--blue);border-color:var(--pri)}.fix{background:var(--red);border-color:var(--redb)}.note{background:var(--grn);border-color:var(--grnb)}
+.q{background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:10px 14px;margin:10px 0}
+.q.hot{background:var(--yel);border:1px solid #fde047;border-left:5px solid var(--yelb)}
+summary{cursor:pointer;color:var(--pri);font-weight:600;margin-top:4px}
+details[open] summary{margin-bottom:6px}
+table{border-collapse:collapse;width:100%;font-size:.9em;margin:8px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #d1d5db;padding:6px 8px;text-align:left;vertical-align:top}th{background:#d1fae5}
+code{background:#eef2ff;padding:1px 5px;border-radius:4px;font-size:.88em;word-break:break-word}
+pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;overflow-x:auto;font-size:.82em;line-height:1.5}
+.top{display:inline-block;margin-top:10px;font-size:.9em;text-decoration:none;color:var(--muted)}
+.toc ol{padding-left:24px;margin:0}.toc a{color:var(--pri);text-decoration:none}
+.mcq{border:1px solid #e5e7eb;border-radius:10px;padding:10px 14px;margin:12px 0}
+.mcq .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;background:#fff;font:inherit;cursor:pointer}
+.mcq .opt.ok{background:#dcfce7;border-color:#22c55e}.mcq .opt.no{background:#fee2e2;border-color:#ef4444}
+.mcq .ex{display:none;margin-top:6px;font-size:.95em;color:#374151}.mcq.done .ex{display:block}
+@media(max-width:600px){body{font-size:16px}.card{padding:14px}header h1{font-size:1.25em}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+<h1>AWS Class 9 — Amazon S3 Deep Dive</h1>
+<p>Static Website, Versioning, Replication, Storage Class, Lifecycle, Performance, Security ও Encryption</p>
+</header>
+
+<div class="card">
+<div class="box idea"><b>📌 নির্দেশনা:</b> প্রতিটা topic-এ আগে ছোট করে মূল ধারণা, তারপর প্রশ্ন। প্রথমে নিজে উত্তর ভাবো, তারপর "উত্তর দেখো" তে ক্লিক করো।</div>
+<p><b>Legend:</b> 🟨 হলুদ বক্স = পরীক্ষায় আসার সম্ভাবনা বেশি (শিক্ষক নিজে বলেছেন)। 🟥 লাল বক্স = ক্লাসে মুখে বলতে গিয়ে যেটা একটু উল্টাপাল্টা হয়েছিল, তার সঠিক রূপ।</p>
+<div class="box note"><b>📝 পরীক্ষা নিয়ে শিক্ষকের নির্দেশনা:</b>
+<ul style="margin:4px 0">
+<li>Glacier পেজের <b>সব সংখ্যা</b> (retrieval time, minimum duration) "অনেক বেশি ইম্পর্টেন্ট, প্রায়ই এক্সামে আসে"।</li>
+<li>One Zone-IA-এর <b>99.5%</b> availability আর S3 performance-এর <b>3500 / 5500</b> আলাদা করে মনে রাখতে বলেছেন।</li>
+<li>Storage class টেবিলের সব সংখ্যা মুখস্থ করার দরকার নেই, তবে durability (১১টা ৯), One Zone-এর AZ সংখ্যা আর minimum duration মনে রাখো।</li>
+<li>DSSE-KMS (২০২৩ সালের নতুন) এখনো পরীক্ষায় আসে না।</li>
+<li>পরের মঙ্গলবার ক্লাস টেস্ট: Module ১–৫ (১৩১ পেজ পর্যন্ত), ১০টায়। রোজ কিছুটা রিভিশন দিতে আর নোট নিতে বলেছেন।</li>
+</ul></div>
+</div>
+
+<nav class="card toc"><h2>📚 সূচিপত্র</h2><ol>
+<li><a href="#t1">রিভিউ: S3-এর ব্যবহার, Regional বনাম Global View</a></li>
+<li><a href="#t2">S3 Static Website Hosting</a></li>
+<li><a href="#t3">রিভিউ: Bucket, Object, Key, সাইজ</a></li>
+<li><a href="#t4">S3 Versioning</a></li>
+<li><a href="#t5">S3 Replication (CRR/SRR)</a></li>
+<li><a href="#t6">Durability বনাম Availability</a></li>
+<li><a href="#t7">S3 Standard (General Purpose)</a></li>
+<li><a href="#t8">Infrequent Access: Standard-IA ও One Zone-IA</a></li>
+<li><a href="#t9">Glacier Storage Classes</a></li>
+<li><a href="#t10">S3 Intelligent-Tiering</a></li>
+<li><a href="#t11">Storage Class তুলনা টেবিল</a></li>
+<li><a href="#t12">Lifecycle Rules</a></li>
+<li><a href="#t13">Lifecycle Scenario (২টা)</a></li>
+<li><a href="#t14">Storage Class Analysis</a></li>
+<li><a href="#t15">Requester Pays</a></li>
+<li><a href="#t16">Event Notifications ও EventBridge</a></li>
+<li><a href="#t17">S3 Performance (Prefix, Multipart, Transfer Acceleration)</a></li>
+<li><a href="#t18">Read Optimization: Byte-Range Fetch, S3 Select</a></li>
+<li><a href="#t19">S3 Batch Operations</a></li>
+<li><a href="#t20">MFA Delete</a></li>
+<li><a href="#t21">CORS</a></li>
+<li><a href="#t22">S3 Access Logs</a></li>
+<li><a href="#t23">Pre-signed URL</a></li>
+<li><a href="#t24">Glacier Vault Lock ও S3 Object Lock</a></li>
+<li><a href="#t25">S3 Access Points</a></li>
+<li><a href="#t26">Encryption at Rest (SSE-S3, SSE-KMS, SSE-C, Client-side)</a></li>
+<li><a href="#t27">Encryption in Transit</a></li>
+<li><a href="#t28">প্র্যাকটিক্যাল গাইড (ক্লাসের ডেমো)</a></li>
+<li><a href="#t29">MCQ অনুশীলন</a></li>
+<li><a href="#t30">Quick Revision Cheat Sheet</a></li>
+</ol></nav>
+
+<section id="t1" class="card"><h2>১. রিভিউ: S3-এর ব্যবহার, Regional বনাম Global View</h2>
+<div class="box idea"><b>মূল ধারণা:</b> S3 মূলত ব্যাকআপ, বড় ফাইল আর static content (ভিডিও, ছবি) রাখার জন্য। সাথে static website হোস্ট করা যায়। <b>S3 regional সার্ভিস</b>: প্রতিটা bucket একটা region-এ থাকে। কিন্তু S3 dashboard global, সব region-এর bucket একসাথে দেখায়। EC2-তেও একইরকম <b>EC2 Global View</b> আছে।</div>
+<div class="q hot">🟨 <b>প্র:</b> পরীক্ষায় প্রশ্ন এলো "S3 regional নাকি global?" — উত্তর?
+<details><summary>উত্তর দেখো</summary><b>Regional।</b> Bucket নির্দিষ্ট region-এ তৈরি হয়। শুধু dashboard-টা global।</details></div>
+<div class="q"><b>প্র:</b> EC2 Global View দিয়ে কী দেখা যায়?
+<details><summary>উত্তর দেখো</summary>এক পেজে সব region-এর instance, VPC ইত্যাদি। কোন region active, কোথায় কী চলছে — পুরো account-এর একটা global চিত্র।</details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t2" class="card"><h2>২. S3 Static Website Hosting</h2>
+<div class="box idea"><b>মূল ধারণা:</b> একটা <code>index.html</code> আপলোড করে, Properties থেকে <b>Static website hosting</b> চালু করলে S3 একটা website URL দেয়। কিন্তু পাবলিক দেখাতে আরও দুইটা কাজ লাগে: <b>Block Public Access বন্ধ</b> করা আর <b>public read bucket policy</b> দেওয়া। এই URL-এর সাথে Route 53 দিয়ে নিজের ডোমেইন যুক্ত করা যায়।</div>
+<div class="q hot">🟨 <b>প্র:</b> Static hosting চালু করার পরও URL খুললে <b>403 Forbidden / Access Denied</b> আসছে। কেন?
+<details><summary>উত্তর দেখো</summary>Bucket-এ সব এখনো private। (১) Block public access বন্ধ করতে হবে, (২) bucket policy দিয়ে <code>s3:GetObject</code> সবার জন্য allow করতে হবে।</details></div>
+<div class="q"><b>প্র:</b> Hosting চালুর সময় "Index document" ঘরে কী দেবে?
+<details><summary>উত্তর দেখো</summary>Bucket-এর প্রথম লেভেলে থাকা হোম পেজের নাম, যেমন <code>index.html</code>। নাম অন্য হলে (যেমন <code>dipti.html</code>) সেটাই লিখবে।</details></div>
+<div class="q"><b>প্র:</b> Policy-র Resource-এ bucket ARN-এর পরে কী যোগ করতে হয়?
+<details><summary>উত্তর দেখো</summary><code>/*</code>, যাতে bucket-এর ভেতরের সব object-এ নিয়ম লাগে।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ডেমোতে Action-এ "All actions" দেওয়া হয়েছিল, যদিও শিক্ষক নিজেই বলেছেন <code>GetObject</code>-ই যথেষ্ট।<br><b>সঠিক:</b> সবসময় শুধু <b><code>s3:GetObject</code></b> দাও। <code>s3:*</code> দিলে যে কেউ ফাইল মুছতে বা বদলাতে পারবে। আর মনে রেখো, S3 website endpoint শুধু <b>HTTP</b> সাপোর্ট করে। HTTPS চাইলে সামনে CloudFront লাগবে (Class 10)।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t3" class="card"><h2>৩. রিভিউ: Bucket, Object, Key, সাইজ</h2>
+<div class="box idea"><b>মূল ধারণা:</b> Bucket-এর ভেতরে object থাকে। S3-এ আসলে ডিরেক্টরি নেই, শুধু key-value: key = bucket-এর পর ফাইলের নাম পর্যন্ত পুরো path, value = ফাইলের content। একটা object সর্বোচ্চ <b>5 TB</b>, <b>5 GB-এর বেশি</b> হলে multipart upload লাগে।</div>
+<div class="q hot">🟨 <b>প্র:</b> Object-এর সর্বোচ্চ সাইজ কত? কখন multipart বাধ্যতামূলক?
+<details><summary>উত্তর দেখো</summary>সর্বোচ্চ 5 TB। 5 GB-এর বেশি হলে multipart বাধ্যতামূলক।</details></div>
+<div class="q"><b>প্র:</b> Console-এ ফোল্ডার দেখা যায়, তাহলে "ডিরেক্টরি নেই" কেন বলা হয়?
+<details><summary>উত্তর দেখো</summary>ফোল্ডার শুধু বোঝার সুবিধার জন্য দেখানো হয়। ভেতরে সব একটা সমতল জায়গায় key-value আকারে থাকে।</details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t4" class="card"><h2>৪. S3 Versioning</h2>
+<div class="box idea"><b>মূল ধারণা:</b> GitHub-এর মতো: কোড বদলালে পুরোনো commit থেকে যায়, যেকোনো সময় rollback করা যায়। Versioning চালু থাকলে একই নামের ফাইল আবার আপলোড করলে <b>নতুন version</b> তৈরি হয়, পুরোনোটা থেকে যায়। ফাইল delete করলে আসলে মোছে না, শুধু একটা <b>Delete Marker</b> বসে। Versioning <b>bucket লেভেলে</b> চালু হয়।</div>
+<div class="q hot">🟨 <b>প্র:</b> Versioning চালু থাকা অবস্থায় একটা ফাইল delete করলে কী হয়? ফাইল ফেরত পাবে কীভাবে?
+<details><summary>উত্তর দেখো</summary>ফাইল মোছে না, একটা Delete Marker বসে আর ফাইল লুকিয়ে যায়। <b>"Show versions"</b> চালু করে Delete Marker মুছে দিলে ফাইল ফিরে আসে। এভাবে ভুল করে মুছে ফেলা থেকে রক্ষা হয়।</details></div>
+<div class="q"><b>প্র:</b> Versioning চালুর আগে থেকে থাকা ফাইলের version ID কী হয়?
+<details><summary>উত্তর দেখো</summary><b><code>null</code></b>।</details></div>
+<div class="q"><b>প্র:</b> Versioning চালু করে পরে বন্ধ (suspend) করলে পুরোনো version-গুলো কি মুছে যায়?
+<details><summary>উত্তর দেখো</summary>না, পুরোনো version-গুলো থেকে যায়।</details></div>
+<div class="q"><b>প্র:</b> Versioning ছাড়া একই ফাইল বারবার আপলোড করলে কী হয়?
+<details><summary>উত্তর দেখো</summary>প্রতিবার পুরোনোটা মুছে নতুনটা বসে, আগের কোনো version থাকে না।</details></div>
+<div class="q"><b>প্র:</b> Versioning আর কেন দরকার?
+<details><summary>উত্তর দেখো</summary>S3-এর অনেক ফিচার চালু করতে versioning বাধ্যতামূলক: Replication, MFA Delete, Object Lock।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ক্লাসে বলা হয়েছে "প্রথম version সবসময় null থাকে" এবং "নতুন ফাইলও null version থেকে শুরু হবে"।<br><b>সঠিক:</b> শুধু versioning চালুর <b>আগে</b> থেকে থাকা object-এর version ID <code>null</code>। চালুর <b>পরে</b> আপলোড হওয়া নতুন ফাইল প্রথম থেকেই একটা আসল (random string) version ID পায়, null না।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t5" class="card"><h2>৫. S3 Replication (CRR/SRR)</h2>
+<div class="box idea"><b>মূল ধারণা:</b> একটা bucket-এ যা আপলোড হবে, তা নিজে থেকে আরেকটা bucket-এ কপি হবে। <b>CRR</b> = Cross-Region (অন্য region-এ), <b>SRR</b> = Same-Region। অন্য account-এও করা যায়। কপি <b>asynchronous</b> (একটু পরে হয়)।</div>
+<div class="q hot">🟨 <b>প্র:</b> Replication চালু করতে কোন দুইটা জিনিস বাধ্যতামূলক?
+<details><summary>উত্তর দেখো</summary>(১) Source আর destination <b>দুই bucket-এই versioning চালু</b>, (২) S3-কে কপি করার <b>permission (IAM role)</b> দেওয়া।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> Replication চালুর আগে ১০টা ফাইল ছিল। সেগুলো কি কপি হবে? না হলে কী করবে?
+<details><summary>উত্তর দেখো</summary>না, শুধু নতুন ফাইল (১১, ১২, ...) কপি হয়। পুরোনোগুলোর জন্য <b>S3 Batch Replication</b> ব্যবহার করতে হয়।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> Bucket 1 → 2 আর 2 → 3 replication চালু। Bucket 1-এ আপলোড করলে কি Bucket 3-এ যাবে?
+<details><summary>উত্তর দেখো</summary><b>না।</b> Replication-এ <b>chaining নেই</b>। 1 থেকে 2-তে যাবে, 3-এ যাবে না। 3-এ পেতে হলে সরাসরি bucket 2-তে আপলোড করতে হবে (মানুষ বা অ্যাপ দিয়ে)।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ক্লাসে "একটা পলিসি/রাইট পলিসি এটাচ" বলা হয়েছে।<br><b>সঠিক:</b> Replication rule-এ একটা <b>IAM Role</b> দিতে হয়, যার permission দিয়ে S3 পড়ে আর লেখে। এছাড়া delete marker default-ভাবে replicate হয় না (চাইলে চালু করা যায়), আর version ID মুছে দিলে (permanent delete) সেটা কখনো replicate হয় না।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t6" class="card"><h2>৬. Durability বনাম Availability</h2>
+<div class="box idea"><b>মূল ধারণা:</b> <b>Durability</b> = ডেটা হারিয়ে যাবে না, এর নিশ্চয়তা। S3-এর সব storage class-এ <b>99.999999999% (১১টা ৯)</b>। <b>Availability</b> = যখন চাও তখন ব্যবহার করতে পারবে কি না। এটা class ভেদে আলাদা। যেমন S3 Standard 99.99%, মানে বছরে সর্বোচ্চ প্রায় <b>৫৩ মিনিট</b> ব্যবহার করা না-ও যেতে পারে।</div>
+<div class="q hot">🟨 <b>প্র:</b> S3-এর durability কত? সব class-এ কি একই?
+<details><summary>উত্তর দেখো</summary>১১টা ৯ (99.999999999%), একাধিক AZ জুড়ে। সব class-এ একই।</details></div>
+<div class="q"><b>প্র:</b> ১১টা ৯ durability-র বাস্তব মানে কী?
+<details><summary>উত্তর দেখো</summary>১ কোটি (10 million) object রাখলে গড়ে <b>প্রতি ১০,০০০ বছরে একটা</b> object হারানোর আশঙ্কা।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ক্লাসে একবার "১০০ হাজার বছর", আরেকবার "১০,০০০ বছর" বলা হয়েছে।<br><b>সঠিক (AWS-এর লেখা):</b> 10,000,000 object → প্রতি <b>10,000 বছরে</b> গড়ে একটা হারায়।</div>
+<div class="q"><b>প্র:</b> 99.99% availability-র মানে কী?
+<details><summary>উত্তর দেখো</summary>বছরে মোট সর্বোচ্চ প্রায় ৫৩ মিনিট object ব্যবহার করা না-ও যেতে পারে।</details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t7" class="card"><h2>৭. S3 Standard (General Purpose)</h2>
+<div class="box idea"><b>মূল ধারণা:</b> নির্দিষ্ট কোনো বিশেষ কাজ না থাকলে, রোজকার ব্যবহারের ডিফল্ট class। ঘনঘন ব্যবহার হওয়া ডেটার জন্য। Low latency, high throughput, availability 99.99%।</div>
+<div class="q"><b>প্র:</b> S3 Standard-এর ব্যবহার কোথায়?
+<details><summary>উত্তর দেখো</summary>Big data analytics, mobile ও gaming অ্যাপ, content distribution ইত্যাদি।</details></div>
+<div class="q"><b>প্র:</b> "Sustain 2 concurrent facility failures" মানে কী?
+<details><summary>উত্তর দেখো</summary>AWS-এর দুইটা facility একসাথে নষ্ট হলেও ডেটা নিরাপদ থাকে আর ব্যবহার করা যায়।</details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t8" class="card"><h2>৮. Infrequent Access: Standard-IA ও One Zone-IA</h2>
+<div class="box idea"><b>মূল ধারণা:</b> কম ব্যবহার হওয়া ডেটার জন্য। Storage খরচ Standard-এর চেয়ে কম, কিন্তু ডেটা পড়লে (retrieval) চার্জ আছে।
+<table><tr><th></th><th>Standard-IA</th><th>One Zone-IA</th></tr>
+<tr><td>AZ</td><td>৩ বা তার বেশি</td><td><b>মাত্র ১টা</b></td></tr>
+<tr><td>Availability</td><td>99.9%</td><td><b>99.5%</b></td></tr>
+<tr><td>AZ নষ্ট হলে</td><td>ডেটা নিরাপদ</td><td>ডেটা হারিয়ে যেতে পারে</td></tr>
+<tr><td>খরচ</td><td>কম</td><td>আরও কম</td></tr></table></div>
+<div class="q hot">🟨 <b>প্র:</b> One Zone-IA-এর availability কত?
+<details><summary>উত্তর দেখো</summary><b>99.5%।</b> শিক্ষক বলেছেন এই সংখ্যাটা প্রায়ই পরীক্ষায় আসে।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> One Zone-IA কখন ব্যবহার করবে?
+<details><summary>উত্তর দেখো</summary>On-premise ডেটার দ্বিতীয় ব্যাকআপ কপি, অথবা এমন ডেটা যা হারালে আবার বানানো যায় (যেমন thumbnail)।</details></div>
+<div class="q"><b>প্র:</b> One Zone-IA-এর ঝুঁকি কী?
+<details><summary>উত্তর দেখো</summary>ডেটা একটা AZ-এ থাকে। সেই AZ ধ্বংস হলে ডেটা চলে যেতে পারে।</details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t9" class="card"><h2>৯. Glacier Storage Classes</h2>
+<div class="box idea"><b>মূল ধারণা:</b> লম্বা সময় রাখতে হবে কিন্তু প্রায় ব্যবহার হয় না, এমন ডেটার জন্য। যেমন compliance-এর জন্য ১–২ বছর রাখা log। খরচ অনেক কম, তবে ডেটা ফেরত পেতে (retrieval) সময় আর টাকা লাগে।
+<table><tr><th>Class</th><th>Retrieval সময়</th><th>Minimum duration</th></tr>
+<tr><td>Glacier Instant Retrieval</td><td>সাথে সাথে (millisecond)</td><td>90 দিন</td></tr>
+<tr><td>Glacier Flexible Retrieval (আগের নাম "Glacier")</td><td>Expedited: 1–5 মিনিট<br>Standard: 3–5 ঘণ্টা<br>Bulk: 5–12 ঘণ্টা</td><td>90 দিন</td></tr>
+<tr><td>Glacier Deep Archive</td><td>Standard: 12 ঘণ্টা<br>Bulk: 48 ঘণ্টা</td><td>180 দিন</td></tr></table></div>
+<div class="q hot">🟨 <b>প্র:</b> তিন মাসে একবার লাগে, কিন্তু লাগলে সাথে সাথে লাগবে। কোন class?
+<details><summary>উত্তর দেখো</summary>Glacier Instant Retrieval (minimum 90 দিন)।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> Glacier Flexible Retrieval-এর তিনটা retrieval option আর তাদের সময়?
+<details><summary>উত্তর দেখো</summary>Expedited 1–5 মিনিট, Standard 3–5 ঘণ্টা, Bulk 5–12 ঘণ্টা।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> Deep Archive-এর retrieval সময় আর minimum duration?
+<details><summary>উত্তর দেখো</summary>Standard 12 ঘণ্টা, Bulk 48 ঘণ্টা। Minimum <b>180 দিন</b>।</details></div>
+<div class="q"><b>প্র:</b> Bulk দিয়ে log রেখেছ, এক বছর পর দরকার পড়ল। কতক্ষণ অপেক্ষা করতে হবে (Flexible)?
+<details><summary>উত্তর দেখো</summary>5–12 ঘণ্টা।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ক্লাসে বলা হয়েছে Glacier Instant-এ "প্রাইসিং বেশি হবে"।<br><b>সঠিক:</b> Glacier class-গুলোর মধ্যে তুলনা করলে Instant-এর <b>storage খরচ বেশি</b> (Flexible আর Deep Archive-এর চেয়ে)। তবে Standard-IA-এর চেয়ে কম। আর এর <b>retrieval খরচ</b> IA-এর চেয়ে বেশি।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t10" class="card"><h2>১০. S3 Intelligent-Tiering</h2>
+<div class="box idea"><b>মূল ধারণা:</b> কোন ফাইল কত ব্যবহার হচ্ছে, তা দেখে AWS নিজে থেকেই ফাইলকে সস্তা স্তরে (tier) সরায়, যাতে খরচ কম থাকে। <b>Retrieval চার্জ নেই।</b> প্রতি object একটা ছোট মাসিক monitoring ফি আছে।<br>
+• Frequent Access (ডিফল্ট)<br>• ৩০ দিন ব্যবহার না হলে → Infrequent Access<br>• ৯০ দিন → Archive Instant Access<br>• (ঐচ্ছিক, সেট করতে হয়) ৯০–৭০০+ দিন → Archive Access<br>• (ঐচ্ছিক) ১৮০–৭০০+ দিন → Deep Archive Access</div>
+<div class="q hot">🟨 <b>প্র:</b> ডেটা কবে কতটা ব্যবহার হবে জানা নেই, তবু খরচ কম রাখতে চাই। কোন class?
+<details><summary>উত্তর দেখো</summary>S3 Intelligent-Tiering।</details></div>
+<div class="q"><b>প্র:</b> Intelligent-Tiering-এ retrieval চার্জ আছে?
+<details><summary>উত্তর দেখো</summary>না। শুধু ছোট monitoring ও automation ফি।</details></div>
+<div class="q"><b>প্র:</b> ৩০ ও ৯০ দিন ব্যবহার না হলে ফাইল কোথায় যায়?
+<details><summary>উত্তর দেখো</summary>৩০ দিন → Infrequent Access tier। ৯০ দিন → Archive Instant Access tier।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ক্লাসে বলা হয়েছে ডিফল্ট-এ "S3 Standard-এ চলে যাবে", আর Intelligent-Tiering ফাইলকে One Zone বা Glacier-এ পাঠায়।<br><b>সঠিক:</b> Intelligent-Tiering নিজেই একটা আলাদা storage class। ফাইল এর <b>নিজের ভেতরের tier</b>-গুলোর মধ্যে (Frequent, Infrequent, Archive Instant ইত্যাদি) সরে। কখনো One Zone-IA বা আলাদা Glacier class-এ যায় না। নিজের মতো নিয়ম বানাতে চাইলে Lifecycle Rule লাগবে।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t11" class="card"><h2>১১. Storage Class তুলনা টেবিল</h2>
+<div class="box idea"><b>মূল ধারণা:</b>
+<table><tr><th>Class</th><th>Durability</th><th>Availability</th><th>AZ</th><th>Min duration</th></tr>
+<tr><td>Standard</td><td>১১টা ৯</td><td>99.99%</td><td>≥3</td><td>নেই</td></tr>
+<tr><td>Intelligent-Tiering</td><td>১১টা ৯</td><td>99.9%</td><td>≥3</td><td>নেই</td></tr>
+<tr><td>Standard-IA</td><td>১১টা ৯</td><td>99.9%</td><td>≥3</td><td>30 দিন</td></tr>
+<tr><td>One Zone-IA</td><td>১১টা ৯</td><td><b>99.5%</b></td><td><b>1</b></td><td>30 দিন</td></tr>
+<tr><td>Glacier Instant</td><td>১১টা ৯</td><td>99.9%</td><td>≥3</td><td>90 দিন</td></tr>
+<tr><td>Glacier Flexible</td><td>১১টা ৯</td><td>99.99%</td><td>≥3</td><td>90 দিন</td></tr>
+<tr><td>Deep Archive</td><td>১১টা ৯</td><td>99.99%</td><td>≥3</td><td>180 দিন</td></tr></table></div>
+<div class="q hot">🟨 <b>প্র:</b> কোন class একটা মাত্র AZ-এ থাকে?
+<details><summary>উত্তর দেখো</summary>One Zone-IA।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> Standard-IA আর One Zone-IA-এর minimum storage duration কত?
+<details><summary>উত্তর দেখো</summary>30 দিন।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ট্রান্সক্রিপ্টে IA class-গুলোর জন্য "23 দিন" এসেছে, আর বলা হয়েছে সব class-এর availability "99.9%"।<br><b>সঠিক:</b> Standard-IA আর One Zone-IA-এর minimum <b>30 দিন</b>। Availability সবার এক না: Standard 99.99%, One Zone-IA 99.5%, বাকিগুলোর মান উপরের টেবিলে আছে।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t12" class="card"><h2>১২. Lifecycle Rules</h2>
+<div class="box idea"><b>মূল ধারণা:</b> নিজের বানানো নিয়মে ফাইল এক class থেকে আরেক class-এ সরানো বা মুছে ফেলা।<br>
+• <b>Transition actions</b>: যেমন তৈরির ৬০ দিন পর Standard-IA-তে, ৬ মাস পর Glacier-এ।<br>
+• <b>Expiration actions</b>: যেমন ৩৬৫ দিন পর log মুছে ফেলা, পুরোনো version মুছে ফেলা (শুধু শেষ ৫টা রাখা), অসম্পূর্ণ multipart upload মুছে ফেলা।<br>
+নিয়ম পুরো bucket-এ, একটা নির্দিষ্ট prefix-এ (<code>mybucket/mp3/*</code>), বা object tag দিয়ে (<code>Department: Finance</code>) দেওয়া যায়।</div>
+<div class="q hot">🟨 <b>প্র:</b> Lifecycle-এ কোন দুই ধরনের action আছে?
+<details><summary>উত্তর দেখো</summary>Transition (class বদলানো) আর Expiration (মুছে ফেলা)।</details></div>
+<div class="q"><b>প্র:</b> ঠিকমতো আপলোড না হওয়া multipart অংশগুলো কীভাবে পরিষ্কার করবে?
+<details><summary>উত্তর দেখো</summary>Expiration action দিয়ে incomplete multipart upload মুছে দাও।</details></div>
+<div class="q"><b>প্র:</b> শুধু Finance বিভাগের ফাইলে নিয়ম লাগাতে চাই। কীভাবে?
+<details><summary>উত্তর দেখো</summary>Object tag (<code>Department=Finance</code>) দিয়ে rule filter করো।</details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t13" class="card"><h2>১৩. Lifecycle Scenario (২টা)</h2>
+<div class="box idea"><b>মূল ধারণা:</b> প্রশ্নে লেখা চাহিদা দেখে ঠিক করো: কোন class, কত দিন পর transition, কখন expire।</div>
+<div class="q hot">🟨 <b>Scenario ১:</b> অ্যাপে ইউজার profile photo আপলোড করে, সেগুলো থেকে thumbnail বানানো হয়। Thumbnail সহজেই আবার বানানো যায়, ৬০ দিন রাখলেই চলবে। মূল ছবি ৬০ দিন পর্যন্ত সাথে সাথে পাওয়া যেতে হবে, এরপর ৬ ঘণ্টা অপেক্ষা করা যায়। কীভাবে ডিজাইন করবে?
+<details><summary>উত্তর দেখো</summary>মূল ছবি: <b>S3 Standard</b>-এ রাখো (গুরুত্বপূর্ণ, তাই One Zone না)। Lifecycle দিয়ে <b>৬০ দিন পর Glacier</b>-এ পাঠাও (Flexible Standard retrieval 3–5 ঘণ্টা, ৬ ঘণ্টার মধ্যে)।<br>Thumbnail: <b>One Zone-IA</b>-তে রাখো (সস্তা, আবার বানানো যায়), <b>৬০ দিন পর expire</b>।</details></div>
+<div class="q hot">🟨 <b>Scenario ২:</b> কোম্পানির নিয়ম: মুছে ফেলা object ৩০ দিন পর্যন্ত সাথে সাথে ফেরত আনা যাবে। এরপর ৩৬৫ দিন পর্যন্ত ৪৮ ঘণ্টার মধ্যে ফেরত আনা যাবে। কী করবে?
+<details><summary>উত্তর দেখো</summary>১) <b>Versioning চালু</b> করো, যাতে মুছলে শুধু delete marker বসে আর ফাইল সাথে সাথে ফেরত আনা যায়।<br>২) Lifecycle দিয়ে <b>noncurrent version</b> (মুছে ফেলা বা পুরোনো version) <b>৩০ দিন পর Glacier Deep Archive</b>-এ পাঠাও (Bulk retrieval সর্বোচ্চ ৪৮ ঘণ্টা)।<br>৩) চাইলে ৩৬৫ দিন পর সেগুলো expire করো।</details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t14" class="card"><h2>১৪. Storage Class Analysis</h2>
+<div class="box idea"><b>মূল ধারণা:</b> কত দিন পর ফাইল কোন class-এ সরানো উচিত, সেটা ঠিক করতে সাহায্য করে। প্রতিদিন রিপোর্ট দেয়: ফাইল কত ঘনঘন ব্যবহার হচ্ছে, কোন class-এ রাখলে সস্তা হতো। <b>শুধু Standard আর Standard-IA-এর জন্য</b> কাজ করে। One Zone-IA আর Glacier-এ কাজ করে না।</div>
+<div class="q hot">🟨 <b>প্র:</b> Storage Class Analysis কোন class-গুলোর জন্য পরামর্শ দেয়?
+<details><summary>উত্তর দেখো</summary>শুধু Standard আর Standard-IA।</details></div>
+<div class="q"><b>প্র:</b> এর কাজ এক কথায়?
+<details><summary>উত্তর দেখো</summary>Lifecycle rule কেমন হওয়া উচিত (কত দিন পর transition), তা ঠিক করার তথ্য দেওয়া।</details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t15" class="card"><h2>১৫. Requester Pays</h2>
+<div class="box idea"><b>মূল ধারণা:</b> সাধারণত bucket owner-ই storage আর ডাউনলোডের network খরচ দুটোই দেয়। <b>Requester Pays</b> চালু করলে যে ডাউনলোড করে, network খরচ সে দেয়। Owner শুধু storage খরচ দেয়।</div>
+<div class="q hot">🟨 <b>প্র:</b> Requester Pays কাজ করতে requester-এর কী শর্ত?
+<details><summary>উত্তর দেখো</summary>তাকে অবশ্যই <b>AWS-এ authenticated</b> হতে হবে (anonymous না), যাতে খরচ তার account-এ যোগ হয়। Cross-account শেয়ারিং-এ এটা ব্যবহার হয়।</details></div>
+<div class="q"><b>প্র:</b> শিক্ষকের উদাহরণ: bucket public, আর USA থেকে কেউ ডাউনলোড করছে। সমস্যা কী?
+<details><summary>উত্তর দেখো</summary>Cross-region ডাউনলোডে owner-এর আরও বেশি network খরচ হয়। Requester Pays দিলে সেই খরচ ডাউনলোডকারীর ঘাড়ে যায়।</details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t16" class="card"><h2>১৬. Event Notifications ও EventBridge</h2>
+<div class="box idea"><b>মূল ধারণা:</b> S3-এ কোনো ঘটনা ঘটলে (object create, delete, restore ইত্যাদি) আরেকটা সার্ভিসকে জানানো যায়। Target হতে পারে <b>SNS</b> (ইমেইল বা মেসেজ পাঠাতে), <b>SQS</b> (queue), <b>Lambda</b> (কোড চালাতে)। আর <b>EventBridge</b>-এ পাঠালে ১৮টার বেশি AWS সার্ভিসে যাওয়া যায়।</div>
+<div class="q"><b>প্র:</b> কেউ S3 থেকে কিছু মুছলে ফোনে মেসেজ বা ইমেইল চাই। কী করবে?
+<details><summary>উত্তর দেখো</summary>Event notification চালু করে <b>SNS topic</b> ট্রিগার করো। SNS-এ ইমেইল বা ফোন নম্বর subscribe করা থাকবে।</details></div>
+<div class="q"><b>প্র:</b> প্রতি ১০ সেকেন্ডে হাজার হাজার event আসছে। কোনটা ভালো?
+<details><summary>উত্তর দেখো</summary><b>SQS</b>। সব message queue-তে জমা থাকে, অ্যাপ সেখান থেকে টেনে নেয়।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> নতুন <code>.jpg</code> আপলোড হলেই thumbnail বানিয়ে আরেক bucket-এ রাখতে হবে। কী করবে?
+<details><summary>উত্তর দেখো</summary>Event notification (suffix filter <code>.jpg</code>) দিয়ে <b>Lambda</b> ট্রিগার করো। Lambda thumbnail বানিয়ে অন্য bucket-এ রাখবে। Lambda চললেই শুধু খরচ, বন্ধ থাকলে খরচ নেই। (Delete হলে Slack webhook-এ মেসেজ পাঠানোও এভাবে করা যায়।)</details></div>
+<div class="q hot">🟨 <b>প্র:</b> Event পাঠাতে permission কোথায় দিতে হয়?
+<details><summary>উত্তর দেখো</summary>Target-এর গায়ে <b>resource (access) policy</b> দিয়ে: SNS resource policy, SQS resource policy, Lambda resource policy। প্রতিটায় লেখা থাকে "এই bucket থেকে notification নিতে পারবে"।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> S3-এর সাথে EventBridge ব্যবহারের সুবিধা কী?
+<details><summary>উত্তর দেখো</summary>১৮টার বেশি AWS সার্ভিসে পাঠানো যায়। নাম, সাইজ, metadata দিয়ে advanced filtering-এর rule লেখা যায়। ব্যর্থ হলে <b>retry</b> করে, ফলে delivery নির্ভরযোগ্য হয় (আর্কাইভ ও replay-ও করা যায়)।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ট্রান্সক্রিপ্টে আছে "এসএমএস টপিক" আর "সেন্ট্রাল কিউ সার্ভিস"।<br><b>সঠিক:</b> <b>SNS = Simple Notification Service</b>, <b>SQS = Simple Queue Service</b>।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t17" class="card"><h2>১৭. S3 Performance (Prefix, Multipart, Transfer Acceleration)</h2>
+<div class="box idea"><b>মূল ধারণা:</b> S3 <b>প্রতিটা prefix-এ প্রতি সেকেন্ডে</b> 3,500 PUT/COPY/POST/DELETE আর 5,500 GET/HEAD সামলাতে পারে। Prefix কয়টা হবে, তার কোনো সীমা নেই।<br>
+Prefix = bucket আর ফাইলের নামের মাঝের অংশ। যেমন <code>bucket/folder1/sub1/file</code> → prefix <code>/folder1/sub1/</code>।<br>
+আপলোড দ্রুত করার দুইটা উপায়: <b>Multipart Upload</b> আর <b>Transfer Acceleration</b>।</div>
+<div class="q hot">🟨 <b>প্র:</b> প্রতি prefix-এ প্রতি সেকেন্ডে কয়টা request?
+<details><summary>উত্তর দেখো</summary><b>3,500</b> PUT/COPY/POST/DELETE, <b>5,500</b> GET/HEAD।</details></div>
+<div class="q"><b>প্র:</b> বেশি performance চাইলে কী করবে?
+<details><summary>উত্তর দেখো</summary>ডেটা একাধিক prefix-এ ছড়িয়ে দাও। প্রতিটা prefix নিজের হিসেবে এই সীমা পায়।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> Multipart upload কখন পরামর্শ দেওয়া হয়, কখন বাধ্যতামূলক?
+<details><summary>উত্তর দেখো</summary>১০০ MB-এর বেশি হলে পরামর্শ দেওয়া হয়। ৫ GB-এর বেশি হলে বাধ্যতামূলক। ফাইল ছোট অংশে ভাগ হয়ে একসাথে আপলোড হয়।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> USA থেকে Australia-র bucket-এ বড় ফাইল দ্রুত আপলোড করতে কী ব্যবহার করবে?
+<details><summary>উত্তর দেখো</summary><b>S3 Transfer Acceleration।</b> ফাইল ইন্টারনেট দিয়ে কাছের (USA-র) <b>edge location</b>-এ যায়। সেখান থেকে AWS-এর private network দিয়ে Australia-র bucket-এ যায়, যা অনেক দ্রুত। শিক্ষকের উপমা: অফিসের private network-এ SCP দিয়ে ফাইল পাঠালে যেমন দ্রুত যায়।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> শিক্ষক নিজেই একবার ভুল বলে ঠিক করেছেন।<br><b>সঠিক:</b> ফাইল আগে ইন্টারনেট দিয়ে <b>edge location</b>-এ আপলোড হয়। edge থেকে bucket পর্যন্ত অংশটা AWS-এর private network-এ যায়।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t18" class="card"><h2>১৮. Read Optimization: Byte-Range Fetch, S3 Select</h2>
+<div class="box idea"><b>মূল ধারণা:</b> <b>Byte-Range Fetch</b>: পুরো ফাইল না নামিয়ে নির্দিষ্ট অংশ (যেমন প্রথম ১০০ byte বা header) নামানো। <b>S3 Select / Glacier Select</b>: S3-এর সার্ভারেই SQL-এর মতো query চালিয়ে শুধু দরকারি row/column ফেরত আনা।</div>
+<div class="q"><b>প্র:</b> 10 GB-এর একটা CSV থেকে শুধু header দরকার। কী করবে?
+<details><summary>উত্তর দেখো</summary>Byte-range fetch দিয়ে শুধু header-এর byte range নামাও। দ্রুত হয়, কম ডেটা ট্রান্সফার, কম খরচ।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> S3 Select-এর সুবিধা কী?
+<details><summary>উত্তর দেখো</summary>আগে অ্যাপ পুরো ফাইল নামিয়ে নিজে খুঁজত: network খরচ বেশি, অ্যাপের CPU-ও খরচ হতো। S3 Select-এ filtering S3-এর দিকেই হয়, শুধু ফল আসে, তাই দ্রুত আর সস্তা। ফাইল Glacier-এ থাকলে <b>Glacier Select</b>।</details></div>
+<div class="box fix">🟥 <b>সংশোধন (AWS-এর বর্তমান অবস্থা):</b> জুলাই ২০২৪ থেকে AWS <b>S3 Select নতুন গ্রাহকদের জন্য বন্ধ</b> করেছে। এর জায়গায় <b>Amazon Athena</b> বা অ্যাপের ভেতরে filtering ব্যবহারের পরামর্শ দেয়। পুরোনো পরীক্ষার প্রশ্নে S3 Select উত্তর হিসেবে আসতে পারে, তাই ধারণাটা জেনে রাখো।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t19" class="card"><h2>১৯. S3 Batch Operations</h2>
+<div class="box idea"><b>মূল ধারণা:</b> লাখ লাখ object-এ একসাথে একই কাজ: metadata বা property বদলানো, অন্য bucket বা account-এ কপি, encrypt বা decrypt, tag বদলানো, Glacier থেকে restore, Lambda চালানো। হাতে ক্লিক করা বা নিজের script লেখার চেয়ে ভালো, কারণ Batch Operations নিজেই <b>retry করে, progress দেখায়, শেষ হলে notification ও report দেয়</b>।</div>
+<div class="q hot">🟨 <b>প্র:</b> অনেক object একসাথে encrypt করতে বা tag যোগ করতে সবচেয়ে ভালো উপায়?
+<details><summary>উত্তর দেখো</summary>S3 Batch Operations।</details></div>
+<div class="q"><b>প্র:</b> নিজে script লিখলে সমস্যা কী?
+<details><summary>উত্তর দেখো</summary>Script শেখা আর লেখার সময় লাগে। ব্যর্থ হলে retry, progress দেখা, report বানানো — সব নিজেকে করতে হয়।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ক্লাসে উদাহরণ ছিল "৩০০টা bucket encrypt করা"।<br><b>সঠিক:</b> Batch Operations <b>object</b>-এর উপর কাজ করে, bucket-এর উপর না। Object-এর তালিকা সাধারণত <b>S3 Inventory</b> থেকে আসে। পুরো bucket-এর default encryption বদলাতে bucket setting বদলাতে হয়।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t20" class="card"><h2>২০. MFA Delete</h2>
+<div class="box idea"><b>মূল ধারণা:</b> গুরুত্বপূর্ণ কাজের আগে MFA কোড (ফোনের অ্যাপ বা hardware device) চাইবে।<br>
+MFA লাগে: object version <b>স্থায়ীভাবে মুছতে</b>, <b>versioning suspend</b> করতে।<br>
+MFA লাগে না: versioning চালু করতে, মুছে ফেলা version-এর তালিকা দেখতে।</div>
+<div class="q hot">🟨 <b>প্র:</b> কোন দুই কাজে MFA লাগে?
+<details><summary>উত্তর দেখো</summary>Version স্থায়ীভাবে মুছতে আর versioning suspend করতে।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> MFA Delete-এর পূর্বশর্ত কী? কে চালু বা বন্ধ করতে পারে?
+<details><summary>উত্তর দেখো</summary>Versioning চালু থাকতে হবে। শুধু <b>root account</b> চালু বা বন্ধ করতে পারে।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ক্লাসে বলা হয়েছে "bucket owner বা root account"।<br><b>সঠিক:</b> শুধু <b>bucket owner-এর root account</b> পারে, সাধারণ IAM user পারে না (admin হলেও না)। আর এটা console থেকে চালু করা যায় না, <b>AWS CLI/API</b> দিয়ে করতে হয়।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t21" class="card"><h2>২১. CORS (Cross-Origin Resource Sharing)</h2>
+<div class="box idea"><b>মূল ধারণা:</b> <b>Origin</b> = protocol + host (domain) + port। তিনটা মিললে same origin, যেমন <code>https://test.com/app1</code> আর <code>https://test.com/app2</code>। একটাও না মিললে cross origin, যেমন <code>https://test.com</code> বনাম <code>https://server.com</code>।<br>
+এক bucket-এর পেজ আরেক bucket থেকে ছবি আনতে চাইলে, ছবির bucket-এ <b>CORS চালু</b> করে প্রথম bucket-এর origin allow করতে হয়। নইলে ব্রাউজার আটকে দেয়।</div>
+<div class="q hot">🟨 <b>প্র:</b> <code>my-bucket</code>-এর <code>index.html</code> পেজ <code>images-bucket</code> থেকে ছবি আনছে, কিন্তু ছবি দেখাচ্ছে না। কেন, আর কী করবে?
+<details><summary>উত্তর দেখো</summary>দুইটা আলাদা domain, তাই cross origin। Image bucket বলছে "এই origin-কে চিনি না"। <b><code>images-bucket</code>-এ CORS চালু</b> করে <code>my-bucket</code>-এর website URL-কে allowed origin দাও। তখন response-এ <code>Access-Control-Allow-Origin</code> header আসবে।</details></div>
+<div class="q"><b>প্র:</b> Origin কোন তিনটা জিনিস দিয়ে তৈরি?
+<details><summary>উত্তর দেখো</summary>Protocol (http/https), host বা domain, port (80, 443 ইত্যাদি)।</details></div>
+<div class="q"><b>প্র:</b> <code>*</code> দিলে কী হয়?
+<details><summary>উত্তর দেখো</summary>যেকোনো origin থেকে আসা request গ্রহণ হয়। সহজ, কিন্তু নির্দিষ্ট origin দেওয়া বেশি নিরাপদ।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ক্লাসে বলা হয়েছে bucket-এ "একটা header এড করে দিতে হবে"।<br><b>সঠিক:</b> Header হাতে যোগ করা হয় না। Bucket-এর <b>Permissions → CORS configuration</b>-এ JSON rule লেখা হয় (AllowedOrigins, AllowedMethods, AllowedHeaders)। S3 তখন নিজে থেকে response-এ <code>Access-Control-Allow-Origin</code> header পাঠায়।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t22" class="card"><h2>২২. S3 Access Logs</h2>
+<div class="box idea"><b>মূল ধারণা:</b> Audit-এর জন্য: bucket-এ যত request আসে (create, read, update, delete), তার log <b>আরেকটা bucket</b>-এ জমা হয়। দুইটা bucket <b>একই region-এ</b> হতে হবে।</div>
+<div class="q hot">🟨 <b>প্র:</b> Log কেন একই bucket-এ রাখা যাবে না?
+<details><summary>উত্তর দেখো</summary>অসীম loop তৈরি হয়। <code>a.txt</code> তৈরি হলে log লেখা হলো, সেই log ফাইলও একটা নতুন object, তারও log লেখা হবে, এভাবে চলতেই থাকবে। খরচ বাড়তে বাড়তে ব্যাংক অ্যাকাউন্ট খালি হয়ে যাবে।</details></div>
+<div class="q"><b>প্র:</b> Log bucket কোথায় থাকতে হবে?
+<details><summary>উত্তর দেখো</summary>Source bucket-এর একই region-এ, তবে আলাদা bucket।</details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t23" class="card"><h2>২৩. Pre-signed URL</h2>
+<div class="box idea"><b>মূল ধারণা:</b> একটা URL, যার ভেতরে credential বসানো থাকে। নির্দিষ্ট সময় পর্যন্ত একটা private object ডাউনলোড বা আপলোড করতে দেয়। URL যে বানায়, তার <b>permission URL উত্তরাধিকার সূত্রে পায়</b>। শিক্ষকের উদাহরণ: ওয়েবসাইটে resume আপলোড, আর subscribe করলে ৩০ দিন মুভি দেখা।</div>
+<div class="q hot">🟨 <b>প্র:</b> Console থেকে বানালে মেয়াদ কত?
+<details><summary>উত্তর দেখো</summary>১ মিনিট থেকে সর্বোচ্চ ১২ ঘণ্টা।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> CLI বা SDK দিয়ে বানালে default আর সর্বোচ্চ মেয়াদ?
+<details><summary>উত্তর দেখো</summary>Default <b>3600 সেকেন্ড</b> (১ ঘণ্টা), সর্বোচ্চ <b>168 ঘণ্টা</b> (৭ দিন)।</details></div>
+<div class="q"><b>প্র:</b> URL-টা কার permission পায়?
+<details><summary>উত্তর দেখো</summary>যে user বা role URL বানিয়েছে, তার।</details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t24" class="card"><h2>২৪. Glacier Vault Lock ও S3 Object Lock</h2>
+<div class="box idea"><b>মূল ধারণা:</b> দুটোই <b>WORM</b> (Write Once Read Many) মডেল: একবার লেখা, বহুবার পড়া, বদলানো বা মোছা যাবে না।<br>
+<b>Glacier Vault Lock:</b> vault-এ lock policy বানিয়ে সেই policy-কেই lock করে দেওয়া। এরপর policy আর বদলানো বা মোছা যায় না।<br>
+<b>S3 Object Lock:</b> versioning লাগে। দুইটা mode:
+<table><tr><th>Mode</th><th>কে মুছতে বা বদলাতে পারে</th></tr>
+<tr><td>Compliance</td><td>কেউ না, <b>root user-ও না</b>। Retention period কমানো যায় না।</td></tr>
+<tr><td>Governance</td><td>শুধু বিশেষ permission থাকা user</td></tr></table>
+<b>Retention period</b> বাড়ানো যায়, কমানো যায় না (compliance-এ)। <b>Legal Hold</b>: সময়সীমা ছাড়া অনির্দিষ্টকাল সুরক্ষা। শুধু <code>s3:PutObjectLegalHold</code> permission থাকা user তুলতে পারে।</div>
+<div class="q hot">🟨 <b>প্র:</b> Root user-ও যাতে কিছু মুছতে না পারে, এমন lock চাই। কোন mode?
+<details><summary>উত্তর দেখো</summary>Object Lock-এর <b>Compliance mode</b>।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> Compliance আর Governance-এর পার্থক্য কী?
+<details><summary>উত্তর দেখো</summary>Compliance-এ কেউ মুছতে বা বদলাতে পারে না, retention কমানোও যায় না। Governance-এ বিশেষ permission থাকা user পারে।</details></div>
+<div class="q"><b>প্র:</b> মামলার জন্য অনির্দিষ্টকাল ফাইল রাখতে চাই। কী ব্যবহার করবে?
+<details><summary>উত্তর দেখো</summary>Legal Hold।</details></div>
+<div class="q"><b>প্র:</b> Object Lock-এর পূর্বশর্ত কী?
+<details><summary>উত্তর দেখো</summary>Versioning চালু থাকতে হবে।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ক্লাসে প্রথমে "তিনটা mode" বলা হয়েছে, আর সারাংশে "রিটেনশন মোড থাকলে স্পেশাল পারমিশন" বলা হয়েছে।<br><b>সঠিক:</b> Mode <b>দুইটা</b>: Compliance আর Governance। বিশেষ permission (<code>s3:BypassGovernanceRetention</code>) লাগে <b>Governance mode</b>-এ। "Retention" কোনো mode না, এটা সময়সীমা।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t25" class="card"><h2>২৫. S3 Access Points</h2>
+<div class="box idea"><b>মূল ধারণা:</b> একটা bucket-এ Finance, Sales, Legal তিনটা টিমের আলাদা prefix বা ফোল্ডার আছে। প্রতিটা টিম শুধু নিজের ফোল্ডারে যেতে পারবে। একটা বিশাল bucket policy লেখা জটিল। তার বদলে <b>প্রতিটা prefix-এর জন্য একটা Access Point</b> বানাও, প্রতিটার নিজের policy থাকবে, আর সেটা সেই টিমকে দাও।</div>
+<div class="q hot">🟨 <b>প্র:</b> একটা bucket-এর আলাদা prefix-এ আলাদা টিমকে সহজে permission দিতে চাই। কী ব্যবহার করবে?
+<details><summary>উত্তর দেখো</summary><b>S3 Access Points।</b></details></div>
+<div class="q"><b>প্র:</b> বড় একটা IAM বা bucket policy দিয়ে করার সমস্যা কী?
+<details><summary>উত্তর দেখো</summary>খুব জটিল হয়ে যায়, সামলানো কঠিন।</details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t26" class="card"><h2>২৬. Encryption at Rest (SSE-S3, SSE-KMS, SSE-C, Client-side)</h2>
+<div class="box idea"><b>মূল ধারণা:</b> S3 object encrypt করার ৫টা উপায়। Server-side ৪টা, client-side ১টা।
+<table><tr><th>পদ্ধতি</th><th>Key কে সামলায়</th><th>Header / বিশেষ শর্ত</th></tr>
+<tr><td><b>SSE-S3</b></td><td>পুরোটাই AWS (AES-256)</td><td><code>x-amz-server-side-encryption: AES256</code>। <b>Default-ভাবে চালু</b></td></tr>
+<tr><td><b>SSE-KMS</b></td><td>KMS-এ key। নিজে বানানো, rotate আর audit (কে ব্যবহার করল) করা যায়</td><td><code>x-amz-server-side-encryption: aws:kms</code></td></tr>
+<tr><td><b>DSSE-KMS</b></td><td>KMS দিয়ে দুই স্তরের encryption (২০২৩)</td><td>এখনো পরীক্ষায় আসে না</td></tr>
+<tr><td><b>SSE-C</b></td><td>Key তুমি দাও, encrypt করে AWS। AWS key জমা রাখে না।</td><td><b>HTTPS বাধ্যতামূলক</b></td></tr>
+<tr><td><b>Client-side</b></td><td>পাঠানোর আগে নিজে encrypt, নামানোর পরে নিজে decrypt</td><td>—</td></tr></table></div>
+<div class="q hot">🟨 <b>প্র:</b> Key-এর rotation আর ব্যবহার audit করতে চাই। কোনটা?
+<details><summary>উত্তর দেখো</summary>SSE-KMS।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> Key নিজে দিতে চাই, কিন্তু encryption AWS করবে। কোনটা, আর কী শর্ত?
+<details><summary>উত্তর দেখো</summary>SSE-C। <b>HTTPS অবশ্যই</b> লাগবে, যাতে key পথে চুরি না হয়। AWS key জমা রাখে না।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> কোন encryption default-ভাবে চালু থাকে?
+<details><summary>উত্তর দেখো</summary>SSE-S3 (Amazon S3 managed keys)।</details></div>
+<div class="q"><b>প্র:</b> AWS-কে একদম বিশ্বাস না করলে কোনটা?
+<details><summary>উত্তর দেখো</summary>Client-side encryption।</details></div>
+<div class="box note"><b>বাড়তি তথ্য:</b> SSE-KMS ব্যবহারে প্রতিটা আপলোড বা ডাউনলোডে KMS API call হয়। বেশি traffic-এ KMS-এর request সীমায় (quota) পৌঁছে যেতে পারে। <b>S3 Bucket Key</b> চালু করলে এই call আর খরচ অনেক কমে।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t27" class="card"><h2>২৭. Encryption in Transit</h2>
+<div class="box idea"><b>মূল ধারণা:</b> Encryption at rest = S3-এ জমা থাকা ডেটা encrypted। Encryption in transit (in flight / SSL / TLS) = পাঠানোর পথে ডেটা নিরাপদ। S3 দুইটা endpoint দেয়: <b>HTTP</b> আর <b>HTTPS</b>। HTTPS ব্যবহারই পরামর্শ দেওয়া হয়।</div>
+<div class="q hot">🟨 <b>প্র:</b> কোন ক্ষেত্রে HTTPS বাধ্যতামূলক?
+<details><summary>উত্তর দেখো</summary>SSE-C ব্যবহার করলে।</details></div>
+<div class="q"><b>প্র:</b> সবাইকে শুধু HTTPS ব্যবহার করতে বাধ্য করতে চাই। কীভাবে?
+<details><summary>উত্তর দেখো</summary>Bucket policy-তে condition দাও: <code>"aws:SecureTransport": "false"</code> হলে <b>Deny</b>।</details></div>
+<div class="box note"><b>কোর্সের অগ্রগতি:</b> এই ক্লাস পর্যন্ত কোর্সের প্রায় <b>৪০%</b> শেষ। শিক্ষক ধৈর্য রাখতে, রোজ রিভিশন দিতে আর নোট নিতে বলেছেন। ছাত্ররা বলেছিল ক্লাসটা বেশি থিওরি-নির্ভর। শিক্ষকের উত্তর: পরের Jenkins কোর্স এত থিওরিটিক্যাল হবে না।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t28" class="card"><h2>২৮. প্র্যাকটিক্যাল গাইড (ক্লাসের ডেমো)</h2>
+<div class="box idea"><b>মূল ধারণা:</b> ক্লাসে দুইটা ডেমো হয়েছে: (ক) S3 static website, (খ) Versioning আর Delete Marker। নিজে করে দেখো, শেষে bucket খালি করে মুছে ফেলো।</div>
+<h3>(ক) S3 Static Website</h3>
+<ol class="steps">
+<li>একটা <code>index.html</code> বানাও (যেমন "Your Demo Page" লেখা)।</li>
+<li>S3 → <b>Create bucket</b> → নাম (যেমন <code>simple-website-xyz</code>) → Create।</li>
+<li>Bucket-এ ঢুকে <code>index.html</code> আপলোড করো।</li>
+<li><b>Properties</b> → একদম নিচে <b>Static website hosting → Edit → Enable</b> → Index document = <code>index.html</code> → Save।</li>
+<li>দেওয়া Website URL খোলো → <b>403 Forbidden</b> আসবে।</li>
+<li><b>Permissions → Block public access → Edit</b> → সব টিক তুলে দাও → Confirm। আবার URL খোলো → এখনো 403।</li>
+<li><b>Bucket policy → Edit → Policy generator</b>: S3 Bucket Policy, Allow, Principal <code>*</code>, Action <code>s3:GetObject</code>, ARN দাও → Generate → পেস্ট করো → Resource-এর শেষে <code>/*</code> → Save changes।</li>
+<li>রিফ্রেশ করো → পেজ দেখা যাবে। লিংক যে কাউকে দিলে দেখতে পারবে।</li>
+</ol>
+<pre>{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Sid": "PublicRead",
+    "Effect": "Allow",
+    "Principal": "*",
+    "Action": "s3:GetObject",
+    "Resource": "arn:aws:s3:::simple-website-xyz/*"
+  }]
+}</pre>
+<h3>(খ) Versioning আর Delete Marker</h3>
+<ol class="steps">
+<li><code>index.html</code>-এ ক্লিক → <b>Versions</b> ট্যাব → কোনো version নেই। আবার আপলোড করলেও না।</li>
+<li><b>Properties → Bucket Versioning → Edit → Enable</b> → Save।</li>
+<li>এখন Versions দেখলে পুরোনো ফাইলের version ID <code>null</code>।</li>
+<li><code>index.html</code> আর একটা ছবি আবার আপলোড করো → <code>index.html</code>-এ নতুন version যোগ হবে।</li>
+<li>একটা ফাইল select করে <b>Delete</b> → তালিকা থেকে চলে যাবে।</li>
+<li><b>Show versions</b> চালু করো → পুরোনো ফাইল আর একটা <b>Delete marker</b> দেখা যাবে।</li>
+<li>Delete marker-টা select করে delete করো → ফাইল আবার ফিরে আসবে।</li>
+</ol>
+<div class="q"><b>প্র:</b> ধাপ ৫ পর্যন্ত করার পরও 403 আসছিল কেন?
+<details><summary>উত্তর দেখো</summary>Block Public Access বন্ধ করলেই public হয় না, policy দিয়ে allow-ও করতে হয়।</details></div>
+<div class="q"><b>প্র:</b> Delete marker মুছলে কী হয়?
+<details><summary>উত্তর দেখো</summary>যে marker ফাইলটা লুকিয়ে রেখেছিল সেটা সরে যায়, তাই ফাইল ফিরে আসে।</details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t29" class="card"><h2>২৯. MCQ অনুশীলন</h2>
+<p>একটা অপশনে ক্লিক করো। সঠিক উত্তর সবুজ হবে, সাথে ব্যাখ্যা দেখাবে।</p>
+<div class="mcq" data-a="1"><p><b>১.</b> One Zone-IA-এর availability কত?</p><button class="opt">99.99%</button><button class="opt">99.5%</button><button class="opt">99.9%</button><button class="opt">99%</button><div class="ex">99.5%, একটা মাত্র AZ।</div></div>
+<div class="mcq" data-a="2"><p><b>২.</b> Glacier Deep Archive-এর minimum storage duration?</p><button class="opt">30 দিন</button><button class="opt">90 দিন</button><button class="opt">180 দিন</button><button class="opt">365 দিন</button><div class="ex">Deep Archive 180 দিন। Glacier Instant আর Flexible 90 দিন।</div></div>
+<div class="mcq" data-a="0"><p><b>৩.</b> Glacier Flexible Retrieval-এ Expedited retrieval কত সময় নেয়?</p><button class="opt">1–5 মিনিট</button><button class="opt">3–5 ঘণ্টা</button><button class="opt">5–12 ঘণ্টা</button><button class="opt">12 ঘণ্টা</button><div class="ex">Expedited 1–5 মিনিট, Standard 3–5 ঘণ্টা, Bulk 5–12 ঘণ্টা।</div></div>
+<div class="mcq" data-a="3"><p><b>৪.</b> Replication চালুর আগে থেকে থাকা object কপি করতে কী লাগবে?</p><button class="opt">CRR আবার চালু করা</button><button class="opt">Lifecycle rule</button><button class="opt">Transfer Acceleration</button><button class="opt">S3 Batch Replication</button><div class="ex">পুরোনো object-এর জন্য Batch Replication।</div></div>
+<div class="mcq" data-a="1"><p><b>৫.</b> প্রতি prefix-এ প্রতি সেকেন্ডে কয়টা GET request?</p><button class="opt">3,500</button><button class="opt">5,500</button><button class="opt">10,000</button><button class="opt">সীমাহীন</button><div class="ex">GET/HEAD 5,500। PUT/COPY/POST/DELETE 3,500।</div></div>
+<div class="mcq" data-a="2"><p><b>৬.</b> Root user-ও যাতে মুছতে না পারে, এমন lock কোনটা?</p><button class="opt">Governance mode</button><button class="opt">MFA Delete</button><button class="opt">Compliance mode</button><button class="opt">Versioning</button><div class="ex">Compliance mode-এ কেউই মুছতে পারে না।</div></div>
+<div class="mcq" data-a="0"><p><b>৭.</b> SSE-C ব্যবহারে কী বাধ্যতামূলক?</p><button class="opt">HTTPS</button><button class="opt">KMS key</button><button class="opt">Versioning</button><button class="opt">CloudFront</button><div class="ex">Key নিজে পাঠাতে হয়, তাই HTTPS বাধ্যতামূলক।</div></div>
+<div class="mcq" data-a="3"><p><b>৮.</b> CLI দিয়ে বানানো pre-signed URL-এর সর্বোচ্চ মেয়াদ?</p><button class="opt">১২ ঘণ্টা</button><button class="opt">১ ঘণ্টা</button><button class="opt">২৪ ঘণ্টা</button><button class="opt">১৬৮ ঘণ্টা</button><div class="ex">CLI/SDK-এ default ৩৬০০ সেকেন্ড, সর্বোচ্চ ১৬৮ ঘণ্টা। Console-এ সর্বোচ্চ ১২ ঘণ্টা।</div></div>
+<div class="mcq" data-a="1"><p><b>৯.</b> Access log একই bucket-এ রাখলে কী হয়?</p><button class="opt">খরচ কমে</button><button class="opt">অসীম loop হয়, খরচ বাড়ে</button><button class="opt">Log encrypted হয়</button><button class="opt">কিছুই হয় না</button><div class="ex">Log ফাইলেরও log লেখা হতে থাকে।</div></div>
+<div class="mcq" data-a="2"><p><b>১০.</b> MFA Delete কে চালু করতে পারে?</p><button class="opt">যেকোনো IAM admin</button><button class="opt">যেকোনো user</button><button class="opt">শুধু root account</button><button class="opt">AWS Support</button><div class="ex">শুধু bucket owner-এর root account, CLI দিয়ে।</div></div>
+<div class="mcq" data-a="0"><p><b>১১.</b> দুই region-এর মধ্যে দূরে বড় ফাইল দ্রুত আপলোড করতে কোনটা?</p><button class="opt">S3 Transfer Acceleration</button><button class="opt">S3 Select</button><button class="opt">Requester Pays</button><button class="opt">Access Points</button><div class="ex">Edge location + AWS private network।</div></div>
+<div class="mcq" data-a="3"><p><b>১২.</b> Event notification-এ ১৮টার বেশি target আর advanced filtering চাইলে কোনটা?</p><button class="opt">SNS</button><button class="opt">SQS</button><button class="opt">Lambda</button><button class="opt">EventBridge</button><div class="ex">EventBridge, সাথে retry-র সুবিধা।</div></div>
+<div class="mcq" data-a="1"><p><b>১৩.</b> CORS-এ "origin" কোন তিনটা জিনিস দিয়ে তৈরি?</p><button class="opt">IP, MAC, Port</button><button class="opt">Protocol, Host, Port</button><button class="opt">Bucket, Key, Region</button><button class="opt">User, Role, Policy</button><div class="ex">Scheme (protocol) + host + port।</div></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t30" class="card"><h2>৩০. Quick Revision Cheat Sheet</h2>
+<ul>
+<li><b>S3:</b> regional (dashboard global)। Static website-এর জন্য hosting চালু + Block Public Access বন্ধ + <code>s3:GetObject</code> policy (<code>/*</code>)। Website endpoint শুধু HTTP।</li>
+<li><b>Object:</b> সর্বোচ্চ 5 TB। 100 MB-এর বেশিতে multipart পরামর্শ, 5 GB-এর বেশিতে বাধ্যতামূলক। Key = পুরো path।</li>
+<li><b>Versioning:</b> bucket লেভেলে। Delete = delete marker। চালুর আগের object-এর version <code>null</code>। Suspend করলে পুরোনো version থাকে।</li>
+<li><b>Replication:</b> CRR/SRR, দুই bucket-এ versioning, IAM role, asynchronous, শুধু নতুন object। পুরোনো object-এর জন্য <b>Batch Replication</b>। <b>Chaining নেই।</b></li>
+<li><b>Durability</b> সবখানে ১১টা ৯ (১ কোটি object → ১০,০০০ বছরে ১টা হারায়)। <b>Availability:</b> Standard 99.99% (বছরে প্রায় ৫৩ মিনিট), One Zone-IA <b>99.5%</b>।</li>
+<li><b>Minimum duration:</b> IA 30 দিন, Glacier Instant/Flexible 90 দিন, Deep Archive 180 দিন।</li>
+<li><b>Glacier Flexible:</b> Expedited 1–5 মিনিট, Standard 3–5 ঘণ্টা, Bulk 5–12 ঘণ্টা। <b>Deep Archive:</b> Standard 12 ঘণ্টা, Bulk 48 ঘণ্টা।</li>
+<li><b>Intelligent-Tiering:</b> retrieval চার্জ নেই, monitoring ফি আছে। 30 দিন → Infrequent, 90 দিন → Archive Instant, ঐচ্ছিক Archive/Deep Archive।</li>
+<li><b>Lifecycle:</b> Transition + Expiration। পুরো bucket, prefix বা tag দিয়ে।</li>
+<li><b>Storage Class Analysis:</b> শুধু Standard → Standard-IA, প্রতিদিন রিপোর্ট।</li>
+<li><b>Requester Pays:</b> ডাউনলোডকারী network খরচ দেয়, তাকে authenticated হতে হবে।</li>
+<li><b>Events:</b> SNS, SQS, Lambda (target-এ resource policy) + EventBridge (১৮টার বেশি target, filtering, retry)।</li>
+<li><b>Performance:</b> প্রতি prefix-এ প্রতি সেকেন্ডে 3500 PUT / 5500 GET। Transfer Acceleration = edge + private network। Byte-range fetch। S3 Select (নতুন গ্রাহকদের জন্য বন্ধ; Athena)।</li>
+<li><b>Batch Operations:</b> অনেক object-এ একসাথে কাজ, retry, progress, report।</li>
+<li><b>MFA Delete:</b> version স্থায়ীভাবে মুছতে আর versioning suspend করতে MFA লাগে। Versioning বাধ্যতামূলক। শুধু root, CLI দিয়ে।</li>
+<li><b>CORS:</b> origin = protocol + host + port। যে bucket থেকে ছবি আসে, সেখানে CORS config।</li>
+<li><b>Access logs:</b> আলাদা bucket, একই region। একই bucket-এ দিলে loop।</li>
+<li><b>Pre-signed URL:</b> console-এ ১ মিনিট–১২ ঘণ্টা। CLI-তে default ৩৬০০ সেকেন্ড, সর্বোচ্চ ১৬৮ ঘণ্টা। বানানো ব্যক্তির permission পায়।</li>
+<li><b>WORM:</b> Vault Lock (policy lock)। Object Lock: Compliance (root-ও পারে না) বনাম Governance (বিশেষ permission)। Legal Hold (<code>s3:PutObjectLegalHold</code>)।</li>
+<li><b>Access Points:</b> প্রতিটা prefix বা টিমের জন্য আলাদা policy।</li>
+<li><b>Encryption:</b> SSE-S3 (AES256, default), SSE-KMS (aws:kms, audit, rotate), SSE-C (HTTPS বাধ্যতামূলক, key জমা রাখে না), DSSE-KMS (পরীক্ষায় আসে না), Client-side।</li>
+<li><b>In transit:</b> HTTP ও HTTPS endpoint। HTTPS বাধ্য করতে <code>aws:SecureTransport</code> condition দিয়ে Deny।</li>
+</ul>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+</div>
+<script>
+document.querySelectorAll('.mcq').forEach(function(m){var o=m.querySelectorAll('.opt');o.forEach(function(b,i){b.onclick=function(){if(m.classList.contains('done'))return;var a=+m.dataset.a;b.classList.add(i===a?'ok':'no');o[a].classList.add('ok');m.classList.add('done');};});});
+</script>
+</body>
+</html>

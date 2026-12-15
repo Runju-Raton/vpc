@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS Class 10 — CloudFront, Global Accelerator, Snow, FSx, Storage Gateway, DataSync</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1f2937;--muted:#6b7280;--pri:#2563eb;--blue:#eff6ff;--yel:#fef9c3;--yelb:#eab308;--red:#fee2e2;--redb:#ef4444;--grn:#ecfdf5;--grnb:#10b981}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Hind Siliguri','Noto Sans Bengali','Nirmala UI',Vrinda,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.75;font-size:17px}
+.wrap{max-width:920px;margin:auto;padding:16px}
+header{background:linear-gradient(135deg,#7c2d12,#ea580c);color:#fff;padding:26px 20px;border-radius:16px}
+header h1{margin:0 0 6px;font-size:1.5em;line-height:1.4}header p{margin:0;opacity:.92}
+.card{background:var(--card);border-radius:14px;padding:18px 20px;margin:16px 0;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+h2{color:#9a3412;border-bottom:2px solid #e5e7eb;padding-bottom:6px;margin-top:0;font-size:1.3em}
+h3{color:#c2410c;margin:14px 0 6px;font-size:1.08em}
+.box{border-left:5px solid;border-radius:10px;padding:11px 14px;margin:12px 0}
+.idea{background:var(--blue);border-color:var(--pri)}.fix{background:var(--red);border-color:var(--redb)}.note{background:var(--grn);border-color:var(--grnb)}
+.q{background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:10px 14px;margin:10px 0}
+.q.hot{background:var(--yel);border:1px solid #fde047;border-left:5px solid var(--yelb)}
+summary{cursor:pointer;color:var(--pri);font-weight:600;margin-top:4px}
+details[open] summary{margin-bottom:6px}
+table{border-collapse:collapse;width:100%;font-size:.9em;margin:8px 0;display:block;overflow-x:auto}
+th,td{border:1px solid #d1d5db;padding:6px 8px;text-align:left;vertical-align:top}th{background:#ffedd5}
+code{background:#eef2ff;padding:1px 5px;border-radius:4px;font-size:.88em;word-break:break-word}
+pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;overflow-x:auto;font-size:.82em;line-height:1.5}
+.top{display:inline-block;margin-top:10px;font-size:.9em;text-decoration:none;color:var(--muted)}
+.toc ol{padding-left:24px;margin:0}.toc a{color:var(--pri);text-decoration:none}
+.mcq{border:1px solid #e5e7eb;border-radius:10px;padding:10px 14px;margin:12px 0}
+.mcq .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;background:#fff;font:inherit;cursor:pointer}
+.mcq .opt.ok{background:#dcfce7;border-color:#22c55e}.mcq .opt.no{background:#fee2e2;border-color:#ef4444}
+.mcq .ex{display:none;margin-top:6px;font-size:.95em;color:#374151}.mcq.done .ex{display:block}
+@media(max-width:600px){body{font-size:16px}.card{padding:14px}header h1{font-size:1.22em}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+<h1>AWS Class 10 — CloudFront, Global Accelerator, Snow Family, FSx, Storage Gateway, Transfer Family, DataSync ও Exam Review</h1>
+<p>AWS Solutions Architect Associate প্রস্তুতি • novice-দের জন্য প্রশ্নোত্তর রিভিশন</p>
+</header>
+
+<div class="card">
+<div class="box idea"><b>📌 নির্দেশনা:</b> প্রতিটা topic-এ আগে ছোট করে মূল ধারণা, তারপর প্রশ্ন। প্রথমে নিজে উত্তর ভাবো, তারপর "উত্তর দেখো" তে ক্লিক করো।</div>
+<p><b>Legend:</b> 🟨 হলুদ বক্স = পরীক্ষায় আসার সম্ভাবনা বেশি (শিক্ষক নিজে বলেছেন)। 🟥 লাল বক্স = ক্লাসে মুখে বলতে গিয়ে যেটা একটু উল্টাপাল্টা হয়েছিল, তার সঠিক রূপ।</p>
+<div class="box note"><b>📝 পরীক্ষা নিয়ে শিক্ষকের নির্দেশনা:</b>
+<ul style="margin:4px 0">
+<li>Snow, FSx, Gateway-এর সংখ্যা হুবহু মুখস্থ করার দরকার নেই। "কোনটা কখন ব্যবহার হয়", সেই ধারণাটা মনে রাখলেই চলবে। তবে Snowball বনাম Snowmobile-এর ডেটার সীমা খেয়াল রাখো।</li>
+<li>প্রশ্নে <b>VTL</b> শব্দ দেখলে চোখ বন্ধ করে <b>Tape Gateway</b>।</li>
+<li>Hardware Appliance দিয়ে <b>FSx File Gateway হয় না</b> — এই ব্যতিক্রম খেয়াল রাখো।</li>
+<li>DataSync-এর sync <b>continuous না, scheduled</b> — "অনেক ইম্পর্টেন্ট"। Metadata ও permission রেখে দেয় — "বারবার এক্সামে আসে"।</li>
+<li>Snowball থেকে সরাসরি Glacier-এ যায় না, আগে S3 Standard-এ যায়।</li>
+<li>Transfer Family-র খরচ (প্রতি endpoint + প্রতি GB) খেয়াল রাখো।</li>
+<li>ক্লাস টেস্টে সর্বোচ্চ নম্বর <b>৩৯</b> (হাসান জামান ভাই)। <b>পরের শুক্রবার ক্লাস হবে না।</b></li>
+</ul></div>
+</div>
+
+<nav class="card toc"><h2>📚 সূচিপত্র</h2><ol>
+<li><a href="#t1">রিভিউ: আগের ক্লাস কোথায় শেষ হয়েছিল</a></li>
+<li><a href="#t2">সমস্যা: দূরের ইউজার ও Latency → CloudFront (CDN)</a></li>
+<li><a href="#t3">Edge Location, Regional Edge Cache ও PoP</a></li>
+<li><a href="#t4">S3 + CloudFront: Request Flow</a></li>
+<li><a href="#t5">CloudFront Origins (সাথে ছাত্রের প্রশ্ন)</a></li>
+<li><a href="#t6">OAC / OAI: S3-কে শুধু CloudFront-এর জন্য খোলা</a></li>
+<li><a href="#t7">Cache Invalidation ও TTL</a></li>
+<li><a href="#t8">Dynamic Content, EC2/ALB Origin ও Security Group</a></li>
+<li><a href="#t9">Geo Restriction</a></li>
+<li><a href="#t10">Price Classes</a></li>
+<li><a href="#t11">AWS Global Accelerator</a></li>
+<li><a href="#t12">CloudFront বনাম Global Accelerator</a></li>
+<li><a href="#t13">Snow Family: Data Migration</a></li>
+<li><a href="#t14">Snowball Edge, Snowcone, Snowmobile</a></li>
+<li><a href="#t15">Edge Computing ও OpsHub</a></li>
+<li><a href="#t16">Snowball থেকে Glacier</a></li>
+<li><a href="#t17">Amazon FSx: Windows File Server</a></li>
+<li><a href="#t18">FSx for Lustre (Scratch বনাম Persistent)</a></li>
+<li><a href="#t19">FSx for NetApp ONTAP ও OpenZFS</a></li>
+<li><a href="#t20">Hybrid Cloud ও Storage Gateway</a></li>
+<li><a href="#t21">S3 File Gateway ও FSx File Gateway</a></li>
+<li><a href="#t22">Volume Gateway ও Tape Gateway</a></li>
+<li><a href="#t23">Storage Gateway Hardware Appliance</a></li>
+<li><a href="#t24">AWS Transfer Family</a></li>
+<li><a href="#t25">AWS DataSync</a></li>
+<li><a href="#t26">Exam Review ১: IAM ও EC2</a></li>
+<li><a href="#t27">Exam Review ২: Placement, EBS ও Storage</a></li>
+<li><a href="#t28">Exam Review ৩: ELB ও Auto Scaling</a></li>
+<li><a href="#t29">প্র্যাকটিক্যাল গাইড (CloudFront ডেমো)</a></li>
+<li><a href="#t30">MCQ অনুশীলন</a></li>
+<li><a href="#t31">Quick Revision Cheat Sheet</a></li>
+</ol></nav>
+
+<section id="t1" class="card"><h2>১. রিভিউ: আগের ক্লাস কোথায় শেষ হয়েছিল</h2>
+<div class="box idea"><b>মূল ধারণা:</b> আগের ক্লাস শেষ হয়েছিল <b>S3 Encryption in Transit</b>-এ (S3-এর HTTP আর HTTPS endpoint; SSE-C-তে HTTPS বাধ্যতামূলক)। ততদিনে কোর্সের প্রায় ৪০% শেষ। এই ক্লাসে নতুন বিষয়: CloudFront আর Global Accelerator, তারপর অন্যান্য storage সমাধান।</div>
+<div class="q"><b>প্র:</b> আগের ক্লাসের শেষ টপিক কী ছিল?
+<details><summary>উত্তর দেখো</summary>S3 Encryption in Transit: HTTPS endpoint ব্যবহার, SSE-C-তে HTTPS বাধ্যতামূলক।</details></div>
+<div class="q"><b>প্র:</b> এই ক্লাসের প্রথম দুইটা নতুন সার্ভিস কী?
+<details><summary>উত্তর দেখো</summary>Amazon CloudFront আর AWS Global Accelerator।</details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t2" class="card"><h2>২. সমস্যা: দূরের ইউজার ও Latency → CloudFront (CDN)</h2>
+<div class="box idea"><b>মূল ধারণা:</b> শিক্ষকের উদাহরণ: অ্যাপ এক দেশের (যেমন জাপানের) ডেটা সেন্টারে আছে, কিন্তু ইউজার USA, রাশিয়া, ইন্ডিয়া, বাংলাদেশ — সবখানে। সবার request অনেক দূরের সার্ভারে যায়, তাই latency বেশি। <b>CloudFront = CDN (Content Delivery Network)</b>: পৃথিবীর বিভিন্ন জায়গায় content <b>cache</b> করে রাখে। পরেরবার কাছের cache থেকেই উত্তর আসে, দূরে যেতে হয় না।</div>
+<div class="q hot">🟨 <b>প্র:</b> CloudFront কী ধরনের সার্ভিস? এর পূর্ণরূপ কোন শব্দের সাথে জড়িত?
+<details><summary>উত্তর দেখো</summary>CloudFront একটা <b>CDN</b> (Content Delivery Network)। এটা caching সার্ভিস দেয়।</details></div>
+<div class="q"><b>প্র:</b> কোনো content প্রথমবার চাওয়া হলে কী ঘটে?
+<details><summary>উত্তর দেখো</summary>Cache-এ না থাকলে request তোমার সার্ভারে (origin) যায়। Response আসার পর CloudFront আগে নিজের কাছে cache করে, তারপর ইউজারকে দেয়।</details></div>
+<div class="q"><b>প্র:</b> একই এলাকার আরেকজন একই content চাইলে?
+<details><summary>উত্তর দেখো</summary>Cache থেকে সাথে সাথে উত্তর দেয়, origin পর্যন্ত যেতে হয় না।</details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t3" class="card"><h2>৩. Edge Location, Regional Edge Cache ও PoP</h2>
+<div class="box idea"><b>মূল ধারণা:</b> দুই স্তরের cache: <b>Regional Edge Cache</b> হলো "মা", আর তার নিচে অনেকগুলো <b>Edge Location</b> হলো "মেয়ে"। একটা edge-এ cache থাকলেও আরেকটা edge-এ না-ও থাকতে পারে। তখন request regional cache বা origin থেকে টানা হয়। এই cache-এর জায়গাগুলোকে বলে <b>Points of Presence (PoP)</b>। CloudFront-এর সাথে <b>AWS WAF</b> (Web Application Firewall) আর <b>AWS Shield</b> যুক্ত করে DDoS attack থেকে সুরক্ষা পাওয়া যায়।</div>
+<div class="q"><b>প্র:</b> Regional Edge Cache আর Edge Location-এর সম্পর্ক কী?
+<details><summary>উত্তর দেখো</summary>একটা Regional Edge Cache-এর নিচে অনেক Edge Location থাকে। দুটোই caching-এর জন্য।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> CloudFront-এর সাথে কোন দুইটা সার্ভিস যুক্ত করে DDoS সুরক্ষা পাওয়া যায়?
+<details><summary>উত্তর দেখো</summary>AWS WAF আর AWS Shield।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ক্লাসে বলা হয়েছে AWS-এর "২১৬/২১৭টা Points of Presence"।<br><b>সঠিক:</b> এটা পুরোনো সংখ্যা। এখন CloudFront-এর <b>৬০০টার বেশি PoP</b> আছে, আর সংখ্যা বাড়তেই থাকে। পরীক্ষায় সংখ্যা না, ধারণাটা গুরুত্বপূর্ণ।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t4" class="card"><h2>৪. S3 + CloudFront: Request Flow</h2>
+<div class="box idea"><b>মূল ধারণা:</b> S3-এ static website আছে, তার সামনে CloudFront বসানো হলো। S3-এর নিজের endpoint ছিল, এখন CloudFront <b>নতুন আলাদা endpoint</b> দেয় (<code>xxxx.cloudfront.net</code>)। Caching-এর সুবিধা পেতে অবশ্যই CloudFront-এর endpoint ব্যবহার করতে হবে। Edge location থেকে origin পর্যন্ত যাতায়াত <b>AWS-এর private network</b> দিয়ে হয়, public ইন্টারনেট দিয়ে না, তাই অনেক দ্রুত।</div>
+<div class="q hot">🟨 <b>প্র:</b> CloudFront বসানোর পরও ইউজাররা S3-এর পুরোনো URL ব্যবহার করলে কী হবে?
+<details><summary>উত্তর দেখো</summary>Caching-এর কোনো সুবিধা পাবে না। Entry point অবশ্যই CloudFront-এর endpoint হতে হবে।</details></div>
+<div class="q"><b>প্র:</b> একটা ছবির request-এর পুরো পথ বর্ণনা করো।
+<details><summary>উত্তর দেখো</summary>ইউজার → edge location (ছবি নেই) → S3 bucket → response → edge-এ cache → ইউজার। পরের request-এ edge থেকেই উত্তর।</details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t5" class="card"><h2>৫. CloudFront Origins (সাথে ছাত্রের প্রশ্ন)</h2>
+<div class="box idea"><b>মূল ধারণা:</b> CloudFront নিজে থেকে বোঝে না কোন সাইট cache করবে। <b>Origin</b> বলে দিতে হয়।
+<table><tr><th>Origin</th><th>উদাহরণ</th></tr>
+<tr><td>S3 Bucket</td><td>ফাইল, ছবি, ভিডিও</td></tr>
+<tr><td>Custom Origin (যেকোনো HTTP backend)</td><td>Application Load Balancer, EC2 instance, S3 Website endpoint, নিজের যেকোনো HTTP সার্ভার</td></tr></table></div>
+<div class="q hot">🟨 <b>প্র:</b> CloudFront-এর origin হিসেবে কী কী দেওয়া যায়?
+<details><summary>উত্তর দেখো</summary>S3 bucket, অথবা যেকোনো HTTP backend (custom origin) — যেমন ALB, EC2, S3 website।</details></div>
+<div class="q"><b>প্র:</b> (ছাত্রের প্রশ্ন) স্লাইডে "S3" আর "HTTP" আলাদা কেন?
+<details><summary>উত্তর দেখো</summary>Static website hosting চালু থাকলে S3 website একটা HTTP backend, মানে custom origin। Hosting চালু না থাকলে (যেমন শুধু ছবির bucket) সরাসরি "S3 origin" হিসেবে যোগ হয়।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ক্লাসে উত্তরটা একটু অস্পষ্ট ছিল।<br><b>সঠিক:</b> দুইটা আলাদা endpoint। (১) <b>S3 REST endpoint</b> (<code>bucket.s3.region.amazonaws.com</code>) → S3 origin, যেখানে OAC দিয়ে bucket private রাখা যায়। (২) <b>S3 website endpoint</b> (<code>bucket.s3-website-region...</code>) → custom origin, শুধু HTTP, <b>OAC কাজ করে না</b>, bucket public রাখতে হয়। এছাড়া এখন <b>VPC Origins</b> দিয়ে private subnet-এর ALB বা EC2-কেও origin বানানো যায়।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t6" class="card"><h2>৬. OAC / OAI: S3-কে শুধু CloudFront-এর জন্য খোলা</h2>
+<div class="box idea"><b>মূল ধারণা:</b> S3-এর নিজের endpoint আর CloudFront-এর endpoint — দুইটাই থাকলে মানুষ CloudFront এড়িয়ে সরাসরি S3-এ যেতে পারে। আমরা চাই S3 <b>শুধু CloudFront থেকে আসা request</b> নিক। এর জন্য <b>OAC (Origin Access Control)</b>। আগে ব্যবহার হতো <b>OAI (Origin Access Identity)</b>। দুটো একই কাজ করে: CloudFront-এর সাথে যুক্ত করে S3 bucket policy আপডেট করা।</div>
+<div class="q hot">🟨 <b>প্র:</b> S3 bucket যাতে শুধু CloudFront দিয়ে access করা যায়, কী ব্যবহার করবে?
+<details><summary>উত্তর দেখো</summary><b>OAC (Origin Access Control)</b>। অপশনে শুধু OAI থাকলে OAI বেছে নাও।</details></div>
+<div class="q"><b>প্র:</b> OAC আর OAI-এর পূর্ণরূপ কী?
+<details><summary>উত্তর দেখো</summary>OAC = Origin Access Control (নতুন)। OAI = Origin Access Identity (পুরোনো, শিক্ষক ২০২১-এর পরীক্ষায় এটাই পেয়েছিলেন)।</details></div>
+<div class="box note"><b>বাড়তি তথ্য:</b> AWS এখন <b>OAC</b>-ই সুপারিশ করে। OAC SSE-KMS দিয়ে encrypted object, সব region আর PUT/DELETE সাপোর্ট করে। OAI legacy।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t7" class="card"><h2>৭. Cache Invalidation ও TTL</h2>
+<div class="box idea"><b>মূল ধারণা:</b> শিক্ষকের গল্প: ওয়েবসাইটে resume আর নিজের ছবি দিলে। মানুষ দেখল, ছবিটা edge-এ cache হলো। ১০ দিন পর S3-এ ছবি বদলালে, কিন্তু edge-এ পুরোনো ছবিই থেকে গেল, ইউজাররা পুরোনোটা দেখছে। সমাধান দুইটা: (১) <b>TTL</b> শেষ হওয়া পর্যন্ত অপেক্ষা, (২) <b>Cache Invalidation</b> (বাটন চাপা বা API call), যেটা সব edge থেকে cache সরিয়ে দেয়।</div>
+<div class="q hot">🟨 <b>প্র:</b> S3-এ ফাইল আপডেট করলাম, কিন্তু ইউজাররা এখনো পুরোনোটা দেখছে। দ্রুত সমাধান?
+<details><summary>উত্তর দেখো</summary>CloudFront-এ <b>Create Invalidation</b> করো, তাহলে সব edge থেকে cache মুছে যাবে।</details></div>
+<div class="q"><b>প্র:</b> রুটের সবকিছু, আর শুধু <code>images</code> ফোল্ডার invalidate করতে path কী দেবে?
+<details><summary>উত্তর দেখো</summary>সবকিছু: <code>/*</code>। শুধু images: <code>/images/*</code>।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> (ছাত্রের প্রশ্ন) প্রতিবার আপলোডে কি invalidation নিজে থেকে হয়? নাকি একবার <code>/*</code> দিলেই চলবে?
+<details><summary>উত্তর দেখো</summary>নিজে থেকে হয় না। <b>প্রতিবার</b> ম্যানুয়ালি (বা API/CLI দিয়ে) invalidation করতে হয়।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ক্লাসে বলা হয়েছে TTL "হয়তো ৩০ দিন, হয়তো ৬০ দিন"।<br><b>সঠিক:</b> CloudFront-এর <b>default TTL ২৪ ঘণ্টা</b> (৮৬,৪০০ সেকেন্ড), যা cache policy দিয়ে বদলানো যায়। Invalidation-এ মাসে প্রথম <b>১,০০০ path ফ্রি</b>, এরপর চার্জ। আরেকটা ভালো উপায় হলো <b>versioned ফাইলের নাম</b> (যেমন <code>photo_v2.jpg</code>), তাহলে invalidation লাগে না।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t8" class="card"><h2>৮. Dynamic Content, EC2/ALB Origin ও Security Group</h2>
+<div class="box idea"><b>মূল ধারণা:</b> CloudFront মূলত <b>static content</b> (ছবি, CSS, JS, HTML) cache করে। Database থেকে আসা dynamic ডেটা cache করে না। তবে dynamic request-ও AWS-এর private network দিয়ে যায় বলে কিছুটা দ্রুত হয়।<br>
+<b>EC2 origin:</b> EC2-এর Security Group-এ CloudFront-এর IP allow করতে হয়।<br>
+<b>ALB origin:</b> ALB-এর Security Group-এ CloudFront allow, আর EC2-এর Security Group-এ ALB allow।</div>
+<div class="q"><b>প্র:</b> (ছাত্রের প্রশ্ন) Database-এর মতো request-নির্ভর ডেটাও কি CloudFront cache করে?
+<details><summary>উত্তর দেখো</summary>না, শুধু static content। তবে dynamic content-এর পারফরম্যান্স private network-এর কারণে ভালো হয়।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> CloudFront → ALB → EC2। কোন Security Group-এ কাকে allow করবে?
+<details><summary>উত্তর দেখো</summary>ALB-এর Security Group-এ <b>CloudFront</b>। EC2-এর Security Group-এ <b>ALB-এর Security Group</b>।</details></div>
+<div class="box note"><b>বাড়তি তথ্য:</b> CloudFront-এর IP হাতে লেখার দরকার নেই। AWS managed prefix list <code>com.amazonaws.global.cloudfront.origin-facing</code> Security Group-এ দিলেই চলে।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t9" class="card"><h2>৯. Geo Restriction</h2>
+<div class="box idea"><b>মূল ধারণা:</b> কোন দেশ content দেখতে পারবে বা পারবে না, ঠিক করা যায়। <b>Allowlist</b> (শুধু বাংলাদেশ দেখবে) বা <b>Blocklist</b> (সবাই দেখবে, শুধু জাপান না)। দেশ চেনা হয় একটা <b>third-party Geo-IP database</b> দিয়ে।</div>
+<div class="q hot">🟨 <b>প্র:</b> শুধু বাংলাদেশের মানুষ content দেখবে। CloudFront-এ কী করবে?
+<details><summary>উত্তর দেখো</summary>Geo Restriction-এ allowlist-এ শুধু Bangladesh রাখো।</details></div>
+<div class="q"><b>প্র:</b> Geo restriction-এর দুর্বলতা কী?
+<details><summary>উত্তর দেখো</summary>VPN ব্যবহার করলে আসল দেশ ধরা পড়ে না।</details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t10" class="card"><h2>১০. Price Classes</h2>
+<div class="box idea"><b>মূল ধারণা:</b> পৃথিবীর সব edge location-এ cache করলে পারফরম্যান্স সেরা, কিন্তু খরচ বেশি। Price Class দিয়ে কম edge location বেছে খরচ কমানো যায়।
+<table><tr><th>Price Class</th><th>কোথায় cache হয়</th></tr>
+<tr><td>Price Class All</td><td>সব region (সেরা পারফরম্যান্স, সবচেয়ে দামি)</td></tr>
+<tr><td>Price Class 200</td><td>বেশিরভাগ region, সবচেয়ে দামি region-গুলো বাদ</td></tr>
+<tr><td>Price Class 100</td><td>শুধু সবচেয়ে সস্তা region-গুলো</td></tr></table></div>
+<div class="q hot">🟨 <b>প্র:</b> খরচ কমাতে চাই, ইউজার মূলত USA আর Europe-এ। কোন price class?
+<details><summary>উত্তর দেখো</summary>Price Class 100 (North America, Europe ও Israel)।</details></div>
+<div class="q"><b>প্র:</b> Price Class 200 কী বাদ দেয়?
+<details><summary>উত্তর দেখো</summary>সবচেয়ে দামি region-গুলো (যেমন South America, Australia/New Zealand)।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ট্রান্সক্রিপ্টে আছে "প্রাইস ক্লাস হড"।<br><b>সঠিক:</b> <b>Price Class 100</b>।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t11" class="card"><h2>১১. AWS Global Accelerator</h2>
+<div class="box idea"><b>মূল ধারণা:</b> শিক্ষকের উদাহরণ: অ্যাপ Mumbai region-এ, ইউজার Europe, America, Australia-তে। USA-র ইউজার high latency পায়, কখনো connection ছিঁড়ে যায়। কারণ public ইন্টারনেটে অনেক router (<b>hop</b>) পেরোতে হয়। শিক্ষক অফিসে ১৭–১৯টা hop-এর কারণে API call ব্যর্থ হতে দেখেছেন।<br>
+<b>Global Accelerator:</b> edge location ব্যবহার করে, <b>Anycast IP</b>-তে চলে। ইউজার কাছের edge-এ যুক্ত হয়, এরপর AWS-এর private network দিয়ে সরাসরি Load Balancer বা EC2 পর্যন্ত যায়, মাঝে অতিরিক্ত hop থাকে না। <b>কোনো caching নেই।</b></div>
+<div class="q hot">🟨 <b>প্র:</b> Anycast IP মানে কী?
+<details><summary>উত্তর দেখো</summary>সব edge location <b>একই IP</b> দিয়ে পৌঁছানো যায়। ইউজার নিজে থেকে কাছের edge-এ যুক্ত হয়।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> Global Accelerator default-ভাবে কয়টা static anycast IP দেয়?
+<details><summary>উত্তর দেখো</summary><b>২টা।</b></details></div>
+<div class="q hot">🟨 <b>প্র:</b> UDP-তে চলা অনলাইন গেম (PUBG, Call of Duty) দূরের সার্ভারে লাইভ আপডেট পাচ্ছে না। কী ব্যবহার করবে?
+<details><summary>উত্তর দেখো</summary><b>Global Accelerator।</b> এটা TCP আর UDP অ্যাপের পারফরম্যান্স বাড়ায়।</details></div>
+<div class="q"><b>প্র:</b> Global Accelerator আর কী সুবিধা দেয়?
+<details><summary>উত্তর দেখো</summary>DDoS সুরক্ষা (Shield), health check আর failover ক্ষমতা।</details></div>
+<div class="q"><b>প্র:</b> একটা request কয়টা hop পেরোচ্ছে, দেখার Linux কমান্ড কী? (শিক্ষক মনে করতে পারছিলেন না)
+<details><summary>উত্তর দেখো</summary><code>traceroute</code> (Windows-এ <code>tracert</code>)।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ক্লাসে বলা হয়েছে "এজ লোকেশন ডাউন হলে অন্য এজ লোকেশনে কানেক্ট হবে"।<br><b>সঠিক:</b> Global Accelerator-এর health check আর failover মূলত <b>endpoint</b>-এর জন্য: ALB, NLB, EC2, Elastic IP বা একটা region-এর endpoint group unhealthy হলে এক মিনিটেরও কম সময়ে healthy endpoint বা অন্য region-এ ট্রাফিক সরায়। Edge লেভেলের বিকল্প পথ anycast নিজে থেকেই সামলায়।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t12" class="card"><h2>১২. CloudFront বনাম Global Accelerator</h2>
+<div class="box idea"><b>মূল ধারণা:</b>
+<table><tr><th></th><th>CloudFront</th><th>Global Accelerator</th></tr>
+<tr><td>মিল</td><td colspan="2">দুটোই AWS global network আর edge location ব্যবহার করে। দুটোই Shield-এর সাথে যুক্ত হয়ে DDoS সুরক্ষা দেয়।</td></tr>
+<tr><td>Caching</td><td>✅ আছে, content edge-এ serve হয়</td><td>❌ নেই, packet proxy করে</td></tr>
+<tr><td>Protocol</td><td>HTTP/HTTPS</td><td>TCP / UDP</td></tr>
+<tr><td>সেরা কাজ</td><td>Static content (+ dynamic-ও কিছুটা)</td><td>Gaming (UDP), IoT, VoIP, static IP দরকার, দ্রুত regional failover</td></tr></table></div>
+<div class="q hot">🟨 <b>প্র:</b> Static IP দরকার এবং অ্যাপ UDP-তে চলে। CloudFront নাকি Global Accelerator?
+<details><summary>উত্তর দেখো</summary>Global Accelerator।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> ছবি আর ভিডিও edge-এ cache করে দ্রুত দিতে চাই। কোনটা?
+<details><summary>উত্তর দেখো</summary>CloudFront।</details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t13" class="card"><h2>১৩. Snow Family: Data Migration</h2>
+<div class="box idea"><b>মূল ধারণা:</b> ইন্টারনেট খুব ধীর বা ডেটা এত বড় যে ইন্টারনেটে পাঠানো সম্ভব না। তখন AWS একটা <b>physical ডিভাইস</b> পাঠায়। তুমি ডেটা ঢুকিয়ে ফেরত পাঠাও, AWS তা S3-এ তুলে দেয়। Snow Family-র দুইটা কাজ: <b>Data Migration</b> আর <b>Edge Computing</b>। শিক্ষকের উদাহরণ: 100 TB ডেটা 100 Mbps লাইনে পাঠাতে প্রায় <b>১২৪ দিন</b> লাগবে, মাঝে connection ছিঁড়তে পারে।</div>
+<div class="q hot">🟨 <b>প্র:</b> AWS-এর পরামর্শ: কখন Snow ডিভাইস ব্যবহার করা উচিত?
+<details><summary>উত্তর দেখো</summary>নেটওয়ার্কে ডেটা পাঠাতে <b>এক সপ্তাহের বেশি</b> লাগলে।</details></div>
+<div class="q"><b>প্র:</b> Snow ডিভাইস দিয়ে কি AWS থেকে ডেটা বের করাও যায়?
+<details><summary>উত্তর দেখো</summary>হ্যাঁ, ডেটা ভেতরে আনা আর বাইরে নেওয়া দুটোই যায়।</details></div>
+<div class="q"><b>প্র:</b> ১২৪ দিনের হিসাবটা কীভাবে এলো?
+<details><summary>উত্তর দেখো</summary>শুধু তাত্ত্বিক গতিতে 100 TB / 100 Mbps ≈ ৯৩ দিন। বাস্তবে লাইন পুরো ব্যবহার হয় না, overhead থাকে, তাই AWS-এর স্লাইডে প্রায় ১২৪ দিন।</details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t14" class="card"><h2>১৪. Snowball Edge, Snowcone, Snowmobile</h2>
+<div class="box idea"><b>মূল ধারণা (ক্লাসের তথ্য, পরীক্ষার জন্য):</b>
+<table><tr><th>ডিভাইস</th><th>বৈশিষ্ট্য</th></tr>
+<tr><td><b>Snowball Edge</b> (ব্রিফকেসের মতো)</td><td>Storage Optimized: 80 TB HDD।<br>Compute Optimized: 42 TB HDD বা 28 TB NVMe SSD, বেশি CPU।<br>প্রতি data transfer job-এ খরচ।</td></tr>
+<tr><td><b>Snowcone / Snowcone SSD</b></td><td>খুব ছোট, প্রায় ২ কেজি, কঠিন পরিবেশে কাজ করে। 8 TB HDD / 14 TB SSD। নিজের ব্যাটারি আর পাওয়ার কেবল লাগে। <b>DataSync agent</b> আগে থেকে ইনস্টল করা। ফেরত পাঠানো যায়, বা DataSync দিয়ে অনলাইনে পাঠানো যায়।</td></tr>
+<tr><td><b>Snowmobile</b> (আসল ট্রাক)</td><td>প্রতিটা 100 PB। Temperature control, GPS, লাইভ ট্র্যাকিং, ভিডিও নজরদারি।</td></tr></table>
+শিক্ষকের নিয়ম: <b>10 PB-এর কম → Snowball Edge, 10 PB-এর বেশি → Snowmobile।</b></div>
+<div class="q hot">🟨 <b>প্র:</b> 10 PB-এর বেশি ডেটা স্থানান্তর করতে হবে। কোনটা?
+<details><summary>উত্তর দেখো</summary>Snowmobile (দরকার হলে একাধিক)।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> কোন ডিভাইসে নিজের ব্যাটারি লাগে আর DataSync দিয়ে অনলাইনেও ডেটা পাঠানো যায়?
+<details><summary>উত্তর দেখো</summary>Snowcone।</details></div>
+<div class="q"><b>প্র:</b> Snowball Edge-এর ডেটা AWS কোথায় তোলে?
+<details><summary>উত্তর দেখো</summary>তোমার account-এর S3-এ।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ক্লাসে বলা হয়েছে Snowmobile-এর ১০০ PB "এক্সাবাইটের চেয়ে অনেক বেশি"।<br><b>সঠিক:</b> উল্টো। <b>১ EB = ১,০০০ PB</b>, তাই ১০০ PB হলো এক এক্সাবাইটের দশ ভাগের এক ভাগ। এক্সাবাইটের জন্য অনেকগুলো Snowmobile লাগে। আর ক্লাসে "TBS ভলিউম এবং S3" শোনা গেছে — Snowball ডেটা import করে <b>S3</b>-এ। ডিভাইসের ভেতরে EBS-এর মতো block volume ব্যবহার করা যায়।</div>
+<div class="box fix">🟥 <b>AWS-এর বর্তমান বাস্তবতা:</b> ২০২৪–২৫ সালে AWS Snow Family অনেকটা গুটিয়ে নিয়েছে। <b>Snowmobile বন্ধ</b> (২০২৪), <b>Snowcone বন্ধ</b> হয়েছে, Snowball Edge-এর পুরোনো মডেল বন্ধ হয়ে নতুন Storage Optimized (প্রায় 210 TB NVMe) এসেছে, আর নতুন গ্রাহকদের জন্য সেবা সীমিত হতে পারে। SAA-C03 পরীক্ষার পুরোনো ধাঁচের প্রশ্নে এখনো ক্লাসের তথ্যই উত্তর হিসেবে আসতে পারে। বাস্তবে ব্যবহারের আগে সর্বশেষ AWS ডকুমেন্টেশন দেখে নিও।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t15" class="card"><h2>১৫. Edge Computing ও OpsHub</h2>
+<div class="box idea"><b>মূল ধারণা:</b> খনি, সমুদ্রের জাহাজ — যেখানে ইন্টারনেট বা বিদ্যুৎ নেই, সেখানে Snow ডিভাইসের ভেতরেই <b>EC2 instance</b> আর <b>Lambda</b> (AWS IoT Greengrass দিয়ে) চালিয়ে ডেটা প্রক্রিয়া করা যায়। অর্থাৎ এটা একটা <b>অফলাইন EC2</b>। পরে ডিভাইস ফেরত পাঠালে ডেটা অনলাইন account-এ যায়। দীর্ঘমেয়াদে ব্যবহারের জন্য <b>১ বা ৩ বছরের</b> deployment নেওয়া যায় (ছাড়সহ)।
+<table><tr><th>ডিভাইস</th><th>Compute</th></tr>
+<tr><td>Snowcone</td><td>2 vCPU, 4 GB RAM, wired/wireless, USB-C পাওয়ার</td></tr>
+<tr><td>Snowball Edge Compute Optimized</td><td>সর্বোচ্চ 104 vCPU, 416 GiB RAM, GPU ঐচ্ছিক, storage clustering</td></tr>
+<tr><td>Snowball Edge Storage Optimized</td><td>80 TB, তুলনামূলক কম CPU ও RAM</td></tr></table>
+<b>AWS OpsHub:</b> ল্যাপটপে ইনস্টল করার সফটওয়্যার। অফলাইন ডিভাইসটা GUI দিয়ে চালানো যায়, কারণ AWS-এর অনলাইন console সেখানে কাজ করে না।</div>
+<div class="q hot">🟨 <b>প্র:</b> Snow ডিভাইসে Lambda চালানো যায় কীভাবে?
+<details><summary>উত্তর দেখো</summary>AWS IoT Greengrass দিয়ে।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> ইন্টারনেট নেই এমন জায়গায় Snow ডিভাইস GUI দিয়ে চালাতে কোন সফটওয়্যার?
+<details><summary>উত্তর দেখো</summary>AWS OpsHub।</details></div>
+<div class="q"><b>প্র:</b> ইন্টারনেটই নেই, তাহলে ডিভাইস এনে লাভ কী?
+<details><summary>উত্তর দেখো</summary>ডিভাইসের ভেতরেই EC2 আর storage চলে, সব প্রক্রিয়া সেখানে হয়। পরে ডিভাইস AWS-এ পাঠালে ডেটা account-এ যায়।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ক্লাসে Compute Optimized-এ "৫১৬ GB RAM" বলা হয়েছে।<br><b>সঠিক:</b> <b>৪১৬ GiB</b>।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t16" class="card"><h2>১৬. Snowball থেকে Glacier</h2>
+<div class="box idea"><b>মূল ধারণা:</b> Snowball থেকে <b>সরাসরি Glacier-এ ডেটা তোলা যায় না।</b> আগে S3 Standard-এ যায়, তারপর <b>Lifecycle policy</b> দিয়ে Glacier-এ সরাতে হয়।</div>
+<div class="q hot">🟨 <b>প্র:</b> Snowball-এর ডেটা Glacier-এ রাখার সঠিক ধাপ কী?
+<details><summary>উত্তর দেখো</summary>Snowball → S3 (Standard) → Lifecycle policy → S3 Glacier।</details></div>
+<div class="q"><b>প্র:</b> প্রশ্নে লেখা "সরাসরি Glacier-এ import" — সম্ভব?
+<details><summary>উত্তর দেখো</summary>না।</details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t17" class="card"><h2>১৭. Amazon FSx: Windows File Server</h2>
+<div class="box idea"><b>মূল ধারণা:</b> RDS-এ যেমন MySQL, PostgreSQL, SQL Server-এর মতো database চালানো যায়, তেমনি <b>FSx</b>-এ third-party high-performance file system চালানো যায়। Fully managed, নিচের instance সামলাতে হয় না। চার ধরন: <b>Windows File Server, Lustre, NetApp ONTAP, OpenZFS</b>।<br>
+<b>FSx for Windows File Server:</b> SMB প্রোটোকল, NTFS, Active Directory সাপোর্ট করে। SSD আর HDD দুটোই, Single-AZ বা Multi-AZ, S3-এ ব্যাকআপ।</div>
+<div class="q hot">🟨 <b>প্র:</b> Windows-এর জন্য high-performance shared file server চাই। কোনটা?
+<details><summary>উত্তর দেখো</summary>Amazon FSx for Windows File Server।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> FSx for Windows-এর একটা বিশেষ সুবিধা কী?
+<details><summary>উত্তর দেখো</summary><b>Linux EC2-ও এটা mount করতে পারে</b> (SMB দিয়ে), যদিও সাধারণত Linux আর Windows-এর ফাইল প্রোটোকল আলাদা।</details></div>
+<div class="q"><b>প্র:</b> ব্যাকআপ কোথায় থাকে?
+<details><summary>উত্তর দেখো</summary>S3-এ।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ক্লাসে বলা হয়েছে "ডায়নামো ডিবি-তে MySQL, PostgreSQL, SQL Server deploy করেছিলাম"।<br><b>সঠিক:</b> এগুলো <b>RDS</b>-এ deploy হয়। DynamoDB একটা NoSQL database।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t18" class="card"><h2>১৮. FSx for Lustre (Scratch বনাম Persistent)</h2>
+<div class="box idea"><b>মূল ধারণা:</b> Lustre = <b>Linux + Cluster</b>। একটা distributed, অত্যন্ত দ্রুত file system। Machine Learning, HPC (High Performance Computing), ভিডিও প্রসেসিং, financial modeling, Electronic Design Automation — যেখানে প্রচুর compute লাগে। SSD/HDD সাপোর্ট। <b>S3-কে file system হিসেবে পড়তে পারে</b> এবং S3-এ লিখতেও পারে।
+<table><tr><th></th><th>Scratch</th><th>Persistent</th></tr>
+<tr><td>ব্যবহার</td><td>অস্থায়ী, স্বল্পমেয়াদি প্রসেসিং</td><td>দীর্ঘমেয়াদি প্রসেসিং</td></tr>
+<tr><td>Replication</td><td>নেই, ডেটা টেকে না</td><td>আছে (একই AZ-এর ভেতরে)</td></tr>
+<tr><td>পারফরম্যান্স</td><td>খুব বেশি, high burst</td><td>ভালো</td></tr></table></div>
+<div class="q hot">🟨 <b>প্র:</b> HPC বা ML-এর জন্য দ্রুত file system, আর S3-এর ডেটা সরাসরি ব্যবহার করতে চাই। কোনটা?
+<details><summary>উত্তর দেখো</summary>FSx for Lustre।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> অল্প সময়ের প্রসেসিং, সর্বোচ্চ গতি, ডেটা হারালে সমস্যা নেই। কোন deployment?
+<details><summary>উত্তর দেখো</summary>Scratch file system।</details></div>
+<div class="q"><b>প্র:</b> S3 নিজে কি POSIX file system?
+<details><summary>উত্তর দেখো</summary>না, S3 AWS-এর নিজস্ব object storage। সাধারণত NFS-এর সাথে যুক্ত করা যায় না। কিন্তু FSx for Lustre এটা যুক্ত করার সুবিধা দেয়।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ক্লাসে বলা হয়েছে Persistent-এ ডেটা "মাল্টিপল এভেলেবিলিটি জোনে রেপ্লিকেট হবে"।<br><b>সঠিক:</b> FSx for Lustre-এর Persistent deployment-এ ডেটা <b>একই AZ-এর ভেতরে</b> replicate হয়, একাধিক AZ-এ না। আর ট্রান্সক্রিপ্টে "পোলেক্স" = <b>POSIX</b>।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t19" class="card"><h2>১৯. FSx for NetApp ONTAP ও OpenZFS</h2>
+<div class="box idea"><b>মূল ধারণা:</b>
+<table><tr><th></th><th>NetApp ONTAP</th><th>OpenZFS</th></tr>
+<tr><td>Protocol</td><td>NFS, SMB, iSCSI</td><td>শুধু NFS</td></tr>
+<tr><td>বিশেষত্ব</td><td>Storage নিজে থেকে <b>বাড়ে ও কমে</b> (EBS শুধু বাড়ে)</td><td>যেকোনো মুহূর্তের (point-in-time) <b>instant data cloning</b>, খুব কম latency</td></tr>
+<tr><td>Compatible</td><td colspan="2">EC2, ECS, EKS, Linux, Windows, macOS, VMware Cloud on AWS, WorkSpaces ইত্যাদি অনেক সার্ভিস</td></tr></table></div>
+<div class="q hot">🟨 <b>প্র:</b> NFS, SMB, iSCSI তিনটাই লাগবে, আর storage ব্যবহার অনুযায়ী বাড়বে-কমবে। কোনটা?
+<details><summary>উত্তর দেখো</summary>FSx for NetApp ONTAP।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> NFS লাগবে আর যেকোনো মুহূর্তের ডেটা সাথে সাথে clone করতে চাই। কোনটা?
+<details><summary>উত্তর দেখো</summary>FSx for OpenZFS।</details></div>
+<div class="q"><b>প্র:</b> EBS আর ONTAP-এর সাইজ বদলানোর পার্থক্য কী?
+<details><summary>উত্তর দেখো</summary>EBS শুধু বড় করা যায়। ONTAP ব্যবহার অনুযায়ী বাড়ে আর কমে।</details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t20" class="card"><h2>২০. Hybrid Cloud ও Storage Gateway</h2>
+<div class="box idea"><b>মূল ধারণা:</b> কিছু কাজ AWS-এ (S3, EFS, EBS), কিছু নিজের ডেটা সেন্টারে (সংবেদনশীল ডেটা)। এদের মধ্যে যোগাযোগ দরকার: disaster recovery, backup ও restore, migration, বা on-premise থেকে দ্রুত পাওয়ার জন্য cache। <b>Storage Gateway = on-premise আর AWS-এর মধ্যে একটা সেতু (bridge)।</b> চার ধরন: <b>S3 File Gateway, FSx File Gateway, Volume Gateway, Tape Gateway।</b></div>
+<div class="q hot">🟨 <b>প্র:</b> On-premise সার্ভার আর AWS storage যুক্ত করার সার্ভিস কোনটা?
+<details><summary>উত্তর দেখো</summary>AWS Storage Gateway।</details></div>
+<div class="q"><b>প্র:</b> Hybrid storage কেন দরকার হয়?
+<details><summary>উত্তর দেখো</summary>Disaster recovery, backup ও restore, cloud-এ migration (বা উল্টো), on-premise-এ দ্রুত পাওয়ার জন্য cache।</details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t21" class="card"><h2>২১. S3 File Gateway ও FSx File Gateway</h2>
+<div class="box idea"><b>মূল ধারণা:</b> On-premise সার্ভার NFS বা SMB দিয়ে ফাইল পড়ে, কিন্তু সরাসরি S3 পড়তে পারে না। On-premise-এ <b>S3 File Gateway</b> বসালে সার্ভার <b>NFS/SMB দিয়ে S3-এর ফাইল</b> পড়তে ও লিখতে পারে। সাম্প্রতিক ডেটা gateway-তে <b>cache</b> থাকে, বারবার cloud-এ যেতে হয় না। S3 Standard, Standard-IA, One Zone-IA, Intelligent-Tiering-এ লেখা যায়। Glacier-এ সরাসরি না, lifecycle দিয়ে।<br>
+<b>FSx File Gateway:</b> একই কাঠামো, S3-এর জায়গায় FSx for Windows। Windows-native compatibility (Active Directory, NTFS, SMB) আর cache।</div>
+<div class="q hot">🟨 <b>প্র:</b> On-premise অ্যাপ NFS দিয়ে S3-এ ফাইল রাখবে, আর সাম্প্রতিক ফাইল local cache-এ থাকবে। কী?
+<details><summary>উত্তর দেখো</summary>S3 File Gateway।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> S3 File Gateway দিয়ে সরাসরি Glacier-এ লেখা যায়?
+<details><summary>উত্তর দেখো</summary>না। S3 class-এ লিখে lifecycle policy দিয়ে Glacier-এ সরাতে হয়।</details></div>
+<div class="box fix">🟥 <b>AWS-এর বর্তমান বাস্তবতা:</b> <b>Amazon FSx File Gateway</b> অক্টোবর ২০২৪ থেকে নতুন গ্রাহকদের জন্য বন্ধ। নতুন ব্যবহারকারীদের সরাসরি FSx for Windows File Server ব্যবহারের পরামর্শ দেওয়া হয়। পরীক্ষার পুরোনো প্রশ্নে এখনো আসতে পারে।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t22" class="card"><h2>২২. Volume Gateway ও Tape Gateway</h2>
+<div class="box idea"><b>মূল ধারণা:</b> <b>Volume Gateway:</b> <b>iSCSI</b> প্রোটোকলে block storage। ডেটা ক্লাউডে <b>EBS snapshot</b> হিসেবে থাকে, আর snapshot-গুলো S3-এ জমা হয়। দুই ধরন: <b>Cached volumes</b> (মূল ডেটা ক্লাউডে, সাম্প্রতিক ডেটা local cache-এ) আর <b>Stored volumes</b> (পুরো ডেটা local-এ, ক্লাউডে নির্ধারিত সময়ে backup)।<br>
+<b>Tape Gateway:</b> পুরোনো ধাঁচের <b>টেপ ব্যাকআপ</b> (টেলিকমে secondary বা disaster recovery backup হিসেবে ব্যবহার হয়) ক্লাউডে নেওয়া। একটা <b>VTL (Virtual Tape Library)</b> বানায়, যা S3-এ থাকে। দীর্ঘমেয়াদি আর্কাইভের জন্য Glacier বা Deep Archive।</div>
+<div class="q hot">🟨 <b>প্র:</b> প্রশ্নে "VTL" শব্দ থাকলে উত্তর?
+<details><summary>উত্তর দেখো</summary><b>Tape Gateway</b> (শিক্ষক: "চোখ বন্ধ করে")।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> On-premise অ্যাপের block storage iSCSI দিয়ে ক্লাউডে EBS snapshot হিসেবে রাখতে চাই। কোনটা?
+<details><summary>উত্তর দেখো</summary>Volume Gateway।</details></div>
+<div class="q"><b>প্র:</b> Cached আর Stored volume-এর পার্থক্য কী?
+<details><summary>উত্তর দেখো</summary>Cached: মূল ডেটা ক্লাউডে, cache local-এ, কম latency। Stored: পুরো ডেটা local-এ, পুরো dataset ক্লাউডে EBS snapshot হিসেবে backup।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ট্রান্সক্রিপ্টে আছে "আইএস সিআইজি", "আইএফসিএসআই", আর "ইডিএস ভলিউম"।<br><b>সঠিক:</b> প্রোটোকলের নাম <b>iSCSI</b>, আর snapshot হয় <b>EBS</b> volume-এর। শিক্ষক বলেছেন Stored volume-এ "ক্যাশ করছি না" — সঠিক কথা হলো Stored volume-এ পুরো ডেটাই local-এ থাকে, তাই আলাদা cache দরকার হয় না।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t23" class="card"><h2>২৩. Storage Gateway Hardware Appliance</h2>
+<div class="box idea"><b>মূল ধারণা:</b> Gateway চালাতে on-premise-এ virtualization (VM চালানোর ব্যবস্থা) লাগে। না থাকলে AWS-এর <b>Hardware Appliance</b> কিনে সেখানে gateway চালানো যায়। এতে <b>File, Volume, Tape Gateway</b> চলে, কিন্তু <b>FSx File Gateway চলে না</b>।</div>
+<div class="q hot">🟨 <b>প্র:</b> On-premise-এ virtualization নেই। Gateway কীভাবে চালাবে?
+<details><summary>উত্তর দেখো</summary>Storage Gateway Hardware Appliance কিনে।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> Hardware Appliance দিয়ে কোন gateway বানানো যায় না?
+<details><summary>উত্তর দেখো</summary>FSx File Gateway।</details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t24" class="card"><h2>২৪. AWS Transfer Family</h2>
+<div class="box idea"><b>মূল ধারণা:</b> শিক্ষকের মনে রাখার কৌশল: <b>T</b>ransfer <b>F</b>amily উল্টো পড়লে <b>FT</b> → <b>FTP</b>। FTP, FTPS, SFTP দিয়ে <b>S3 বা EFS</b>-এ ডেটা পাঠানো বা আনার managed সার্ভিস। এটা একটা endpoint দেয়, সাথে চাইলে Route 53 ডোমেইন। Authentication হিসেবে Microsoft Active Directory, LDAP ইত্যাদি যুক্ত করা যায়।</div>
+<div class="q hot">🟨 <b>প্র:</b> পার্টনাররা SFTP দিয়ে সরাসরি S3-এ ফাইল দিতে চায়। কোন সার্ভিস?
+<details><summary>উত্তর দেখো</summary>AWS Transfer Family।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> Transfer Family-র খরচ কীভাবে হয়?
+<details><summary>উত্তর দেখো</summary>প্রতিটা endpoint-এর জন্য (ঘণ্টা হিসাবে) + প্রতি GB ডেটা ট্রান্সফার।</details></div>
+<div class="q"><b>প্র:</b> Transfer Family দিয়ে EBS-এ ডেটা পাঠানো যায়?
+<details><summary>উত্তর দেখো</summary>না, শুধু S3 আর EFS।</details></div>
+<div class="q"><b>প্র:</b> Route 53 যুক্ত করা কি বাধ্যতামূলক?
+<details><summary>উত্তর দেখো</summary>না। সরাসরি endpoint ব্যবহার করা যায়। Transfer Family-কে S3 বা EFS ব্যবহারের জন্য একটা IAM role দিতে হয়।</details></div>
+<div class="box note"><b>বাড়তি তথ্য:</b> FTPS আর SFTP-তে যোগাযোগ encrypted থাকে। সাধারণ FTP encrypted না, তাই AWS শুধু VPC-র ভেতরে FTP চালাতে দেয়। AS2 প্রোটোকলও সাপোর্ট করে।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t25" class="card"><h2>২৫. AWS DataSync</h2>
+<div class="box idea"><b>মূল ধারণা:</b> প্রচুর ডেটা সরানো বা sync করার সার্ভিস: on-premise ↔ AWS, অন্য cloud (Google Cloud, Azure) ↔ AWS, আর AWS-এর এক storage থেকে আরেকটায় (S3, EFS, FSx)।<br>
+• on-premise বা অন্য cloud থেকে আনতে → সেখানে একটা <b>agent</b> চালাতে হয়।<br>
+• AWS থেকে AWS → agent লাগে না।<br>
+• Sync <b>continuous না, scheduled</b>: ঘণ্টায়, দিনে, সপ্তাহে।<br>
+• <b>File permission ও metadata</b> (NFS POSIX, SMB) রেখে দেয়, যেমন 644 permission, soft/hard link।</div>
+<div class="q hot">🟨 <b>প্র:</b> DataSync কি real-time বা continuous sync করে?
+<details><summary>উত্তর দেখো</summary><b>না, scheduled।</b> শিক্ষক বলেছেন "অনেক ইম্পর্টেন্ট"।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> Ubuntu সার্ভার থেকে S3-এ ফাইল পাঠাতে চাই, আর file permission ও metadata অক্ষত রাখতে চাই। কোন সার্ভিস?
+<details><summary>উত্তর দেখো</summary>AWS DataSync (শিক্ষক: "এক্সামে বারবার আসে")।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> প্রচুর ডেটা পাঠাতে হবে, কিন্তু ভালো ইন্টারনেট নেই। কী করবে?
+<details><summary>উত্তর দেখো</summary><b>Snowcone</b> অর্ডার করো (এতে DataSync agent আগে থেকে আছে)। অফিসে ডেটা ঢুকিয়ে AWS-এ ফেরত পাঠাও, AWS ডেটা import করবে।</details></div>
+<div class="q"><b>প্র:</b> S3 থেকে EFS-এ DataSync করতে কি agent লাগে?
+<details><summary>উত্তর দেখো</summary>না, AWS থেকে AWS-এ agent লাগে না।</details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t26" class="card"><h2>২৬. Exam Review ১: IAM ও EC2</h2>
+<div class="box idea"><b>মূল ধারণা:</b> আগের ক্লাস টেস্টের (৪৫ প্রশ্ন) আলোচনা। নিচে প্রশ্নগুলো সাজানো আছে। নিজে উত্তর দিয়ে মিলিয়ে নাও।</div>
+<div class="q hot">🟨 <b>প্র:</b> IAM policy-র <b>Statement</b>-এর ভেতরে কোনটা থাকে না: Sid, Effect, Principal, Version?
+<details><summary>উত্তর দেখো</summary><b>Version।</b> এটা policy-র উপরের স্তরে থাকে, Statement ব্লকের ভেতরে না।</details></div>
+<div class="q"><b>প্র:</b> একটা IAM group কি আরেকটা group ধারণ করতে পারে?
+<details><summary>উত্তর দেখো</summary>না, group-এ শুধু user থাকে। তাই "group-এ user ও group থাকে" কথাটা ভুল।</details></div>
+<div class="q"><b>প্র:</b> IAM policy কী? IAM user কি root credential ব্যবহার করে?
+<details><summary>উত্তর দেখো</summary>IAM policy একটা JSON ডকুমেন্ট, যা permission দেয়। IAM user root credential ব্যবহার করে না, তার নিজের আলাদা credential থাকে।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> সবচেয়ে বেশি ছাড়, কিন্তু critical কাজ বা database-এর জন্য উপযুক্ত না। কোন purchasing option?
+<details><summary>উত্তর দেখো</summary><b>Spot Instance।</b> হঠাৎ কেড়ে নেওয়া হতে পারে (মাত্র ২ মিনিটের সতর্কবার্তা দেয়)।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> HPC অ্যাপের জন্য কোন instance type?
+<details><summary>উত্তর দেখো</summary><b>Compute Optimized।</b> "High Performance vCPU" নামে কোনো instance type নেই, শিক্ষক এটা বানিয়ে দিয়েছিলেন। কোন অপশন আসলে আছে, খেয়াল রাখো।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> সার্ভার এক বছর টানা চলবে। কোন purchasing option?
+<details><summary>উত্তর দেখো</summary>Reserved Instance (১ বা ৩ বছরের জন্য)।</details></div>
+<div class="q"><b>প্র:</b> প্রথম launch-এ software package ইনস্টল করতে কী ব্যবহার করবে?
+<details><summary>উত্তর দেখো</summary>EC2 User Data।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> In-memory database-এর জন্য কোন instance type?
+<details><summary>উত্তর দেখো</summary>Memory Optimized।</details></div>
+<div class="q"><b>প্র:</b> একটা Security Group কি শুধু একটা instance-এ লাগানো যায়?
+<details><summary>উত্তর দেখো</summary>না, এক Security Group একাধিক instance-এ লাগানো যায়।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> কঠোর compliance, dedicated server, আর নিজের server-bound software license। কোনটা?
+<details><summary>উত্তর দেখো</summary><b>Dedicated Host।</b> License যেখানেই, সেখানেই Dedicated Host।</details></div>
+<div class="q"><b>প্র:</b> Spot Fleet কী নিয়ে গঠিত?
+<details><summary>উত্তর দেখো</summary>Spot Instances + (ঐচ্ছিক) On-Demand Instances।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> High-frequency OLTP database migrate করতে হবে। কোন instance family?
+<details><summary>উত্তর দেখো</summary>নিচের লাল বক্স দেখো।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ক্লাসে বলা হয়েছে "Storage Optimized ব্যবহার করা যাবে না… Memory… সরি, Compute Optimized"।<br><b>সঠিক (AWS ডকুমেন্টেশন অনুযায়ী):</b> AWS-এর ডকুমেন্টে <b>Storage Optimized</b> instance-এর ব্যবহারের তালিকায় স্পষ্টভাবে লেখা আছে "<b>High frequency online transaction processing (OLTP) systems</b>", কারণ এগুলো local storage-এ খুব বেশি random IOPS দেয়। তাই এই প্রশ্নের প্রত্যাশিত উত্তর <b>Storage Optimized</b>। নিশ্চিত হতে শিক্ষকের সাথে মিলিয়ে নিও। আর এক বছরের জন্য Reserved Instance-এর পাশাপাশি এখন <b>Savings Plans</b>-ও একটা সাধারণ উত্তর।</div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t27" class="card"><h2>২৭. Exam Review ২: Placement, EBS ও Storage</h2>
+<div class="box idea"><b>মূল ধারণা:</b> Placement group, EBS-এর নিয়ম, আর কোন storage কখন — এই অংশের প্রশ্ন।</div>
+<div class="q hot">🟨 <b>প্র:</b> Big data analysis, instance-গুলোর মধ্যে সর্বোচ্চ network পারফরম্যান্স আর সবচেয়ে কম latency। কোন placement group?
+<details><summary>উত্তর দেখো</summary><b>Cluster।</b> সবাই একই hardware-এর কাছাকাছি থাকে। Spread বা Partition হলে দূরে দূরে থাকে।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> Critical অ্যাপ, সর্বোচ্চ availability, AZ ব্যর্থ হলেও টিকবে। কোন placement group?
+<details><summary>উত্তর দেখো</summary><b>Spread placement group।</b></details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ক্লাসে বলা হয়েছে "স্প্রেড পার্টিশন গ্রুপ", আর অপশনে টাইপো ছিল ("ক্লাস্টার এবং পার্টিশন")।<br><b>সঠিক নাম:</b> <b>Spread Placement Group</b>। Placement group তিন ধরনের: Cluster, Spread, Partition।</div>
+<div class="q hot">🟨 <b>প্র:</b> ENI কি অন্য AZ-এর EC2-তে লাগানো যায়? EBS কি অন্য AZ-এর EC2-তে লাগানো যায়?
+<details><summary>উত্তর দেখো</summary>দুটোর উত্তরই <b>না</b>। ENI আর EBS নির্দিষ্ট একটা AZ-এ আটকানো (AZ-locked)।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> Root EBS আর আরেকটা EBS যুক্ত EC2 terminate করলে default-ভাবে কী হয়?
+<details><summary>উত্তর দেখো</summary>Root volume মুছে যায়, অতিরিক্ত volume থেকে যায়।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ক্লাসে বলা হয়েছে অতিরিক্ত volume-এ "টার্মিনেশন প্রটেকশন অন করা থাকে"।<br><b>সঠিক:</b> এটা <b>DeleteOnTermination</b> attribute-এর কাজ। Root volume-এ default <code>true</code>, অতিরিক্ত volume-এ default <code>false</code>। "Termination protection" একটা আলাদা EC2 setting, যা ভুল করে instance terminate হওয়া আটকায়।</div>
+<div class="q hot">🟨 <b>প্র:</b> N. Virginia (us-east-1)-এর AMI দিয়ে যেকোনো region-এ EC2 চালানো যায়?
+<details><summary>উত্তর দেখো</summary>না। AMI region-specific।</details></div>
+<div class="box fix">🟥 <b>সংশোধন:</b> ক্লাসে বলা হয়েছে AMI অন্য region-এ নিতে "স্ন্যাপশট নেওয়ার মাধ্যমে" migrate করতে হয়।<br><b>সঠিক:</b> সরাসরি <b>AMI Copy</b> দিয়ে অন্য region-এ কপি করা হয় (ভেতরে snapshot-ও কপি হয়)।</div>
+<div class="q hot">🟨 <b>প্র:</b> কোন EBS type boot volume হতে পারে?
+<details><summary>উত্তর দেখো</summary>gp2/gp3 (General Purpose SSD) আর io1/io2 (Provisioned IOPS SSD)। <b>st1/sc1 (HDD) পারে না।</b></details></div>
+<div class="q hot">🟨 <b>প্র:</b> EBS Multi-Attach কী?
+<details><summary>উত্তর দেখো</summary>একটা EBS volume <b>একই AZ</b>-এর একাধিক EC2-তে একসাথে লাগানো। শুধু io1/io2-তে চলে, সর্বোচ্চ ১৬টা Nitro instance।</details></div>
+<div class="q"><b>প্র:</b> EC2-এর boot volume হিসেবে কী ব্যবহার হয়: EFS, S3, EBS?
+<details><summary>উত্তর দেখো</summary>EBS (EFS বা S3 না)। পুরোনো "instance store-backed AMI"-ও আছে, তবে এখন খুব কম দেখা যায়।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> Unencrypted EBS volume encrypt করার ধাপ?
+<details><summary>উত্তর দেখো</summary>Snapshot নাও → snapshot কপি করার সময় encryption চালু করো → সেই encrypted snapshot থেকে নতুন volume বানাও।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> একাধিক AZ-এ ছড়ানো EC2 fleet-এর জন্য shared NFS drive লাগবে। কোনটা?
+<details><summary>উত্তর দেখো</summary><b>EFS।</b> NFS সাপোর্ট আর multi-AZ একমাত্র এটাতেই আছে।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> High-performance local cache, terminate হলে হারালেও সমস্যা নেই। কোনটা?
+<details><summary>উত্তর দেখো</summary><b>Instance Store।</b> ল্যাপটপের সাথে লাগানো SSD-এর মতো, সরাসরি সার্ভারের সাথে যুক্ত, network দিয়ে না।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> Database-এর ৩,১০,০০০ IOPS লাগবে। কোনটা?
+<details><summary>উত্তর দেখো</summary><b>Instance Store।</b> একটা EBS volume-এর সর্বোচ্চ (io2 Block Express) <b>২,৫৬,০০০ IOPS</b>, এর বেশি পারে না। (ছাত্ররা ভুল করেছিল কারণ instance store-এর IOPS সংখ্যা প্রশ্নে দেওয়া ছিল না, কিন্তু hardware-এ সরাসরি যুক্ত বলে এর IOPS অনেক বেশি।)</details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t28" class="card"><h2>২৮. Exam Review ৩: ELB ও Auto Scaling</h2>
+<div class="box idea"><b>মূল ধারণা:</b> Scaling, Load Balancer-এর ফিচার আর Auto Scaling Group-এর আচরণ নিয়ে প্রশ্ন।</div>
+<div class="q hot">🟨 <b>প্র:</b> EC2-এর সংখ্যা না বাড়িয়ে size বদলানো কোন scaling?
+<details><summary>উত্তর দেখো</summary>Vertical scaling। Instance-এর সংখ্যা বাড়ানো হলো horizontal scaling।</details></div>
+<div class="q"><b>প্র:</b> Auto Scaling Group কি vertical scaling করে?
+<details><summary>উত্তর দেখো</summary>না, শুধু horizontal (scale out/in)।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> ELB কী দেয়: static IP নাকি static DNS name?
+<details><summary>উত্তর দেখো</summary>Static DNS name।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> ১০টা EC2-এর সামনে ELB। ইউজার login করার পর refresh করলে আবার login চাইছে। কেন?
+<details><summary>উত্তর দেখো</summary><b>Sticky session চালু নেই।</b> পরের request অন্য সার্ভারে যাচ্ছে, যেখানে session নেই। Sticky session চালু থাকলে এক ইউজারের request একই সার্ভারে যায় (আঠার মতো লেগে থাকে)।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> ALB-এর পেছনের EC2 ক্লায়েন্টের আসল IP দেখতে চায়। কী করবে?
+<details><summary>উত্তর দেখো</summary>Backend-এ <b>X-Forwarded-For</b> header পড়ো। X-Forwarded-Port = port, X-Forwarded-Proto = protocol। Nginx-এ যেমন কনফিগার করা হয়।</details></div>
+<div class="q"><b>প্র:</b> কিছু instance মাঝে মাঝে crash করে, তবু ইউজারের request সেখানে যায়। কী করবে?
+<details><summary>উত্তর দেখো</summary>ELB-তে <b>health check</b> চালু করো। Unhealthy instance-এ ট্রাফিক যাবে না।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> প্রতি সেকেন্ডে লাখ লাখ (millions) request, অত্যন্ত কম latency। কোন load balancer?
+<details><summary>উত্তর দেখো</summary><b>Network Load Balancer</b> (শিক্ষক: "চোখ বন্ধ করে")।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> ALB কিসের ভিত্তিতে route করতে পারে না: hostname, URL path, source IP, নাকি client-এর দেশ?
+<details><summary>উত্তর দেখো</summary><b>Client-এর ভৌগোলিক লোকেশন (দেশ)।</b> বাকিগুলো পারে (query string, header-ও পারে)।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> ALB কি NLB-কে target বানাতে পারে? উল্টোটা?
+<details><summary>উত্তর দেখো</summary>ALB → NLB পারে না। NLB → ALB পারে। ALB-এর target হতে পারে EC2, IP, Lambda।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> NLB-এর পেছনে কিছু AZ-এর instance-এ CPU খুব বেশি। সমাধান?
+<details><summary>উত্তর দেখো</summary><b>Cross-zone load balancing</b> চালু করো। তখন সব AZ-এর সব instance-এ সমানভাবে ট্রাফিক যায়।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> ALB-এর একটা listener-এ একাধিক hostname, প্রতিটার আলাদা SSL certificate। কী লাগবে?
+<details><summary>উত্তর দেখো</summary><b>SNI (Server Name Indication)।</b></details></div>
+<div class="q hot">🟨 <b>প্র:</b> ASG-এর max capacity 3। CPU 60%-এ scale out-এর alarm আছে, এখন CPU 80%। কী হবে?
+<details><summary>উত্তর দেখো</summary><b>কিছুই হবে না।</b> Desired capacity কখনো max-এর বেশি হয় না (সমান হতে পারে)। ASG বসে থাকবে।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> ALB-এর health check-এ একটা ASG instance unhealthy হলো। ASG কী করবে?
+<details><summary>উত্তর দেখো</summary>Instance <b>terminate করে নতুন instance বানাবে</b>। অ্যাপ restart করে না।</details></div>
+<div class="q"><b>প্র:</b> গড় connection সংখ্যা অনুযায়ী scaling। কোন policy?
+<details><summary>উত্তর দেখো</summary>Target Tracking Scaling।</details></div>
+<div class="q"><b>প্র:</b> NLB কি HTTP health check করতে পারে?
+<details><summary>উত্তর দেখো</summary>হ্যাঁ (TCP, HTTP, HTTPS)। ALB-তে migrate করার দরকার নেই।</details></div>
+<div class="q hot">🟨 <b>প্র:</b> CRM অ্যাপ শুধু সকাল ৯টা–বিকেল ৫টা বেশি ব্যবহার হয়। কোন scaling?
+<details><summary>উত্তর দেখো</summary><b>Scheduled Scaling।</b> সময় আগে থেকে জানা।</details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t29" class="card"><h2>২৯. প্র্যাকটিক্যাল গাইড (CloudFront ডেমো)</h2>
+<div class="box idea"><b>মূল ধারণা:</b> ক্লাসে S3 static website-এর সামনে CloudFront বসিয়ে caching আর invalidation দেখানো হয়েছে। নিজে করে দেখো, কাজ শেষে distribution <b>Disable → Delete</b> করো আর bucket মুছে দাও।</div>
+<ol class="steps">
+<li><b>Bucket বানাও:</b> S3 → Create bucket → globally unique একটা নাম (যেমন <code>test-cloudfront-0202</code>) → Create।</li>
+<li><code>index.html</code> আর একটা ছবি (<code>images/</code> ফোল্ডারে) আপলোড করো।</li>
+<li><b>Properties → Static website hosting → Enable</b>, Index = <code>index.html</code>।</li>
+<li><b>Permissions → Block public access</b> বন্ধ করো, আর bucket policy দাও (<code>s3:GetObject</code>, <code>arn:aws:s3:::নাম/*</code>)। Website URL-এ পেজ দেখা যাবে।</li>
+<li><b>CloudFront → Create distribution।</b></li>
+<li><b>Origin domain:</b> তালিকা থেকে নিজের bucket বেছে নাও। Public bucket হলে warning দিতে পারে, সমস্যা নেই।</li>
+<li><b>Origin access:</b> Public, অথবা নিরাপত্তার জন্য <b>Origin access control settings (OAC)</b> → আগে না থাকলে নাম দিয়ে Create।</li>
+<li>Origin Shield: বন্ধ। WAF: আপাতত চালু করো না।</li>
+<li><b>Default root object:</b> <code>index.html</code>।</li>
+<li><b>Create distribution।</b> "Deploying" অবস্থায় কয়েক মিনিট থাকবে।</li>
+<li>দেওয়া <b>Distribution domain name</b> (<code>xxxx.cloudfront.net</code>) খোলো → পেজ দেখা যাবে। বারবার refresh করলেও এখন edge থেকেই উত্তর আসে।</li>
+<li><b>Cache টেস্ট:</b> ছবিটা উল্টে (একই নামে) S3-এ আবার আপলোড করো। CloudFront URL-এ এখনো <b>পুরোনো সোজা ছবি</b> দেখাবে।</li>
+<li><b>Invalidations → Create invalidation</b> → path <code>/*</code> (শুধু ছবি হলে <code>/images/*</code>) → Create। "In progress" শেষ হলে refresh করো → নতুন উল্টো ছবি দেখাবে।</li>
+<li>আবার সোজা করে আপলোড করো। Invalidate না করা পর্যন্ত পুরোনোটাই থাকবে।</li>
+</ol>
+<div class="box fix">🟥 <b>ডেমোর নোট:</b> ডেমোতে শিক্ষকের দেওয়া account থেকে bucket policy সেভ বা distribution বানানো যায়নি (permission ছিল না), তাই account বদলে আবার করা হয়েছে। নিজের প্র্যাকটিস account-এ <code>s3:PutBucketPolicy</code> আর CloudFront permission আছে কিনা দেখে নিও। আরেকটা কথা: <b>OAC শুধু S3 REST origin-এ কাজ করে, S3 website endpoint-এ না।</b> OAC ব্যবহার করলে bucket private রাখো আর CloudFront-কে দেওয়া policy-টা bucket-এ বসাও (console নিজে policy কপি করার অপশন দেয়)।</div>
+<pre># CLI দিয়ে invalidation (ঐচ্ছিক)
+aws cloudfront create-invalidation \
+  --distribution-id E1234ABCDEF \
+  --paths "/images/*"</pre>
+<div class="q"><b>প্র:</b> S3-এ নতুন ছবি দেওয়ার পরও CloudFront URL-এ পুরোনো ছবি কেন?
+<details><summary>উত্তর দেখো</summary>Edge location-এ পুরোনো ছবি cache করা আছে। Invalidation বা TTL শেষ না হওয়া পর্যন্ত সেটাই দেখাবে।</details></div>
+<div class="q"><b>প্র:</b> Distribution বানানোর সাথে সাথে URL কাজ করে না কেন?
+<details><summary>উত্তর দেখো</summary>Distribution সারা পৃথিবীর edge-এ deploy হতে কয়েক মিনিট সময় লাগে।</details></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t30" class="card"><h2>৩০. MCQ অনুশীলন</h2>
+<p>একটা অপশনে ক্লিক করো। সঠিক উত্তর সবুজ হবে, সাথে ব্যাখ্যা দেখাবে।</p>
+<div class="mcq" data-a="1"><p><b>১.</b> S3 bucket শুধু CloudFront দিয়ে access করা যাবে, এটা নিশ্চিত করতে সুপারিশকৃত উপায়?</p><button class="opt">Signed URL</button><button class="opt">Origin Access Control (OAC)</button><button class="opt">Geo restriction</button><button class="opt">Price Class 100</button><div class="ex">OAC (পুরোনোটা OAI)।</div></div>
+<div class="mcq" data-a="3"><p><b>২.</b> UDP গেমের জন্য ২টা static IP আর দ্রুত regional failover চাই। কোনটা?</p><button class="opt">CloudFront</button><button class="opt">Route 53 Simple</button><button class="opt">S3 Transfer Acceleration</button><button class="opt">Global Accelerator</button><div class="ex">TCP/UDP, anycast IP, cache নেই।</div></div>
+<div class="mcq" data-a="0"><p><b>৩.</b> CloudFront-এ সবচেয়ে কম খরচ, শুধু সবচেয়ে সস্তা region-এ cache। কোনটা?</p><button class="opt">Price Class 100</button><button class="opt">Price Class 200</button><button class="opt">Price Class All</button><button class="opt">Price Class 300</button><div class="ex">Price Class 100।</div></div>
+<div class="mcq" data-a="2"><p><b>৪.</b> ক্লাসের নিয়ম অনুযায়ী 10 PB-এর বেশি ডেটার জন্য কোনটা?</p><button class="opt">Snowcone</button><button class="opt">Snowball Edge</button><button class="opt">Snowmobile</button><button class="opt">DataSync</button><div class="ex">10 PB-এর বেশি হলে Snowmobile (যা এখন retired, তবে পরীক্ষার উত্তর এটাই)।</div></div>
+<div class="mcq" data-a="1"><p><b>৫.</b> Snowball-এর ডেটা Glacier-এ নেওয়ার সঠিক উপায়?</p><button class="opt">সরাসরি Glacier-এ import</button><button class="opt">S3-এ import, তারপর lifecycle দিয়ে Glacier</button><button class="opt">EBS হয়ে Glacier</button><button class="opt">সম্ভব না</button><div class="ex">সরাসরি যায় না। S3 → lifecycle → Glacier।</div></div>
+<div class="mcq" data-a="3"><p><b>৬.</b> প্রশ্নে "VTL" থাকলে উত্তর?</p><button class="opt">Volume Gateway</button><button class="opt">S3 File Gateway</button><button class="opt">DataSync</button><button class="opt">Tape Gateway</button><div class="ex">Virtual Tape Library → Tape Gateway।</div></div>
+<div class="mcq" data-a="0"><p><b>৭.</b> Hardware Appliance দিয়ে কোন gateway বানানো যায় না?</p><button class="opt">FSx File Gateway</button><button class="opt">S3 File Gateway</button><button class="opt">Volume Gateway</button><button class="opt">Tape Gateway</button><div class="ex">এটা ব্যতিক্রম।</div></div>
+<div class="mcq" data-a="2"><p><b>৮.</b> HPC বা ML-এর জন্য, S3-এর সাথে যুক্ত হয় এমন file system?</p><button class="opt">FSx for Windows</button><button class="opt">EFS</button><button class="opt">FSx for Lustre</button><button class="opt">FSx for OpenZFS</button><div class="ex">Lustre = Linux + Cluster, HPC, S3 integration।</div></div>
+<div class="mcq" data-a="1"><p><b>৯.</b> DataSync-এর sync কেমন?</p><button class="opt">Continuous (real-time)</button><button class="opt">Scheduled (ঘণ্টায়, দিনে, সপ্তাহে)</button><button class="opt">শুধু একবার</button><button class="opt">শুধু ম্যানুয়াল</button><div class="ex">Scheduled। Metadata আর permission রেখে দেয়।</div></div>
+<div class="mcq" data-a="3"><p><b>১০.</b> Transfer Family দিয়ে কোথায় ডেটা পাঠানো যায় না?</p><button class="opt">S3</button><button class="opt">EFS</button><button class="opt">S3 ও EFS দুটোতেই যায়</button><button class="opt">EBS</button><div class="ex">শুধু S3 আর EFS।</div></div>
+<div class="mcq" data-a="0"><p><b>১১.</b> CloudFront-এর default TTL?</p><button class="opt">২৪ ঘণ্টা</button><button class="opt">৩০ দিন</button><button class="opt">৬০ সেকেন্ড</button><button class="opt">৭ দিন</button><div class="ex">Default ৮৬,৪০০ সেকেন্ড।</div></div>
+<div class="mcq" data-a="2"><p><b>১২.</b> ASG-এর max 3, CPU 80%, alarm-এর সীমা 60%। কী হবে?</p><button class="opt">৪ নম্বর instance যোগ হবে</button><button class="opt">Max নিজে থেকে বাড়বে</button><button class="opt">কিছুই হবে না</button><button class="opt">সব instance restart হবে</button><div class="ex">Desired কখনো max ছাড়ায় না।</div></div>
+<div class="mcq" data-a="1"><p><b>১৩.</b> প্রতি সেকেন্ডে লাখ লাখ request, অত্যন্ত কম latency। কোনটা?</p><button class="opt">ALB</button><button class="opt">NLB</button><button class="opt">Classic LB</button><button class="opt">Gateway LB</button><div class="ex">Network Load Balancer।</div></div>
+<div class="mcq" data-a="3"><p><b>১৪.</b> ALB কিসের ভিত্তিতে route করতে পারে না?</p><button class="opt">Hostname</button><button class="opt">URL path</button><button class="opt">Source IP</button><button class="opt">Client-এর দেশ</button><div class="ex">ভৌগোলিক অবস্থান দিয়ে ALB route করতে পারে না।</div></div>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+<section id="t31" class="card"><h2>৩১. Quick Revision Cheat Sheet</h2>
+<ul>
+<li><b>CloudFront:</b> CDN, edge-এ cache, এখন ৬০০+ PoP। Regional Edge Cache ("মা") → Edge Location ("মেয়ে")। WAF আর Shield দিয়ে DDoS সুরক্ষা। আলাদা endpoint (<code>*.cloudfront.net</code>)। Edge থেকে origin পর্যন্ত AWS private network।</li>
+<li><b>Origins:</b> S3 bucket (OAC সহ), custom HTTP (ALB, EC2, S3 website endpoint; OAC চলে না)। VPC Origins দিয়ে private ALB/EC2।</li>
+<li><b>OAC</b> (নতুন, সুপারিশকৃত) / <b>OAI</b> (পুরোনো): S3 শুধু CloudFront থেকে request নেবে।</li>
+<li><b>Invalidation:</b> <code>/*</code> বা <code>/images/*</code>, প্রতিবার ম্যানুয়ালি। Default TTL ২৪ ঘণ্টা। মাসে প্রথম ১,০০০ path ফ্রি। বিকল্প: versioned ফাইলের নাম।</li>
+<li><b>Dynamic content</b> cache হয় না, তবে network-এর সুবিধা পায়। ALB-এর Security Group-এ CloudFront (prefix list), EC2-এর Security Group-এ ALB।</li>
+<li><b>Geo restriction:</b> allowlist বা blocklist, third-party Geo-IP database, VPN দিয়ে এড়ানো যায়।</li>
+<li><b>Price Class:</b> All / 200 (দামি region বাদ) / 100 (সবচেয়ে সস্তা)।</li>
+<li><b>Global Accelerator:</b> anycast, <b>২টা static IP</b>, TCP/UDP, cache নেই, health check আর regional failover, Shield। Hop কমায় (<code>traceroute</code>)।</li>
+<li><b>CloudFront বনাম GA:</b> cache আর HTTP বনাম packet proxy আর TCP/UDP।</li>
+<li><b>Snow:</b> এক সপ্তাহের বেশি লাগলে Snow। Snowball Edge (Storage 80 TB; Compute 42 TB HDD / 28 TB NVMe, 104 vCPU, 416 GiB)। Snowcone (প্রায় ২ কেজি, 8 TB HDD / 14 TB SSD, 2 vCPU, 4 GB RAM, নিজের ব্যাটারি, DataSync agent)। Snowmobile (100 PB/ট্রাক, 10 PB-এর বেশি হলে)। ⚠️ বাস্তবে Snowmobile ও Snowcone বন্ধ।</li>
+<li><b>Edge computing:</b> Snow-এর ভেতরে EC2 আর Lambda (IoT Greengrass), ১ বা ৩ বছর deployment। <b>OpsHub</b> = GUI।</li>
+<li><b>Snowball → Glacier:</b> S3 → lifecycle → Glacier (সরাসরি না)।</li>
+<li><b>FSx Windows:</b> SMB, NTFS, AD, Linux-ও mount করতে পারে, Multi-AZ, S3-এ backup।</li>
+<li><b>FSx Lustre:</b> HPC, ML, S3 integration। Scratch (অস্থায়ী, দ্রুত, replication নেই) বনাম Persistent (দীর্ঘমেয়াদি, একই AZ-এ replicate)।</li>
+<li><b>FSx ONTAP:</b> NFS/SMB/iSCSI, storage বাড়ে ও কমে। <b>FSx OpenZFS:</b> NFS, instant point-in-time clone, কম latency।</li>
+<li><b>Storage Gateway:</b> S3 File (NFS/SMB → S3, cache, সরাসরি Glacier না), FSx File (Windows; নতুন গ্রাহকদের জন্য বন্ধ), Volume (iSCSI, EBS snapshot S3-এ; cached বনাম stored), Tape (<b>VTL</b>, S3/Glacier)।</li>
+<li><b>Hardware Appliance:</b> virtualization না থাকলে। File, Volume, Tape চলে, <b>FSx File চলে না</b>।</li>
+<li><b>Transfer Family:</b> FTP/FTPS/SFTP → S3/EFS (EBS না)। খরচ প্রতি endpoint + প্রতি GB। AD/LDAP দিয়ে auth, Route 53 ঐচ্ছিক।</li>
+<li><b>DataSync:</b> on-prem বা অন্য cloud থেকে আনতে agent লাগে, AWS থেকে AWS-এ লাগে না। <b>Scheduled</b>, continuous না। Permission আর metadata রেখে দেয়। ইন্টারনেট না থাকলে Snowcone।</li>
+<li><b>Exam review:</b> Version Statement-এর ভেতরে থাকে না। Group-এর ভেতরে group না। Spot = সবচেয়ে বেশি ছাড়। HPC = Compute Optimized। ১ বছর = RI/Savings Plans। In-memory = Memory Optimized। License = Dedicated Host। High-frequency OLTP = Storage Optimized (AWS docs)। Cluster = সবচেয়ে কম latency। Spread = সর্বোচ্চ availability। ENI ও EBS AZ-locked। Root EBS মোছে (DeleteOnTermination)। AMI region-specific (AMI Copy)। Boot = gp2/gp3/io1/io2। Multi-Attach = io1/io2, ১৬টা instance। Encrypt = snapshot → copy+encrypt → volume। Multi-AZ NFS = EFS। Local cache বা ২,৫৬,০০০-এর বেশি IOPS = Instance Store।</li>
+<li><b>ELB/ASG:</b> ELB = static DNS। Sticky session। X-Forwarded-For। Millions req/s = NLB। ALB দেশ দেখে route করে না। NLB → ALB হয়, উল্টো না। Cross-zone। SNI। Desired ≤ Max। Unhealthy instance terminate ও replace। Target tracking। NLB HTTP health check পারে। ৯টা–৫টা = Scheduled scaling।</li>
+</ul>
+<a class="top" href="#">↑ উপরে যাও</a></section>
+
+</div>
+<script>
+document.querySelectorAll('.mcq').forEach(function(m){var o=m.querySelectorAll('.opt');o.forEach(function(b,i){b.onclick=function(){if(m.classList.contains('done'))return;var a=+m.dataset.a;b.classList.add(i===a?'ok':'no');o[a].classList.add('ok');m.classList.add('done');};});});
+</script>
+</body>
+</html>
