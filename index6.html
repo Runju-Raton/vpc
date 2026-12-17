@@ -48,11 +48,72 @@
   .back a{color:var(--muted);text-decoration:none}
   ul{margin:6px 0;padding-left:22px}
   .cheat li{margin-bottom:4px}
+
+  /* ===== Print button (screen-e dekhabe) ===== */
+  .print-btn {
+    position: fixed; bottom: 20px; right: 20px; z-index: 9999;
+    padding: 12px 20px; font-size: 16px; font-weight: bold;
+    background: #222; color: #fff; border: none; border-radius: 8px;
+    cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.3);
+  }
+  .print-btn:hover { background: #000; }
+
+  /* ===== Print mode ===== */
+  @media print {
+    /* Sada-kalo: sob color reset */
+    *, *::before, *::after {
+      color: #000 !important;
+      background: #fff !important;
+      box-shadow: none !important;
+      text-shadow: none !important;
+      border-color: #000 !important;
+    }
+    img, svg { filter: grayscale(100%) !important; }
+
+    /* Hide thaka answer gulo jor kore dekhabe */
+    .answer, .answers, .ans, .solution, .explanation,
+    .hidden, .hide, .collapse, .collapsed, .d-none,
+    [hidden], details > *:not(summary) {
+      display: block !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      max-height: none !important;
+      height: auto !important;
+      overflow: visible !important;
+      transform: none !important;
+    }
+
+    /* Answer alada kore bojha jabe (color chhara) */
+    .answer, .answers, .ans, .solution, .explanation {
+      border-left: 3px solid #000 !important;
+      padding-left: 8px !important;
+      margin-top: 4px !important;
+      font-weight: bold;
+    }
+
+    /* Correct option jodi color diye mark kora thake, B/W-e bojhar jonno */
+    .correct, .right, .true {
+      font-weight: bold !important;
+      text-decoration: underline !important;
+    }
+    .correct::after, .right::after { content: " ✔"; }
+
+    /* Print-e dorkar nai emon jinish */
+    .print-btn, .no-print, button, nav, .show-answer, .toggle-btn {
+      display: none !important;
+    }
+
+    /* Prosno majhkhane bhenge jabe na */
+    .question, .card, .q, li { page-break-inside: avoid; break-inside: avoid; }
+
+    body { font-size: 12pt; margin: 0; }
+    a { text-decoration: none !important; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
-
+    <button class="print-btn" onclick="window.print()">🖨️ Print</button>
 <header>
   <h1>AWS ক্লাস: EFS, Elastic Load Balancer ও Auto Scaling Group</h1>
   <p>শুরুতে আগের ক্লাসের EBS রিভিউ, তারপর আজকের সব টপিক। সাথে প্রশ্ন ও উত্তর।</p>
@@ -715,4 +776,38 @@
 
 </div>
 </body>
+<script>
+  (function () {
+    let saved = [];
+
+    window.addEventListener('beforeprint', function () {
+      saved = [];
+      // <details> gulo khule dao
+      document.querySelectorAll('details').forEach(function (d) {
+        saved.push({ el: d, type: 'details', val: d.open });
+        d.open = true;
+      });
+      // hidden attribute shoriye dao
+      document.querySelectorAll('[hidden]').forEach(function (el) {
+        saved.push({ el: el, type: 'hidden' });
+        el.removeAttribute('hidden');
+      });
+      // inline style diye display:none kora answer gulo
+      document.querySelectorAll('.answer, .answers, .ans, .solution, .explanation')
+        .forEach(function (el) {
+          saved.push({ el: el, type: 'style', val: el.style.display });
+          el.style.display = 'block';
+        });
+    });
+
+    // Print sesh hole aager moto hide hoye jabe
+    window.addEventListener('afterprint', function () {
+      saved.forEach(function (s) {
+        if (s.type === 'details') s.el.open = s.val;
+        else if (s.type === 'hidden') s.el.setAttribute('hidden', '');
+        else if (s.type === 'style') s.el.style.display = s.val;
+      });
+    });
+  })();
+</script>
 </html>

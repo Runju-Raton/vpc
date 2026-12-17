@@ -35,10 +35,71 @@
   .btn{position:fixed;right:16px;bottom:16px;background:#1e3a8a;color:#fff;border:none;border-radius:30px;padding:10px 16px;font-size:.95rem;cursor:pointer;box-shadow:0 2px 8px #0003}
   .top{display:inline-block;margin-top:6px;font-size:.85rem;color:#64748b;text-decoration:none}
   @media(max-width:600px){.toc ol{columns:1}}
+  /* ===== Print button (screen-e dekhabe) ===== */
+  .print-btn {
+    position: fixed; bottom: 20px; right: 20px; z-index: 9999;
+    padding: 12px 20px; font-size: 16px; font-weight: bold;
+    background: #222; color: #fff; border: none; border-radius: 8px;
+    cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.3);
+  }
+  .print-btn:hover { background: #000; }
+
+  /* ===== Print mode ===== */
+  @media print {
+    /* Sada-kalo: sob color reset */
+    *, *::before, *::after {
+      color: #000 !important;
+      background: #fff !important;
+      box-shadow: none !important;
+      text-shadow: none !important;
+      border-color: #000 !important;
+    }
+    img, svg { filter: grayscale(100%) !important; }
+
+    /* Hide thaka answer gulo jor kore dekhabe */
+    .answer, .answers, .ans, .solution, .explanation,
+    .hidden, .hide, .collapse, .collapsed, .d-none,
+    [hidden], details > *:not(summary) {
+      display: block !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      max-height: none !important;
+      height: auto !important;
+      overflow: visible !important;
+      transform: none !important;
+    }
+
+    /* Answer alada kore bojha jabe (color chhara) */
+    .answer, .answers, .ans, .solution, .explanation {
+      border-left: 3px solid #000 !important;
+      padding-left: 8px !important;
+      margin-top: 4px !important;
+      font-weight: bold;
+    }
+
+    /* Correct option jodi color diye mark kora thake, B/W-e bojhar jonno */
+    .correct, .right, .true {
+      font-weight: bold !important;
+      text-decoration: underline !important;
+    }
+    .correct::after, .right::after { content: " ✔"; }
+
+    /* Print-e dorkar nai emon jinish */
+    .print-btn, .no-print, button, nav, .show-answer, .toggle-btn {
+      display: none !important;
+    }
+
+    /* Prosno majhkhane bhenge jabe na */
+    .question, .card, .q, li { page-break-inside: avoid; break-inside: avoid; }
+
+    body { font-size: 12pt; margin: 0; }
+    a { text-decoration: none !important; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
+    <button class="print-btn" onclick="window.print()">🖨️ Print</button>
 
 <h1>AWS ক্লাস: ডেটাবেস (RDS, Aurora, ElastiCache) ও Route 53: প্রশ্নোত্তর</h1>
 
@@ -787,6 +848,40 @@
     document.querySelectorAll('details').forEach(d => d.open = open);
     document.getElementById('toggleAll').textContent = open ? 'সব উত্তর লুকাও' : 'সব উত্তর দেখো';
   }
+</script>
+<script>
+  (function () {
+    let saved = [];
+
+    window.addEventListener('beforeprint', function () {
+      saved = [];
+      // <details> gulo khule dao
+      document.querySelectorAll('details').forEach(function (d) {
+        saved.push({ el: d, type: 'details', val: d.open });
+        d.open = true;
+      });
+      // hidden attribute shoriye dao
+      document.querySelectorAll('[hidden]').forEach(function (el) {
+        saved.push({ el: el, type: 'hidden' });
+        el.removeAttribute('hidden');
+      });
+      // inline style diye display:none kora answer gulo
+      document.querySelectorAll('.answer, .answers, .ans, .solution, .explanation')
+        .forEach(function (el) {
+          saved.push({ el: el, type: 'style', val: el.style.display });
+          el.style.display = 'block';
+        });
+    });
+
+    // Print sesh hole aager moto hide hoye jabe
+    window.addEventListener('afterprint', function () {
+      saved.forEach(function (s) {
+        if (s.type === 'details') s.el.open = s.val;
+        else if (s.type === 'hidden') s.el.setAttribute('hidden', '');
+        else if (s.type === 'style') s.el.style.display = s.val;
+      });
+    });
+  })();
 </script>
 </body>
 </html>
