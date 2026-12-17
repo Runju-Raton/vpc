@@ -417,7 +417,7 @@ EBS volume ৬ ধরনের: <b>gp2, gp3</b> (General Purpose SSD), <b>io1, i
 <tr><td>gp2 / gp3</td><td>SSD</td><td>দাম আর performance-এর ভারসাম্য, সাধারণ কাজ</td><td>✅</td></tr>
 <tr><td>io1 / io2</td><td>SSD</td><td>Mission-critical, low latency, high IOPS/throughput</td><td>✅</td></tr>
 <tr><td>st1</td><td>HDD</td><td>কম খরচ, বেশি throughput</td><td>❌</td></tr>
-<tr><td>sc1</td><td>HDD</td><td>সবচেয়ে সস্তা, খুব কম ব্যবহৃত ডেটা</td><td>❌</td></tr></table></div></div>
+<tr><td>sc1</td><td>HDD</td><td>সবচেয়ে সস্তা, খুব কম ব্যবহৃত ডেটা</td><td>❌</td></tr></table></div>
 
 <div class="q imp"><p>🟨 প্রশ্ন ১: কোন volume type boot volume হতে পারে?</p>
 <details><summary>উত্তর দেখো</summary><div>শুধু <b>gp2/gp3</b> আর <b>io1/io2</b>। st1 আর sc1 পারে না, Instance Store-ও না।</div></details></div>
@@ -579,7 +579,7 @@ EBS default-ভাবে encrypted থাকে না, চালু করত�
 <tr><td>একাধিক EC2</td><td>সাধারণত না (Multi-Attach: io1/io2, সর্বোচ্চ ১৬টা)</td><td>✅ অনেকগুলো</td></tr>
 <tr><td>AZ</td><td>এক AZ-এ বাঁধা</td><td>একাধিক AZ জুড়ে</td></tr>
 <tr><td>বিল</td><td>Provision করা সাইজ অনুযায়ী</td><td>ব্যবহার অনুযায়ী (pay as you go)</td></tr>
-<tr><td>দাম</td><td>কম</td><td>বেশি</td></tr></table></div></div>
+<tr><td>দাম</td><td>কম</td><td>বেশি</td></tr></table></div>
 
 <div class="q imp"><p>🟨 প্রশ্ন ১: তিনটা AZ-এ app চলছে, সবার একটা common storage লাগবে। কোনটা?</p>
 <details><summary>উত্তর দেখো</summary><div><b>EFS।</b></div></details></div>
@@ -666,6 +666,8 @@ EC2 module এখানে শেষ। শিক্ষকের বারবা
 </ul>
 <a class="top" href="#top">↑ উপরে যাও</a>
 </section>
+</div>
+</div>
 </div>
 </body>
 <script>
