@@ -1057,6 +1057,97 @@
     </ul>
     <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: <code>X-Forwarded-Proto</code> হেডারের মান দেখে</b></div></details></div>
 
+    <h3 style="color:#1e3a8a;margin:22px 0 10px">পার্ট ঘ: EFS Practice Quiz (১০টি প্রশ্ন)</h3>
+
+  <div class="q"><p class="qt">৩১. আপনার একটি ওয়েব অ্যাপ্লিকেশন একাধিক Availability Zone (AZ)-এ থাকা কয়েকটি Linux EC2 ইনস্ট্যান্সে চলছে। সবগুলো ইনস্ট্যান্স থেকে একসাথে একটি শেয়ার্ড ফাইল সিস্টেমে ডেটা পড়া এবং লেখার (read/write) জন্য কোন AWS স্টোরেজ সার্ভিসটি সবচেয়ে উপযুক্ত?</p>
+    <ul>
+      <li>ক) Amazon EBS</li>
+      <li>খ) Amazon EFS (Elastic File System)</li>
+      <li>গ) EC2 Instance Store</li>
+      <li>ঘ) AWS Backup</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: Amazon EFS (Elastic File System)</b><br>ব্যাখ্যা: EFS একাধিক AZ-এ থাকা অনেকগুলো Linux EC2 ইনস্ট্যান্স থেকে একসাথে মাউন্ট করা যায়।</div></details></div>
+
+  <div class="q"><p class="qt">৩২. Amazon EFS কোন নেটওয়ার্ক প্রোটোকল ব্যবহার করে এবং কোন ধরনের অপারেটিং সিস্টেমের সাথে এটি কাজ করে?</p>
+    <ul>
+      <li>ক) SMB প্রোটোকল; শুধু Windows</li>
+      <li>খ) NFS (v4.1) প্রোটোকল; শুধু Linux</li>
+      <li>গ) FTP প্রোটোকল; Linux ও Windows</li>
+      <li>ঘ) HTTP প্রোটোকল; যেকোনো OS</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: NFS (v4.1) প্রোটোকল; শুধু Linux</b></div></details></div>
+
+  <div class="q"><p class="qt">৩৩. EFS-এর স্টোরেজ খরচ কমানোর জন্য যে ফাইলগুলো দীর্ঘদিন (যেমন ৩০ দিন) কেউ ব্যবহার করে না, সেগুলোকে স্বয়ংক্রিয়ভাবে কম খরচের Infrequent Access (IA) টিয়ারে সরিয়ে নেওয়ার ফিচারটির নাম কী?</p>
+    <ul>
+      <li>ক) Lifecycle Management / Lifecycle Policy</li>
+      <li>খ) Auto Scaling Policy</li>
+      <li>গ) Snapshot Policy</li>
+      <li>ঘ) Replication Rule</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: Lifecycle Management / Lifecycle Policy</b></div></details></div>
+
+  <div class="q"><p class="qt">৩৪. একটি ডেভেলপমেন্ট এনভায়রনমেন্টের জন্য আপনার EFS প্রয়োজন যেখানে High Availability (Multi-AZ) জরুরি নয়, বরং স্টোরেজ খরচ প্রায় ৯০% পর্যন্ত কমানোই প্রধান লক্ষ্য। নিচের কোন কম্বিনেশনটি ব্যবহার করবেন?</p>
+    <ul>
+      <li>ক) EFS Regional Standard</li>
+      <li>খ) EFS Regional + IA</li>
+      <li>গ) EFS One Zone Standard</li>
+      <li>ঘ) EFS One Zone + Infrequent Access (One Zone-IA)</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: EFS One Zone + Infrequent Access (One Zone-IA)</b></div></details></div>
+
+  <div class="q"><p class="qt">৩৫. Amazon EFS এবং Amazon EBS-এর মধ্যে স্টোরেজ ক্যাপাসিটি এবং অ্যাক্সেস কন্ট্রোলের ক্ষেত্রে কোন তথ্যটি সঠিক?</p>
+    <ul>
+      <li>ক) EFS-এর সাইজ আগে থেকে বলে দিতে হয় এবং এর কোনো Security Group নেই</li>
+      <li>খ) EFS নিজে থেকেই পেটাবাইট স্কেল পর্যন্ত বড়/ছোট হয় এবং এর অ্যাক্সেস Security Group দিয়ে নিয়ন্ত্রণ করা যায়</li>
+      <li>গ) EBS নিজে থেকেই পেটাবাইট স্কেল পর্যন্ত বড় হয়</li>
+      <li>ঘ) দুটোতেই Security Group ব্যবহার করা যায়</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: EFS নিজে থেকেই পেটাবাইট স্কেল পর্যন্ত বড়/ছোট হয় এবং এর অ্যাক্সেস Security Group দিয়ে নিয়ন্ত্রণ করা যায়</b></div></details></div>
+
+  <div class="q"><p class="qt">৩৬. একটি অ্যাপ্লিকেশনের জন্য স্ট্যান্ডার্ড Linux POSIX ফাইল সিস্টেম কমপ্লায়েন্স এবং হাজারের বেশি কনকারেন্ট (concurrent) EC2 ক্লায়েন্টের অ্যাক্সেস প্রয়োজন। কোন সার্ভিসটি নির্বাচন করবেন?</p>
+    <ul>
+      <li>ক) Amazon EBS Multi-Attach</li>
+      <li>খ) Amazon EFS</li>
+      <li>গ) Amazon S3</li>
+      <li>ঘ) Amazon Glacier</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: Amazon EFS</b><br>ব্যাখ্যা: EFS POSIX কমপ্লায়েন্ট এবং এতে ১০০০+ ক্লায়েন্ট একসাথে কানেক্ট হতে পারে।</div></details></div>
+
+  <div class="q"><p class="qt">৩৭. EFS Standard এবং EFS Infrequent Access (EFS-IA)-এর খরচের কাঠামোর ক্ষেত্রে নিচের কোন বক্তব্যটি সঠিক?</p>
+    <ul>
+      <li>ক) EFS Standard-এ ফাইল রাখার খরচ কম, কিন্তু অ্যাক্সেস করলে চার্জ বেশি</li>
+      <li>খ) EFS-IA-তে ফাইল রাখার খরচ কম, কিন্তু ফাইল অ্যাক্সেস বা রিট্রিভ (retrieve) করলে আলাদা চার্জ লাগে</li>
+      <li>গ) দুটোর খরচই সমান</li>
+      <li>ঘ) EFS-IA-তে ফাইল রাখার খরচ বেশি, কিন্তু রিট্রিভ ফ্রি</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: EFS-IA-তে ফাইল রাখার খরচ কম, কিন্তু ফাইল অ্যাক্সেস বা রিট্রিভ (retrieve) করলে আলাদা চার্জ লাগে</b></div></details></div>
+
+  <div class="q"><p class="qt">৩৮. Amazon EFS-এ সংরক্ষিত ডেটার Encryption at rest নিশ্চিত করতে কোন AWS সার্ভিসটি ব্যবহৃত হয়?</p>
+    <ul>
+      <li>ক) AWS IAM</li>
+      <li>খ) AWS KMS (Key Management Service)</li>
+      <li>গ) AWS Certificate Manager (ACM)</li>
+      <li>ঘ) AWS Secrets Manager</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: AWS KMS (Key Management Service)</b></div></details></div>
+
+  <div class="q"><p class="qt">৩৯. EFS-এর কোন বৈশিষ্ট্যটির কারণে এটি ওয়ার্ডপ্রেস (WordPress) বা কনটেন্ট ম্যানেজমেন্ট সিস্টেমের (CMS) জন্য একটি আদর্শ পছন্দ?</p>
+    <ul>
+      <li>ক) এটি শুধু একটি AZ-এ কাজ করে বলে</li>
+      <li>খ) ভিন্ন ভিন্ন AZ-এ থাকা একাধিক ওয়েব সার্ভার একই সাথে ওয়েবসাইটের মিডিয়া ও ফাইল শেয়ার করতে পারে</li>
+      <li>গ) এটি Windows ও Linux দুটোতেই চলে বলে</li>
+      <li>ঘ) এটি EBS-এর চেয়ে অনেক সস্তা বলে</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: ভিন্ন ভিন্ন AZ-এ থাকা একাধিক ওয়েব সার্ভার একই সাথে ওয়েবসাইটের মিডিয়া ও ফাইল শেয়ার করতে পারে</b></div></details></div>
+
+  <div class="q"><p class="qt">৪০. আপনার একটি নতুন Amazon EFS ফাইল সিস্টেম তৈরি করেছেন এবং দুটি EC2 ইনস্ট্যান্সে সেটি মাউন্ট করতে চান, কিন্তু কানেকশন টাইমআউট হচ্ছে। Security Group-এর দিক থেকে কোন বিষয়টি সবার আগে চেক করা উচিত?</p>
+    <ul>
+      <li>ক) TCP পোর্ট 22 (SSH) অনুমোদিত আছে কিনা</li>
+      <li>খ) TCP পোর্ট 80 (HTTP) অনুমোদিত আছে কিনা</li>
+      <li>গ) EFS Security Group-এ TCP পোর্ট 2049 (NFS) ইনবাউন্ড রুল অনুমোদিত আছে কিনা</li>
+      <li>ঘ) TCP পোর্ট 443 (HTTPS) অনুমোদিত আছে কিনা</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: EFS Security Group-এ TCP পোর্ট 2049 (NFS) ইনবাউন্ড রুল অনুমোদিত আছে কিনা</b><br>ব্যাখ্যা: NFS প্রোটোকল পোর্ট <code>2049</code> ব্যবহার করে।</div></details></div>
   <div class="back"><a href="#top" onclick="window.scrollTo(0,0);return false;">↑ উপরে যাও</a></div>
 </section>
 
