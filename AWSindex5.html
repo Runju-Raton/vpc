@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS ক্লাস ৫ — EC2 Key Pair, Security Group, Port, Pricing ও EBS</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#ffffff; --text:#1f2937; --muted:#6b7280;
+    --blue:#e8f1ff; --blue-b:#3b82f6; --yellow:#fff8db; --yellow-b:#eab308;
+    --red:#ffecec; --red-b:#ef4444; --green:#e9f9ef; --green-b:#22c55e;
+    --accent:#1e3a8a;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:'Hind Siliguri','Noto Sans Bengali','Noto Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+    font-size:17px;line-height:1.75}
+  .wrap{max-width:920px;margin:0 auto;padding:16px}
+  header{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;border-radius:16px;padding:26px 22px;margin-bottom:18px;box-shadow:0 6px 18px rgba(30,58,138,.25)}
+  header h1{margin:0 0 6px;font-size:1.6rem;line-height:1.35}
+  header p{margin:0;opacity:.9}
+  .box{border-radius:12px;padding:14px 16px;margin:12px 0}
+  .instr{background:var(--green);border-left:5px solid var(--green-b)}
+  .legend{background:#fff;border:1px solid #e5e7eb}
+  .note{background:#f1f5f9;border-left:5px solid #64748b}
+  .card{background:var(--card);border-radius:16px;padding:18px 18px 12px;margin:18px 0;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+  .card h2{margin:0 0 10px;color:var(--accent);font-size:1.3rem;line-height:1.4}
+  .card h3{margin:16px 0 6px;font-size:1.05rem;color:#334155}
+  .concept{background:var(--blue);border-left:5px solid var(--blue-b);border-radius:10px;padding:12px 14px;margin:10px 0 14px}
+  .concept b.t{display:block;color:#1d4ed8;margin-bottom:4px}
+  .q{border:1px solid #e5e7eb;border-radius:10px;padding:10px 14px;margin:10px 0;background:#fff}
+  .q.hot{background:var(--yellow);border:1px solid #fde68a;border-left:5px solid var(--yellow-b)}
+  .qt{margin:0 0 6px;font-weight:600}
+  .fix{background:var(--red);border:1px solid #fecaca;border-left:5px solid var(--red-b);border-radius:10px;padding:10px 14px;margin:10px 0}
+  .fix .ft{font-weight:700;margin:0 0 4px;color:#b91c1c}
+  .fix p{margin:4px 0}
+  details{margin-top:4px}
+  summary{cursor:pointer;display:inline-block;background:#2563eb;color:#fff;padding:4px 14px;border-radius:999px;font-size:.92rem;user-select:none}
+  summary:hover{background:#1d4ed8}
+  details[open] summary{background:#16a34a}
+  .ans{margin-top:8px;padding:10px 12px;background:#f8fafc;border-radius:8px;border:1px dashed #cbd5e1}
+  table{width:100%;border-collapse:collapse;margin:8px 0;font-size:.95rem;background:#fff}
+  th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;vertical-align:top}
+  th{background:#e2e8f0}
+  .tbl{overflow-x:auto}
+  code{background:#eef2ff;padding:1px 6px;border-radius:5px;font-family:Consolas,'Courier New',monospace;font-size:.9em}
+  pre{background:#0f172a;color:#e2e8f0;padding:10px 12px;border-radius:8px;overflow-x:auto;font-size:.9rem}
+  pre code{background:none;color:inherit;padding:0}
+  .toc ol{padding-left:24px;margin:6px 0}
+  .toc a{color:#1d4ed8;text-decoration:none}
+  .toc a:hover{text-decoration:underline}
+  .top{display:inline-block;margin-top:10px;font-size:.92rem;color:#2563eb;text-decoration:none}
+  ul{padding-left:22px}
+  .cheat li{margin:3px 0}
+  @media (max-width:600px){
+    body{font-size:16px}
+    header h1{font-size:1.3rem}
+    .card{padding:14px 12px 10px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="top">
+
+<header>
+  <h1>AWS ক্লাস ৫: EC2 (Key Pair, Security Group, Port), Pricing Models ও EBS Storage</h1>
+  <p>Instance তৈরি, নিজের SSH Key import, Security Group দিয়ে firewall, Port ও Ephemeral Port, EC2 কেনার পদ্ধতি, EBS Volume ও Snapshot</p>
+</header>
+
+<div class="box instr">
+  <b>📌 নির্দেশনা:</b> প্রতিটা topic-এ আগে ছোট করে মূল ধারণা, তারপর প্রশ্ন। প্রথমে নিজে উত্তর ভাবো, তারপর "উত্তর দেখো" তে ক্লিক করো।
+</div>
+
+<div class="box legend">
+  🟨 হলুদ বক্স = পরীক্ষায় আসার সম্ভাবনা বেশি (শিক্ষক নিজে বলেছেন)। 🟥 লাল বক্স = ক্লাসে মুখে বলতে গিয়ে যেটা একটু উল্টাপাল্টা হয়েছিল, তার সঠিক রূপ।
+</div>
+
+<div class="box note">
+  <b>📝 পরীক্ষা নিয়ে শিক্ষকের নির্দেশনা:</b> পরীক্ষায় সব প্রশ্ন হবে <b>MCQ</b>। ল্যাব বা ডেমো থেকে সরাসরি কোনো প্রশ্ন আসবে না। তবে ল্যাব করলে শব্দগুলোর সাথে পরিচয় হয়, তাতে MCQ সহজ হয়। Instance Type-এর মতো তথ্য একবার দেখে রাখলে পরে মনে থাকবে।
+</div>
+
+<nav class="card toc">
+  <h2>📚 সূচিপত্র</h2>
+  <ol>
+    <li><a href="#t1">আগের ক্লাসের রিভিউ: Instance Type ও পরীক্ষার ধরন</a></li>
+    <li><a href="#t2">Free Tier (750 ঘণ্টা), Stop বনাম Terminate</a></li>
+    <li><a href="#t3">নতুন Instance তৈরি: Tag, AMI, Username, Instance Type</a></li>
+    <li><a href="#t4">নিজের PC-তে SSH Key Pair তৈরি ও AWS-এ Import</a></li>
+    <li><a href="#t5">Storage ও "Delete on Termination"; Billing কে দেখতে পারে</a></li>
+    <li><a href="#t6">Windows Instance: Password Decrypt, RDP লগইন ও Instance Details</a></li>
+    <li><a href="#t7">EBS বনাম Instance Store</a></li>
+    <li><a href="#t8">Windows Firewall ও Security Group পরিচিতি (Ping)</a></li>
+    <li><a href="#t9">Security Group আর্কিটেকচার: Inbound, Outbound, NACL</a></li>
+    <li><a href="#t10">ICMP (Ping) ও RDP (3389) রুল কনফিগারেশন</a></li>
+    <li><a href="#t11">Outbound Rules ও Stateful Firewall</a></li>
+    <li><a href="#t12">Port Address ও Ephemeral Port</a></li>
+    <li><a href="#t13">কাস্টম Security Group তৈরি ও Instance-এ যুক্ত করা</a></li>
+    <li><a href="#t14">Instance Types: Region অনুযায়ী ভিন্নতা ও Filter</a></li>
+    <li><a href="#t15">EC2 Pricing Models (On-Demand, RI, Savings Plans, Spot)</a></li>
+    <li><a href="#t16">SAN Storage আর্কিটেকচার ও EBS Volume Types</a></li>
+    <li><a href="#t17">নতুন EBS Volume তৈরি, Attach ও Windows-এ মাউন্ট</a></li>
+    <li><a href="#t18">EBS Snapshot, Restore ও KMS Encryption</a></li>
+    <li><a href="#t19">ক্লাসের সারসংক্ষেপ ও পরের ক্লাস (VPC)</a></li>
+    <li><a href="#t20">Quick Revision Cheat Sheet</a></li>
+  </ol>
+</nav>
+
+<!-- ================= T1 ================= -->
+<section id="t1" class="card">
+  <h2>১. আগের ক্লাসের রিভিউ: Instance Type ও পরীক্ষার ধরন</h2>
+  <div class="concept"><b class="t">মূল ধারণা</b>
+    Instance Type মানে একটা virtual মেশিনে কত <b>vCPU</b>, কত <b>Memory (RAM)</b>, কেমন storage ও network থাকবে তার প্যাকেজ। নামের প্রথম অক্ষর দেখে বোঝা যায় এটা কোন কাজের জন্য, যেমন <b>C</b> = CPU বা Compute বেশি, <b>R</b> = RAM বা Memory বেশি। পরীক্ষা MCQ, তাই এই অক্ষরগুলো চিনে রাখতে হবে।
+    <div class="tbl"><table>
+      <tr><th>Family</th><th>কাজ</th><th>উদাহরণ</th></tr>
+      <tr><td>T</td><td>Burstable, সাধারণ ছোট কাজ</td><td>t3.micro (Free Tier)</td></tr>
+      <tr><td>M</td><td>General Purpose (সব মিলিয়ে ভারসাম্য)</td><td>m7i</td></tr>
+      <tr><td>C</td><td>Compute Optimized (CPU-heavy)</td><td>c7g</td></tr>
+      <tr><td>R / X</td><td>Memory Optimized (RAM-heavy, বড় database)</td><td>r7i</td></tr>
+      <tr><td>I / D</td><td>Storage Optimized (দ্রুত লোকাল disk)</td><td>i4i</td></tr>
+      <tr><td>P / G / Inf / Trn</td><td>Accelerated Computing (GPU/ML)</td><td>g5, p5</td></tr>
+    </table></div>
+  </div>
+
+  <div class="q hot"><p class="qt">🟨 একটা অ্যাপ্লিকেশনে প্রচুর calculation চলে, CPU বেশি লাগে। কোন Instance family বেছে নেবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>C সিরিজ (Compute Optimized)</b>, যেমন c6i বা c7g। CPU-heavy কাজের জন্য এটাই।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 একটা in-memory database বা বড় cache চালাবে, প্রচুর RAM লাগবে। কোন family?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>R সিরিজ (Memory Optimized)</b>। আরও বেশি memory লাগলে X সিরিজ।</div></details></div>
+
+  <div class="q"><p class="qt">শিক্ষকের মতে Instance Type কি মুখস্থ করা দরকার? পড়ার সঠিক কৌশল কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">MCQ-তে কিছুটা মুখস্থ না থাকলে উত্তর ধরা কঠিন। তবে আগে <b>কনসেপ্ট</b> বুঝতে হবে (C = CPU, R = RAM)। তারপর প্রশ্ন দেখে একবার মিলিয়ে নিলে পরে আর ভুল হবে না।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 পরীক্ষায় ল্যাব বা ডেমো থেকে প্রশ্ন আসবে কি?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">না। সব প্রশ্ন MCQ। ল্যাব করার উদ্দেশ্য হলো শব্দ আর কনসেপ্টের সাথে পরিচিত হওয়া।</div></details></div>
+
+  <div class="q"><p class="qt">"vCPU" মানে কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Virtual CPU। Hypervisor একটা physical CPU-র core বা thread ভাগ করে VM-কে যে অংশটুকু দেয়, সেটাই vCPU।</div></details></div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ================= T2 ================= -->
+<section id="t2" class="card">
+  <h2>২. Free Tier (750 ঘণ্টা), Stop বনাম Terminate</h2>
+  <div class="concept"><b class="t">মূল ধারণা</b>
+    Free Tier-এর 750 ঘণ্টা প্রতি মাসের হিসাব, আর পুরো <b>Account</b> মিলিয়ে গোনা হয়, প্রতিজনের আলাদা না। একই account-এ ৫ জন ২ ঘণ্টা করে চালালে মোট ১০ ঘণ্টা কাটবে।<br>
+    <b>Stop</b> করলে Compute (CPU/RAM)-এর বিল বন্ধ হয়, কিন্তু সাথে লাগানো EBS volume-এর (যেমন 30 GB) বিল চলতেই থাকে। কাজ পুরো শেষ হলে <b>Terminate</b> করো।
+    <div class="tbl"><table>
+      <tr><th></th><th>Stop</th><th>Terminate</th></tr>
+      <tr><td>Compute বিল</td><td>বন্ধ</td><td>বন্ধ</td></tr>
+      <tr><td>EBS volume</td><td>থাকে, বিল আসে</td><td>Root volume ডিফল্টে ডিলিট হয়</td></tr>
+      <tr><td>আবার চালু করা যায়?</td><td>হ্যাঁ (Start)</td><td>না, স্থায়ীভাবে শেষ</td></tr>
+      <tr><td>Auto-assigned Public IP</td><td>ছেড়ে দেয়; Start করলে নতুন IP</td><td>চলে যায়</td></tr>
+    </table></div>
+  </div>
+
+  <div class="q hot"><p class="qt">🟨 Free Tier-এর 750 ঘণ্টা কি প্রতিজন user পায়, নাকি পুরো account?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">পুরো <b>account</b>, প্রতি মাসে। একই account-এর সব user আর সব Free Tier instance-এর ঘণ্টা যোগ হয়। একটা instance সারা মাস চললে প্রায় 744 ঘণ্টা হয়, তাই একটাই চালানো যায়। দুটো চালালে সীমা দ্রুত শেষ হবে।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 Instance Stop করে রাখলে কিসের বিল আসবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Compute-এর বিল আসবে না। কিন্তু <b>EBS storage</b> (যেমন 30 GB root volume) আর কোনো Elastic IP থাকলে সেগুলোর বিল আসবে।</div></details></div>
+
+  <div class="q"><p class="qt">আজকের পর আর কাজ করবে না। Instance-টা কী করবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>Terminate</b> করবে। তাহলে instance আর root volume দুটোই চলে যাবে, কোনো বিল থাকবে না। দু-এক দিনের বিরতি হলে Stop করে রাখা যায়।</div></details></div>
+
+  <div class="q"><p class="qt">পরের বার নতুন instance বানালে কি নতুন Key Pair বানাতে হবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">না। আগের key pair AWS-এ আছে আর তোমার PC-তে private key (.pem) আছে। Launch-এর সময় ওই key pair বেছে নিলেই হবে।</div></details></div>
+
+  <div class="fix"><p class="ft">🟥 সংশোধন: Free Tier-এর নিয়ম এখন বদলেছে</p>
+    <p><b>ক্লাসে:</b> "750 ঘণ্টা ফ্রি"।</p>
+    <p><b>সঠিক:</b> যেসব account <b>১৫ জুলাই ২০২৫-এর আগে</b> খোলা, সেগুলো প্রথম ১২ মাস প্রতি মাসে 750 ঘণ্টা (t2.micro/t3.micro) পায়, সাথে 30 GB EBS। এর পরে খোলা নতুন account-এ 750 ঘণ্টার বদলে <b>credit-ভিত্তিক Free Plan</b> (সর্বোচ্চ $200 credit, ৬ মাস)। এছাড়া ক্লাসের shared বা academy account-এ বিল ও সীমা প্রতিষ্ঠান ঠিক করে। "পুরো account মিলিয়ে হিসাব" কথাটা ঠিক।</p></div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ================= T3 ================= -->
+<section id="t3" class="card">
+  <h2>৩. নতুন Instance তৈরি: Tag, AMI, Username, Instance Type</h2>
+  <div class="concept"><b class="t">মূল ধারণা</b>
+    Launch করার ধাপ: <b>Name/Tag</b> (নাম দেওয়া) → <b>AMI</b> (Amazon Machine Image, অর্থাৎ OS-এর তৈরি ছাঁচ) → <b>Instance Type</b> → <b>Key Pair</b> → <b>Network</b> → <b>Storage</b>। AMI একটা image, তাই image বানানোর সময় যে default user রাখা হয়েছিল, লগইনের সময় সেই username লাগে।
+    <div class="tbl"><table>
+      <tr><th>AMI</th><th>Default username</th></tr>
+      <tr><td>Windows Server</td><td>Administrator</td></tr>
+      <tr><td>Ubuntu</td><td>ubuntu</td></tr>
+      <tr><td>Amazon Linux</td><td>ec2-user</td></tr>
+    </table></div>
+  </div>
+
+  <div class="q hot"><p class="qt">🟨 AMI-এর পূর্ণরূপ কী? এটা কী কাজে লাগে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>Amazon Machine Image</b>। এটা OS আর আগে থেকে সেট করা software-সহ একটা ছাঁচ, যেখান থেকে instance তৈরি হয়।</div></details></div>
+
+  <div class="q"><p class="qt">Tag (Name) কেন দেওয়া হয়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Resource চেনার জন্য। Tag হলো key=value জোড়া, যেমন <code>Name = test-vm</code>। খরচ ভাগ করে দেখা বা resource খোঁজাতেও tag কাজে লাগে।</div></details></div>
+
+  <div class="q"><p class="qt">Ubuntu AMI-তে SSH দিয়ে লগইন করতে কোন username লাগবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><code>ubuntu</code>। Windows-এ লাগবে <code>Administrator</code>।</div></details></div>
+
+  <div class="q"><p class="qt">ক্লাসে কোন Instance Type নেওয়া হয়েছিল? কেন?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>t3.micro</b> (2 vCPU, 1 GiB RAM)। এটা default হিসেবে আসে আর Free Tier eligible।</div></details></div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ================= T4 ================= -->
+<section id="t4" class="card">
+  <h2>৪. নিজের PC-তে SSH Key Pair তৈরি ও AWS-এ Import</h2>
+  <div class="concept"><b class="t">মূল ধারণা</b>
+    Key Pair দুই অংশে: <b>Public key</b> হলো তালা, <b>Private key</b> হলো চাবি। তালা (public key) থাকে AWS-এ বা মেশিনে, আর চাবি (private key) থাকে শুধু তোমার কাছে। AWS-এ key বানানো যায়, আবার নিজের PC-তে <code>ssh-keygen</code> দিয়ে বানিয়ে <b>public key</b>-টা AWS-এ Import করা যায় (EC2 → Key Pairs → Actions → Import key pair)।
+    <pre><code>ssh-keygen -t rsa -b 4096 -m PEM     # ~/.ssh/id_rsa (private) ও id_rsa.pub (public) তৈরি
+ls -l ~/.ssh                          # দুটো ফাইল দেখো
+cat ~/.ssh/id_rsa.pub                 # "ssh-rsa AAAA..." দিয়ে শুরু, এটাই import করবে</code></pre>
+  </div>
+
+  <div class="q hot"><p class="qt">🟨 Key pair-এর কোন অংশ AWS-এ upload বা import করা হয়, আর কোনটা নিজের কাছে রাখা হয়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>Public key</b> যায় AWS-এ (তালা)। <b>Private key</b> শুধু নিজের PC-তে থাকে (চাবি), কাউকে দেওয়া যাবে না।</div></details></div>
+
+  <div class="q"><p class="qt"><code>ssh-keygen</code> চালালে কয়টা ফাইল তৈরি হয়, কোথায়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">দুটো: <code>id_rsa</code> (private) আর <code>id_rsa.pub</code> (public)। দুটোই home directory-র <code>.ssh</code> ফোল্ডারে থাকে।</div></details></div>
+
+  <div class="q"><p class="qt">একটা public key AWS-এ import করার সুবিধা কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">একই private key দিয়ে সব মেশিনে লগইন করা যায়। প্রতিবার নতুন .pem ডাউনলোড করে সামলাতে হয় না।</div></details></div>
+
+  <div class="q"><p class="qt">Import করা key pair কি সব region-এ পাওয়া যাবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">না। Key pair <b>region-ভিত্তিক</b>। Mumbai-তে import করলে Singapore-এ দেখা যাবে না। চাইলে একই public key প্রতিটা region-এ আলাদাভাবে import করা যায়।</div></details></div>
+
+  <div class="fix"><p class="ft">🟥 সংশোধন: কোন ফাইল import করতে হয়</p>
+    <p><b>ক্লাসে:</b> মুখে বলা হয়েছে "id_rsa" import করছি, আর <code>cat .ssh/id_rsa.</code> দেখানো হয়েছে।</p>
+    <p><b>সঠিক:</b> Import করতে হয় <b><code>id_rsa.pub</code></b> (public key), যার লেখা <code>ssh-rsa AAAA...</code> দিয়ে শুরু হয়। ক্লাসে যে লেখাটা দেখানো হয়েছিল সেটা .pub-এর। <code>id_rsa</code> (private key) কখনো কোথাও upload করবে না, শুধু Windows password decrypt করার সময় AWS console-এ দিতে হয়।</p></div>
+
+  <div class="fix"><p class="ft">🟥 সংশোধন: Windows-এর জন্য key-এর ধরন</p>
+    <p style="color: green;">আমি নিজে রান করেছিঃ ssh-keygen -t rsa -m PEM -b 2048, কমান্ড দিয়ে ২ বার এন্টার; C:\Users\Reza\.ssh এই পাথ এ কি জেনারেট হয়েছে।</p>
+    <p><b>ক্লাসে:</b> শুধু <code>ssh-keygen</code> চালানো হয়েছে।</p>
+    <p><b>সঠিক:</b> নতুন OpenSSH ডিফল্টে <b>ED25519</b> key বানায়। কিন্তু <b>Windows instance-এর password decrypt করতে RSA key লাগে</b>, ED25519 সেখানে চলে না। তাই <code>-t rsa</code> দিয়ে বানানো নিরাপদ। অনেক ক্ষেত্রে PEM ফরম্যাট লাগে, সেজন্য <code>-m PEM</code> দেওয়া ভালো।</p></div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ================= T5 ================= -->
+<section id="t5" class="card">
+  <h2>৫. Storage ও "Delete on Termination"; Billing কে দেখতে পারে</h2>
+  <div class="concept"><b class="t">মূল ধারণা</b>
+    Launch-এর সময় Storage (Advanced) অংশে Root volume দেখা যায়, যেমন Windows-এর জন্য 30 GB gp2। সেখানে <b>Delete on Termination</b> অপশন আছে।
+    <ul>
+      <li><b>Yes</b>: Instance Terminate করলে volume-ও ডিলিট হবে। <b>Root volume-এর জন্য এটাই ডিফল্ট।</b></li>
+      <li><b>No</b>: Instance চলে যাবে, কিন্তু volume আর তার data থেকে যাবে।</li>
+    </ul>
+  </div>
+
+  <div class="q hot"><p class="qt">🟨 ডিফল্ট সেটিংসে EC2 Terminate করলে root EBS volume-এর কী হয়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>ডিলিট হয়ে যায়</b>, কারণ root volume-এ DeleteOnTermination ডিফল্টে <b>true</b>।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 Instance Terminate হলেও data রাখতে চাইলে কী করবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Volume-এর <b>Delete on Termination = No</b> করবে, অথবা আগে Snapshot নিয়ে রাখবে।</div></details></div>
+
+  <div class="q"><p class="qt">পরে আলাদা করে attach করা volume-এর ডিফল্ট কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">চালু থাকা instance-এ পরে attach করা volume-এ ডিফল্টে DeleteOnTermination = <b>false</b>। তাই instance terminate হলেও সেই volume থেকে যায় (এবং তার বিলও চলতে থাকে)।</div></details></div>
+
+  <div class="fix"><p class="ft">🟥 সংশোধন: Billing কে দেখতে পারে</p>
+    <p><b>ক্লাসে:</b> "Billing শুধু root user থেকে দেখা যায়।"</p>
+    <p><b>সঠিক:</b> ডিফল্টে কথাটা ঠিক। তবে root user যদি "IAM user and role access to Billing information" চালু করে, আর IAM user-কে billing permission (যেমন Billing policy) দেয়, তাহলে IAM user-ও billing দেখতে পারে। ক্লাসের account-এ এটা চালু না থাকায় দেখা যাচ্ছিল না।</p></div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ================= T6 ================= -->
+<section id="t6" class="card">
+  <h2>৬. Windows Instance: Password Decrypt, RDP লগইন ও Instance Details</h2>
+  <div class="concept"><b class="t">মূল ধারণা</b>
+    Windows-এ লগইন করতে password লাগে। ধাপগুলো: Instance select → <b>Actions → Security → Get Windows password</b> → <b>private key</b> upload → <b>Decrypt</b>। তারপর <b>Remote Desktop (RDP)</b> খুলে Public IP, <code>Administrator</code> আর password দিয়ে ঢুকতে হয়। Windows Server boot হতে কয়েক মিনিট লাগে, তাই একটু অপেক্ষা করতে হয় (Initializing অবস্থা থেকে status check পাস হওয়া পর্যন্ত)।
+  </div>
+
+  <div class="q hot"><p class="qt">🟨 Windows password decrypt করতে কোন key দিতে হয়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>Private key</b>, যেটা ওই instance launch করার সময় বেছে নেওয়া key pair-এর।</div></details></div>
+
+  <div class="q"><p class="qt">ক্লাসে "There was an error decrypting your password" এসেছিল। কারণ কী, আর কীভাবে ঠিক হলো?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Instance launch করা হয়েছিল একটা পুরনো key pair (Mumbai key pair) দিয়ে, কিন্তু decrypt করতে দেওয়া হয়েছিল নতুন import করা key-এর private key। দুটো না মেলায় error এসেছে। সমাধান: instance terminate করে নতুন instance বানানো হলো ঠিক key pair (<b>my-public-key-mumbai</b>) দিয়ে। <b>শিক্ষা:</b> launch-এর key pair আর decrypt-এর private key একই জোড়ার হতে হবে।</div></details></div>
+
+  <div class="q"><p class="qt">RDP-তে কোন IP দিয়ে ঢোকা হয়েছিল? কোথায় পাওয়া যায়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>Public IPv4 address</b>। Instance select করলে নিচের <b>Details</b> ট্যাবে পাওয়া যায়।</div></details></div>
+
+  <div class="q"><p class="qt">Instance select করলে নিচে কী কী তথ্য দেখা যায়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Availability Zone (যেমন ap-south-1b বা 1a), Public IP, Security Group, Key pair-এর নাম, Platform (Windows/Linux), launch time ইত্যাদি। Launch-এর সময় Network settings থেকে Subnet বেছে নিয়ে নিজেই AZ ঠিক করা যায়।</div></details></div>
+
+  <div class="q"><p class="qt">Windows-এ লগইনের পর ক্লাসে কী কী যাচাই করা হলো?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Disk Management-এ <b>30 GB</b> disk দেখা হলো (Server Manager → Tools → Computer Management → Disk Management)। Memory দেখা গেল প্রায় <b>1 GB</b> (t3.micro)। আগের instance-এর volume terminate করার সাথে সাথে চলে গেছে, সেটাও দেখা হলো।</div></details></div>
+
+  <div class="q"><p class="qt">একজন ছাত্র IAM user-এ MFA যোগ করতে পারছিলেন না, permission error আসছিল। সম্ভাব্য কারণ কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">নিজের MFA যোগ করতে IAM permission লাগে, যেমন <code>iam:CreateVirtualMFADevice</code> আর <code>iam:EnableMFADevice</code>। শিক্ষক দেখলেন ছাত্রটি full access group-এ আছেন, কিন্তু অনেক সময় অন্য কোনো policy (যেমন organization-এর SCP বা explicit deny) বাধা দেয়। ক্লাসের পরে screen share করে সমস্যাটা দেখা হয়।</div></details></div>
+
+  <div class="fix"><p class="ft">🟥 সংশোধন: Decrypt-এ কোন key</p>
+    <p><b>ক্লাসে:</b> মুখে একবার বলা হয়েছে "এই পাবলিক কিটা এই জায়গায় দিলাম ডিক্রিপ্ট পাসওয়ার্ড", পরে নিজেই ঠিক করে বলেছেন "প্রাইভেট কি"।</p>
+    <p><b>সঠিক:</b> Decrypt-এ সবসময় <b>private key</b> লাগে। Public key আগে থেকেই AWS-এ থাকে।</p></div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ================= T7 ================= -->
+<section id="t7" class="card">
+  <h2>৭. EBS বনাম Instance Store</h2>
+  <div class="concept"><b class="t">মূল ধারণা</b>
+    OS যে disk-এ থাকে তাকে <b>Root volume</b> বলে। AWS-এ storage দুই রকম:
+    <div class="tbl"><table>
+      <tr><th></th><th>Instance Store</th><th>EBS (Elastic Block Store)</th></tr>
+      <tr><td>কোথায়</td><td>Host server-এর ভেতরের physical disk</td><td>আলাদা storage server থেকে network দিয়ে যুক্ত</td></tr>
+      <tr><td>Stop / Terminate হলে</td><td><b>Data মুছে যায়</b> (ephemeral)</td><td>Stop-এ data থাকে; Terminate-এ DeleteOnTermination সেটিং অনুযায়ী</td></tr>
+      <tr><td>Reboot হলে</td><td>Data থাকে</td><td>Data থাকে</td></tr>
+      <tr><td>Detach/Attach</td><td>করা যায় না</td><td>করা যায় (plug/unplug-এর মতো)</td></tr>
+      <tr><td>Snapshot</td><td>সরাসরি নেই</td><td>আছে</td></tr>
+    </table></div>
+  </div>
+
+  <div class="q hot"><p class="qt">🟨 EBS-এর পূর্ণরূপ কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>Elastic Block Store</b>। এটা Block storage, যা EC2-এর disk হিসেবে কাজ করে।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 কোন storage-এ instance stop করলে data হারিয়ে যায়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>Instance Store</b> (ephemeral)। EBS-এর data stop করলেও থাকে।</div></details></div>
+
+  <div class="q"><p class="qt">কোন storage আরেক instance-এ সরিয়ে নিয়ে লাগানো যায়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">EBS। একে detach করে একই AZ-এর অন্য instance-এ attach করা যায়।</div></details></div>
+
+  <div class="q"><p class="qt">Instance Store-এর data-র backup কীভাবে রাখবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Instance Store-এর native EBS snapshot নেই। ভেতর থেকে data কপি করে EBS বা S3-তে রাখতে হবে।</div></details></div>
+
+  <div class="fix"><p class="ft">🟥 সংশোধন: দুটোকেই "EBS" বলা</p>
+    <p><b>ক্লাসে:</b> "ইলাস্টিক ব্লক স্টোরেজ... একটা হলো ইনস্ট্যান্সের ভিতরের স্টোরেজ আরেকটা এক্সটার্নাল", অর্থাৎ দুটোকেই EBS বলা হয়েছে।</p>
+    <p><b>সঠিক:</b> শুধু network দিয়ে যুক্ত বাইরের storage-ই <b>EBS</b>। Host-এর ভেতরের disk হলো <b>Instance Store</b>, এটা EBS না। সব Instance Type-এ Instance Store থাকে না (যেমন t3-তে নেই)। বেশিরভাগ AMI-র root volume EBS।</p></div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ================= T8 ================= -->
+<section id="t8" class="card">
+  <h2>৮. Windows Firewall ও Security Group পরিচিতি (Ping)</h2>
+  <div class="concept"><b class="t">মূল ধারণা</b>
+    একটা packet instance পর্যন্ত পৌঁছাতে দুটো firewall পার হতে হয়:<br>
+    ① <b>Security Group (SG)</b>: AWS-এর resource-level firewall।<br>
+    ② <b>OS-এর ভেতরের firewall</b>: যেমন Windows Defender Firewall।<br>
+    Windows-এ <b>ping (ICMP) ডিফল্টে block</b> থাকে। তাই SG খুললেও Windows firewall-এ ICMP চালু না করলে ping আসবে না।
+  </div>
+
+  <div class="q hot"><p class="qt">🟨 Security Group কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">EC2-এর মতো resource-এর জন্য একটা <b>virtual firewall</b>। এটা instance-এর network interface লেভেলে কাজ করে।</div></details></div>
+
+  <div class="q"><p class="qt">SG-তে ICMP allow করার পরও ping আসছিল না। কেন?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Windows-এর নিজস্ব firewall ICMP block করে রেখেছিল। Windows Defender Firewall → Advanced settings → Inbound Rules → <b>"File and Printer Sharing (Echo Request – ICMPv4-In)"</b> Enable করার পর ping আসা শুরু হলো।</div></details></div>
+
+  <div class="q"><p class="qt">Windows Server-এ Remote Desktop ডিফল্টে চালু থাকে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">হ্যাঁ, EC2-এর Windows AMI-তে RDP চালু থাকে। কিন্তু ping (ICMP) বন্ধ থাকে।</div></details></div>
+
+  <div class="fix"><p class="ft">🟥 সংশোধন: পুরো firewall বন্ধ করা</p>
+    <p><b>ক্লাসে:</b> পরীক্ষার জন্য Windows firewall পুরো বন্ধ করে দেওয়া হয়েছিল।</p>
+    <p><b>সঠিক:</b> ল্যাবে চলে, কিন্তু বাস্তবে পুরো firewall বন্ধ করা ঝুঁকিপূর্ণ। শুধু দরকারি rule (যেমন ICMPv4 Echo Request) চালু করাই ঠিক পদ্ধতি। শেষে ক্লাসেও এভাবেই করা হয়েছিল।</p></div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ================= T9 ================= -->
+<section id="t9" class="card">
+  <h2>৯. Security Group আর্কিটেকচার: Inbound, Outbound, NACL</h2>
+  <div class="concept"><b class="t">মূল ধারণা</b>
+    Internet থেকে EC2 পর্যন্ত পথ: Internet → <b>NACL</b> (Subnet লেভেল) → <b>Security Group</b> (Instance লেভেল) → EC2। Instance-এর দিকে আসা traffic হলো <b>Inbound</b>, বাইরে যাওয়া traffic হলো <b>Outbound</b>।
+    <div class="tbl"><table>
+      <tr><th>নতুন SG-এর ডিফল্ট</th><th>অবস্থা</th></tr>
+      <tr><td>Inbound</td><td><b>সব বন্ধ</b> (কোনো rule নেই)</td></tr>
+      <tr><td>Outbound</td><td><b>সব খোলা</b> (All traffic, 0.0.0.0/0)</td></tr>
+    </table></div>
+    <div class="tbl"><table>
+      <tr><th></th><th>Security Group</th><th>NACL</th></tr>
+      <tr><td>লেভেল</td><td>Instance (ENI)</td><td>Subnet</td></tr>
+      <tr><td>State</td><td><b>Stateful</b></td><td><b>Stateless</b></td></tr>
+      <tr><td>Rule</td><td>শুধু <b>Allow</b></td><td>Allow ও <b>Deny</b> দুটোই</td></tr>
+    </table></div>
+  </div>
+
+  <div class="q hot"><p class="qt">🟨 নতুন Security Group-এ ডিফল্টে Inbound আর Outbound-এর অবস্থা কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Inbound: <b>সব deny</b> (কোনো rule নেই)। Outbound: <b>সব allow</b>।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 SG ছাড়া network-এ আর কোন security layer আছে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>NACL (Network Access Control List)</b>। এটা Subnet লেভেলে কাজ করে আর stateless। পরের VPC ক্লাসে বিস্তারিত আসবে।</div></details></div>
+
+  <div class="q"><p class="qt">SG থেকে RDP rule মুছে দিলে কী হয়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">নতুন RDP connection আর ঢুকতে পারে না। ক্লাসে rule মুছে দেওয়ার পর নতুন করে RDP করতে গিয়ে আটকে গিয়েছিল।</div></details></div>
+
+  <div class="q"><p class="qt">Security Group-এ কি "Deny" rule লেখা যায়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">না। SG-তে শুধু <b>Allow</b> rule হয়। যেটা allow করা নেই সেটা আপনাআপনি বন্ধ। Deny লিখতে চাইলে NACL ব্যবহার করতে হয়।</div></details></div>
+
+  <div class="fix"><p class="ft">🟥 সংশোধন: NACL-এর পূর্ণরূপ</p>
+    <p><b>ক্লাসে:</b> "নেকল নেটওয়ার্ক এক্সেস লিস্ট"।</p>
+    <p><b>সঠিক:</b> NACL = <b>Network Access Control List</b>। এখানে "Control" শব্দটা বাদ পড়েছিল।</p></div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ================= T10 ================= -->
+<section id="t10" class="card">
+  <h2>১০. ICMP (Ping) ও RDP (3389) রুল কনফিগারেশন</h2>
+  <div class="concept"><b class="t">মূল ধারণা</b>
+    Rule যোগ করার পথ: SG → <b>Edit inbound rules</b> → Add rule → Type বেছে নাও (যেমন <b>All ICMP – IPv4</b> বা <b>RDP</b>) → Source বেছে নাও → Description লেখো → Save।<br>
+    Source-এর অপশন: <b>Anywhere</b> (0.0.0.0/0), <b>Custom</b> (নির্দিষ্ট IP বা CIDR, যেমন অফিসের network), <b>My IP</b> (শুধু তোমার বর্তমান IP)।
+    <div class="tbl"><table>
+      <tr><th>সার্ভিস</th><th>Protocol/Port</th></tr>
+      <tr><td>Ping</td><td>ICMP</td></tr>
+      <tr><td>SSH (Linux)</td><td>TCP 22</td></tr>
+      <tr><td>RDP (Windows)</td><td>TCP 3389</td></tr>
+      <tr><td>HTTP / HTTPS (Web server)</td><td>TCP 80 / 443</td></tr>
+    </table></div>
+  </div>
+
+  <div class="q hot"><p class="qt">🟨 RDP কোন port-এ চলে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>TCP 3389</b>।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 Linux মেশিনে ঢুকতে SG-তে কী allow করতে হবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>SSH, TCP port 22</b>।</div></details></div>
+
+  <div class="q"><p class="qt">Ping চালু করতে SG-তে কোন Type দিতে হয়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>ICMP</b> (All ICMP – IPv4)।</div></details></div>
+
+  <div class="q"><p class="qt">Web server বানালে সবাই যেন সাইট দেখতে পারে, তার জন্য কী করবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Inbound-এ <b>HTTP (80)</b> আর/অথবা <b>HTTPS (443)</b> allow করবে, Source হবে Anywhere।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 Production-এ "All traffic" allow করা উচিত কি?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>না।</b> শুধু যে port দরকার সেটুকুই খোলা হয় (Least privilege)। SSH বা RDP-র মতো admin port-এ Source হিসেবে "My IP" বা অফিসের IP দেওয়াই ভালো।</div></details></div>
+
+  <div class="q"><p class="qt">ICMP rule মুছে দেওয়ার পরও কিছুক্ষণ ping আসছিল। কেন?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">পরের টপিকের লাল বক্স দেখো। SG stateful, তাই আগে থেকে চলা connection ট্র্যাক হয়ে থাকে আর সাথে সাথে কাটে না।</div></details></div>
+
+  <div class="fix"><p class="ft">🟥 সংশোধন: ICMP-এ "port"</p>
+    <p><b>ক্লাসে:</b> "আইসিএমপি অল পোর্ট"।</p>
+    <p><b>সঠিক:</b> ICMP-এ port বলে কিছু নেই, এখানে থাকে <b>Type/Code</b> (যেমন Echo Request = Type 8)। Console-এ "All ICMP" মানে সব type allow করা।</p></div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ================= T11 ================= -->
+<section id="t11" class="card">
+  <h2>১১. Outbound Rules ও Stateful Firewall</h2>
+  <div class="concept"><b class="t">মূল ধারণা</b>
+    <b>Stateful</b> মানে firewall connection মনে রাখে। Inbound-এ allow করা কোনো request-এর <b>reply আপনাআপনি বাইরে যেতে পারে</b>, outbound rule না থাকলেও। একইভাবে, instance থেকে allow করা outbound request-এর reply ঢুকতে পারে। Production-এ সাধারণত Outbound "All allow" রাখা হয়, আর কড়াকড়ি করা হয় Inbound-এ।
+  </div>
+
+  <div class="q hot"><p class="qt">🟨 Security Group stateful না stateless?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>Stateful</b>। NACL হলো <b>stateless</b>।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 Outbound rule সব মুছে ফেলা হলো, Inbound-এ শুধু RDP আছে। RDP-র reply কি ফিরে যাবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>হ্যাঁ, যাবে।</b> SG stateful, তাই allow করা inbound connection-এর response-এর জন্য আলাদা outbound rule লাগে না। তবে instance নিজে থেকে নতুন কোনো connection (যেমন update download) বাইরে খুলতে পারবে না।</div></details></div>
+
+  <div class="q"><p class="qt">Outbound সব মুছে দিলে কোন কাজটা আটকাবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Instance-এর <b>নিজে থেকে শুরু করা</b> বাইরের connection, যেমন Windows Update, apt install, বাইরের API call।</div></details></div>
+
+  <div class="fix"><p class="ft">🟥 সংশোধন (গুরুত্বপূর্ণ): Stateful হলে reply-এর জন্য Outbound rule লাগে কি না</p>
+    <p><b>ক্লাসে:</b> ছাত্র জিজ্ঞেস করেছিলেন, outbound মুছে শুধু inbound রাখলে আলাদা outbound rule লাগবে কি না। শিক্ষক বলেছিলেন "হ্যাঁ অবশ্যই, না হলে reply আসবে না"।</p>
+    <p><b>সঠিক:</b> ছাত্রের ধারণাটাই ঠিক ছিল। Security Group <b>stateful</b>, তাই allowed inbound request-এর reply outbound rule ছাড়াই ফেরত যায়। আলাদা করে reply-এর rule লাগে <b>NACL</b>-এ, কারণ NACL stateless। সেখানে ephemeral port (1024–65535) outbound-এ খুলতে হয়।</p></div>
+
+  <div class="fix"><p class="ft">🟥 সংশোধন: "Update হতে সময় লাগে"</p>
+    <p><b>ক্লাসে:</b> Rule মোছার পরও ping/RDP চলছিল। বলা হয়েছিল "আপডেট হতে একটু সময় লাগে"।</p>
+    <p><b>সঠিক:</b> SG rule পরিবর্তন প্রায় সাথে সাথেই কার্যকর হয়। আসল কারণ <b>connection tracking</b>: আগে থেকে চলা ট্র্যাক করা connection (চলমান ping, খোলা RDP session) rule মুছলেও সাথে সাথে কাটে না। নতুন connection আটকে যায়। শিক্ষক পরে "রানিং সেশন থাকলে ধরে রাখে" বলে এটা ঠিকই ধরেছিলেন।</p></div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ================= T12 ================= -->
+<section id="t12" class="card">
+  <h2>১২. Port Address ও Ephemeral Port</h2>
+  <div class="concept"><b class="t">মূল ধারণা</b>
+    কম্পিউটার চেনার তিন স্তর: <b>MAC</b> (Layer 2, hardware-এর স্থায়ী ঠিকানা) → <b>IP</b> (Layer 3, logical ঠিকানা) → <b>Port</b> (Layer 4 Transport, কোন application)।<br>
+    <b>উপমা:</b> PC হলো একটা বিল্ডিং। <b>IP = বাড়ির নম্বর</b>, <b>Port = ফ্ল্যাট নম্বর</b>। Web server থাকে ফ্ল্যাট 80/443-এ, SSH থাকে 22-এ, RDP থাকে 3389-এ।<br>
+    <b>নিউ মার্কেটের উপমা:</b> RDP হলো নিউ মার্কেটের "দোকান নং 3389"। দোকানে যেতে হবে ঠিক 3389-এ, কিন্তু তুমি যেকোনো বাসা থেকে রওনা দিতে পারো। তোমার PC যে random port দিয়ে বের হয় সেটাই <b>Ephemeral port</b>। Server-এর reply ফেরে ওই port-এ।
+  </div>
+
+  <div class="q hot"><p class="qt">🟨 মোট কয়টা port আছে, পরিসর কত?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>0 থেকে 65535</b>, মোট <b>65,536</b>টা। এর মধ্যে <b>0–1023</b> হলো well-known port (নির্দিষ্ট সার্ভিসের জন্য)।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 Ephemeral port কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Client (তোমার PC) যখন কোনো server-এ connection করে, OS নিজে থেকে যে <b>অস্থায়ী, random source port</b> বেছে নেয় সেটা। Destination port (যেমন 3389 বা 80) নির্দিষ্ট থাকে, source port বদলায়।</div></details></div>
+
+  <div class="q"><p class="qt">উপমায় IP আর Port কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">IP = বিল্ডিংয়ের হাউস নম্বর। Port = ভেতরের ফ্ল্যাট নম্বর।</div></details></div>
+
+  <div class="q"><p class="qt">তোমার PC থেকে 13.206.144.27-এ RDP করলে destination আর source port কী হবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Destination: 13.206.144.27:<b>3389</b> (নির্দিষ্ট)। Source: তোমার PC-র IP আর একটা <b>random ephemeral port</b>। Reply সেই ephemeral port-এই ফিরে আসে।</div></details></div>
+
+  <div class="q"><p class="qt">কয়েকটা পরিচিত port বলো।</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">SSH 22, HTTP 80, HTTPS 443, RDP 3389। Database: MySQL 3306, PostgreSQL 5432, MS SQL 1433।</div></details></div>
+
+  <div class="fix"><p class="ft">🟥 সংশোধন: Port-এর পরিসর</p>
+    <p><b>ক্লাসে:</b> "জিরো থেকে 65536 টা পোর্ট"।</p>
+    <p><b>সঠিক:</b> Port নম্বর <b>0 থেকে 65535</b>। মোট সংখ্যা 65,536, কিন্তু সবচেয়ে বড় port নম্বর 65535।</p></div>
+
+  <div class="fix"><p class="ft">🟥 সংশোধন: Ephemeral port-এর পরিসর (ক্লাসে বলা হয়নি)</p>
+    <p><b>সঠিক:</b> IANA-র dynamic range হলো 49152–65535। Linux সাধারণত 32768–60999 ব্যবহার করে, Windows 49152–65535। AWS NACL-এ reply-এর জন্য সাধারণত <b>1024–65535</b> খোলা রাখতে বলা হয়।</p></div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ================= T13 ================= -->
+<section id="t13" class="card">
+  <h2>১৩. কাস্টম Security Group তৈরি ও Instance-এ যুক্ত করা</h2>
+  <div class="concept"><b class="t">মূল ধারণা</b>
+    Launch wizard-এ "Create security group" টিক দেওয়া থাকলে AWS নিজে <code>launch-wizard-N</code> নামে একটা SG বানায়, যেখানে Linux-এ SSH (22) আর Windows-এ RDP (3389) খোলা থাকে। নিজে বানাতে চাইলে: EC2 → Network &amp; Security → Security Groups → Create (নাম, Description, VPC দিয়ে)। চালু instance-এ বদলাতে: <b>Actions → Security → Change security groups</b>।<br>
+    SG-এর জন্য কোনো <b>বিল নেই</b>, তবু অব্যবহৃত SG মুছে ফেলা ভালো অভ্যাস।
+  </div>
+
+  <div class="q hot"><p class="qt">🟨 Security Group তৈরি করলে কি টাকা লাগে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">না, SG বিনামূল্যে। Key pair-ও বিনামূল্যে।</div></details></div>
+
+  <div class="q"><p class="qt">Mumbai-তে বানানো SG কি Singapore-এর instance-এ ব্যবহার করা যাবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">না। SG একটা নির্দিষ্ট <b>VPC</b>-র অংশ, আর VPC একটা <b>Region</b>-এর ভেতরে থাকে। অন্য region-এ খুঁজলে পাওয়া যাবে না।</div></details></div>
+
+  <div class="q"><p class="qt">নতুন বানানো "my-SG" instance-এ লাগানোর পর RDP আর ping দুটোই বন্ধ হয়ে গেল। কেন?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">নতুন SG-তে <b>Inbound rule নেই</b>, তাই সব বন্ধ। আগের <code>launch-wizard-9</code> সরিয়ে দেওয়ায় RDP-ও আটকে গেছে। RDP (3389) rule যোগ করার পর আবার ঢোকা গেল। Ping চালু করতে ICMP-ও যোগ করতে হবে।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 Security-এর দায়িত্ব কার, AWS না তোমার?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>Shared Responsibility Model</b> অনুযায়ী: AWS নেয় "security <i>of</i> the cloud" (hardware, data center, power)। তুমি নাও "security <i>in</i> the cloud" (SG rule, OS patch, data)। সব port খুলে দিলে ঝুঁকি তোমার, AWS দায় নেবে না।</div></details></div>
+
+  <div class="q"><p class="qt">Inbound-এ "All traffic" খুললে কী হয়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">৬৫,৫৩৬টা port-এর সব দরজা খুলে যায়: ping, ওয়েব, RDP সবকিছু। Attacker-রা ঠিক এরকম খোলা মেশিনই খুঁজে বেড়ায়। তাই ক্লাসে test শেষে rule সাথে সাথে মুছে ফেলা হয়েছিল।</div></details></div>
+
+  <div class="q"><p class="qt">একটা instance-এ কি একাধিক SG লাগানো যায়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">হ্যাঁ। ডিফল্টে প্রতি network interface-এ সর্বোচ্চ <b>৫টা</b> (quota বাড়ানো যায়)। সব SG-র allow rule একসাথে যোগ হয়ে কাজ করে।</div></details></div>
+
+  <div class="fix"><p class="ft">🟥 সংশোধন: SG কোথায় থাকে, আর সবসময় নতুন বানায় কি না</p>
+    <p><b>ক্লাসে:</b> "সিকিউরিটি গ্রুপ একটা রিজিয়নে" আর "প্রত্যেকটা পিসি বানাইলেই একটা সিকিউরিটি গ্রুপ ক্রিয়েট হয়"।</p>
+    <p><b>সঠিক:</b> SG আসলে একটা <b>VPC-র</b> resource (VPC region-এর ভেতরে)। আর launch-এর সময় নতুন SG তখনই বানায় যখন "Create security group" বেছে নাও। আগের কোনো SG বেছে নিলে নতুন তৈরি হয় না।</p></div>
+
+  <div class="fix"><p class="ft">🟥 সংশোধন: VPC-র "default" SG</p>
+    <p><b>সঠিক:</b> প্রতিটা VPC-তে "default" নামে একটা SG থাকে। এর Inbound rule একটু আলাদা: একই SG-এর ভেতরের resource-গুলো নিজেদের মধ্যে সব traffic আদান-প্রদান করতে পারে। নিজে বানানো নতুন SG-তে শুরুতে কোনো inbound rule থাকে না।</p></div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ================= T14 ================= -->
+<section id="t14" class="card">
+  <h2>১৪. Instance Types: Region অনুযায়ী ভিন্নতা ও Filter</h2>
+  <div class="concept"><b class="t">মূল ধারণা</b>
+    EC2 → <b>Instance Types</b> পেজে ওই region-এ কোন কোন type পাওয়া যায় তা দেখা যায়। ক্লাসে Mumbai-তে প্রায় <b>847</b>টা দেখা গেছে, N. Virginia-তে সংখ্যা আলাদা। প্রতিটা data center বা region-এ সংখ্যা ভিন্ন। Filter দিয়ে খোঁজা যায়, যেমন <code>Free tier eligible = true</code>।
+  </div>
+
+  <div class="q"><p class="qt">সব region-এ কি একই Instance Type পাওয়া যায়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">না। Region অনুযায়ী সংখ্যা আর ধরন আলাদা। নতুন type সাধারণত আগে বড় region-গুলোতে আসে (যেমন us-east-1)।</div></details></div>
+
+  <div class="q"><p class="qt">শুধু Free Tier-যোগ্য type কীভাবে খুঁজবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Instance Types পেজে filter দাও: <b>Free-tier eligible = true</b>।</div></details></div>
+
+  <div class="q"><p class="qt">Instance Type বলতে মূলত কী বোঝায়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Compute resource-এর ক্যাটাগরি: কত vCPU, কত Memory, কেমন storage আর network। অনেকটা ল্যাপটপের specification-এর মতো।</div></details></div>
+
+  <div class="q"><p class="qt">Launch Template কী? (এখনো পড়ানো হয়নি)</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">AMI, Instance type, Key pair, SG ইত্যাদি সেটিং একবার save করে রাখার ছাঁচ, যাতে বারবার একই রকম instance বানানো যায়। Auto Scaling-এ এটা লাগে। পরে বিস্তারিত পড়ানো হবে।</div></details></div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ================= T15 ================= -->
+<section id="t15" class="card">
+  <h2>১৫. EC2 Pricing Models (On-Demand, Reserved, Savings Plans, Spot)</h2>
+  <div class="concept"><b class="t">মূল ধারণা</b>
+    এই দাম শুধু Compute-এর (CPU/RAM)। <b>EBS storage-এর বিল আলাদা</b> (GB-month হিসাবে)।
+    <div class="tbl"><table>
+      <tr><th>মডেল</th><th>কমিটমেন্ট</th><th>সর্বোচ্চ ছাড়</th><th>কখন</th></tr>
+      <tr><td><b>On-Demand</b></td><td>নেই</td><td>০%</td><td>অল্প সময়, অনিশ্চিত কাজ, শেখা</td></tr>
+      <tr><td><b>Reserved Instance (Standard)</b></td><td>১ বা ৩ বছর</td><td><b>~72%</b></td><td>স্থির, সবসময় চলা কাজ (যেমন ERP)</td></tr>
+      <tr><td><b>Reserved Instance (Convertible)</b></td><td>১ বা ৩ বছর</td><td>~66%</td><td>পরে family বা OS বদলাতে হতে পারে</td></tr>
+      <tr><td><b>Savings Plans</b></td><td>১ বা ৩ বছর, প্রতি ঘণ্টায় নির্দিষ্ট $ খরচ</td><td>~72% (EC2 Instance SP), ~66% (Compute SP)</td><td>লম্বা মেয়াদ, কিন্তু নমনীয়তা চাই</td></tr>
+      <tr><td><b>Spot</b></td><td>নেই</td><td><b>~90%</b></td><td>Test, batch, big data, CI/CD; যে কাজ মাঝপথে থামলে সমস্যা নেই</td></tr>
+    </table></div>
+    RI-এর পেমেন্ট অপশন: <b>All Upfront</b> (সবচেয়ে বেশি ছাড়) &gt; <b>Partial Upfront</b> &gt; <b>No Upfront</b> (সবচেয়ে কম ছাড়)।
+  </div>
+
+  <div class="q hot"><p class="qt">🟨 কোনো চুক্তি ছাড়া, যতক্ষণ চালাবে ততক্ষণের বিল। কোন মডেল?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>On-Demand</b>। বিল হয় প্রতি সেকেন্ডে (Linux/Windows-এ, কমপক্ষে ৬০ সেকেন্ড), কিছু OS-এ প্রতি ঘণ্টায়। কোনো ছাড় নেই।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 Reserved Instance-এ সর্বোচ্চ কত ছাড় পাওয়া যায়, কীভাবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">On-Demand-এর তুলনায় <b>সর্বোচ্চ ~72%</b>। এর জন্য Standard RI, <b>৩ বছর</b> মেয়াদ আর <b>All Upfront</b> পেমেন্ট লাগে।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 সবচেয়ে কম দামে temporary বা test কাজের জন্য কোন মডেল? এর ঝুঁকি কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>Spot Instance</b> (সর্বোচ্চ ~90% ছাড়)। ঝুঁকি হলো AWS-এর capacity দরকার হলে <b>২ মিনিটের নোটিশ</b> দিয়ে instance ফেরত নিয়ে নিতে পারে। তাই production-এর গুরুত্বপূর্ণ কাজে ব্যবহার করা হয় না।</div></details></div>
+
+  <div class="q"><p class="qt">RI নিয়ে কয়েক মাস instance বন্ধ রাখলে কি বিল আসবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">হ্যাঁ। RI হলো billing-এর একটা চুক্তি। চালাও বা না চালাও, পুরো মেয়াদের টাকা দিতে হবে।</div></details></div>
+
+  <div class="q"><p class="qt">Standard আর Convertible RI-এর পার্থক্য কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Standard-এ ছাড় বেশি (~72%), কিন্তু family, OS বা tenancy বদলানো যায় না (শুধু AZ বা একই family-র ভেতরে size বদলানো যায়)। Convertible-এ ছাড় কম (~66%), কিন্তু অন্য family বা OS-এর RI-এর সাথে <b>exchange</b> করা যায়। দাম বেশি হলে পার্থক্যের টাকা দিতে হয়।</div></details></div>
+
+  <div class="q"><p class="qt">Spot interrupt হলে data-র কী হবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">এটা নির্ভর করে interruption behavior-এর উপর। ডিফল্ট হলো <b>Terminate</b>, তখন root volume ডিফল্টে মুছে যায়। আলাদা EBS volume (DeleteOnTermination = No) থাকলে সেটা থাকে। চাইলে behavior <b>Stop</b> বা <b>Hibernate</b> সেট করা যায়, তখন EBS data থাকে।</div></details></div>
+
+  <div class="q"><p class="qt">EC2-এর দামের মধ্যে কি EBS storage-এর দাম ধরা থাকে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">না। EBS-এর বিল আলাদা আসে, প্রতি GB-month হিসেবে। IOPS বা throughput আলাদা কিনলে সেটারও বিল আসে।</div></details></div>
+
+  <div class="fix"><p class="ft">🟥 সংশোধন: RI-এর ছাড়</p>
+    <p><b>ক্লাসে:</b> প্রথমে বলা হয়েছিল "60% পর্যন্ত", পরে "72%"।</p>
+    <p><b>সঠিক:</b> Standard RI-তে <b>সর্বোচ্চ ~72%</b>। Convertible-এ ~66%।</p></div>
+
+  <div class="fix"><p class="ft">🟥 সংশোধন (গুরুত্বপূর্ণ): Savings Plans কীভাবে কাজ করে</p>
+    <p><b>ক্লাসে:</b> "যত ঘণ্টা চালাবো তত ঘণ্টার বিল আসবে, ৮ ঘণ্টার কম চালালে কম বিল আসবে, শুধু রেটটা কম"।</p>
+    <p><b>সঠিক:</b> Savings Plans-এ তুমি প্রতি ঘণ্টায় নির্দিষ্ট পরিমাণ খরচের (যেমন <b>$10/hour</b>) চুক্তি করো, ১ বা ৩ বছরের জন্য। <b>ব্যবহার কম হলেও প্রতি ঘণ্টায় চুক্তির পুরো টাকা দিতে হয়।</b> চুক্তির বেশি ব্যবহার করলে বাড়তি অংশ On-Demand রেটে আসে। RI-এর সাথে এর মূল পার্থক্য হলো <b>নমনীয়তা</b>: <b>Compute Savings Plans</b> (~66%) যেকোনো family, size, OS, <b>region</b>, এমনকি Fargate আর Lambda-তেও খাটে। <b>EC2 Instance Savings Plans</b> (~72%) এক region-এর একটা family-তে বাঁধা।</p></div>
+
+  <div class="fix"><p class="ft">🟥 সংশোধন: RI-তে region বদল</p>
+    <p><b>ক্লাসে:</b> "Convertible RI-তে মাঝখানে region চেঞ্জ করা যায়"।</p>
+    <p><b>সঠিক:</b> RI region-এ বাঁধা। Convertible-এ family, OS আর tenancy বদলানো যায়, কিন্তু region বদলানো যায় না। একাধিক region-এ নমনীয়তা চাইলে <b>Compute Savings Plans</b> নিতে হবে।</p></div>
+
+  <div class="fix"><p class="ft">🟥 সংশোধন: Spot-এর ছাড়, Bidding আর Spot Block</p>
+    <p><b>ক্লাসে:</b> "92% পর্যন্ত", "বিড করতে হয়", "স্পট ব্লক দিয়ে কয়েক ঘণ্টার জন্য আটকে রাখা যায়", "ইসিটু অন্যকে দিলেও ভলিউম তোমার কাছে থাকবে"।</p>
+    <p><b>সঠিক:</b> ছাড় <b>সর্বোচ্চ ~90%</b>। ২০১৭ থেকে আর <b>bidding নেই</b>, বর্তমান Spot দামই দিতে হয় (চাইলে একটা max price দেওয়া যায়)। <b>Spot Blocks (defined duration) বন্ধ হয়ে গেছে</b>। Volume থাকবে কি না তা interruption behavior আর DeleteOnTermination-এর উপর নির্ভর করে (উপরের প্রশ্ন দেখো)। ২ মিনিটের নোটিশের কথাটা ঠিক।</p></div>
+
+  <div class="fix"><p class="ft">🟥 সংশোধন: মডেলের সংখ্যা</p>
+    <p><b>ক্লাসে:</b> "তিনটা পদ্ধতি", পরে বলা হয়েছে চারটা।</p>
+    <p><b>সঠিক:</b> মূল ৪টা: On-Demand, Savings Plans, Reserved Instances, Spot। এর বাইরে আছে <b>Dedicated Hosts</b>, <b>Dedicated Instances</b> আর <b>On-Demand Capacity Reservations</b>। পরীক্ষায় এগুলোও আসতে পারে। (Licensing বা compliance-এর জন্য পুরো physical server দরকার হলে Dedicated Host।)</p></div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ================= T16 ================= -->
+<section id="t16" class="card">
+  <h2>১৬. SAN Storage আর্কিটেকচার ও EBS Volume Types</h2>
+  <div class="concept"><b class="t">মূল ধারণা</b>
+    Data center-এ storage রাখার দুই পদ্ধতি:<br>
+    ① <b>Server-এর ভেতরের disk</b>: যেমন ১০টা disk মিলে 20 TB, RAID করার পর ব্যবহারযোগ্য ~15 TB, সেখান থেকে VM-গুলোকে ভাগ করে দেওয়া। Server মরলে disk-ও সাথে যায়।<br>
+    ② <b>Central storage (SAN)</b>: আলাদা storage server-এ অনেক disk দিয়ে একটা pool (যেমন 50 TB)। <b>SAN switch</b> দিয়ে সব compute server যুক্ত থাকে। একটা compute server মরে গেলে VM অন্য server-এ চালু হয় (cluster), কারণ storage তো আলাদা জায়গায় আছে। ফলে <b>High Availability</b> পাওয়া যায়। EBS এই ধারণার মতো: network-attached block storage।
+    <div class="tbl"><table>
+      <tr><th>ধরন</th><th>Type</th><th>কাজ</th></tr>
+      <tr><td>General Purpose SSD</td><td><b>gp3</b> (নতুন, ডিফল্ট সুপারিশ), gp2 (পুরনো), <b>gp3a</b> (Adaptive)</td><td>বেশিরভাগ কাজ, boot volume</td></tr>
+      <tr><td>Provisioned IOPS SSD</td><td>io1, <b>io2 (Block Express)</b>, <b>io2a</b> (Adaptive)</td><td>বড় database, উচ্চ IOPS</td></tr>
+      <tr><td>Throughput Optimized HDD</td><td><b>st1</b></td><td>Big data, log (ধারাবাহিক পড়া)</td></tr>
+      <tr><td>Cold HDD</td><td><b>sc1</b></td><td>কম ব্যবহৃত data, <b>সবচেয়ে সস্তা</b></td></tr>
+      <tr><td>Previous generation</td><td>standard (Magnetic)</td><td>পুরনো, নতুন কাজে সুপারিশ করা হয় না</td></tr>
+    </table></div>
+    মোট SSD type ৬টা (gp3, gp3a, gp2, io1, io2, io2a), HDD ২টা (st1, sc1), আর পুরনো Magnetic। Disk যত দ্রুত (read/write, IOPS), দাম তত বেশি।
+  </div>
+
+  <div class="q hot"><p class="qt">🟨 gp2 আর gp3-এর মধ্যে কোনটা নতুন? gp3-এর সুবিধা কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>gp3</b> নতুন। যেকোনো size-এ baseline <b>3,000 IOPS ও 125 MiB/s</b> পাওয়া যায়। Performance আলাদা করে কেনা যায়, আর প্রতি GB-র দাম gp2-এর চেয়ে প্রায় ২০% কম। gp2-তে IOPS volume-এর size-এর উপর নির্ভর করে।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 সবচেয়ে কম দামের EBS volume type কোনটা?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>sc1 (Cold HDD)</b>। (নিচের লাল বক্স দেখো।)</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 খুব বেশি IOPS দরকার এমন mission-critical database-এর জন্য কোন type?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>Provisioned IOPS SSD</b>, বিশেষ করে <b>io2 Block Express</b>।</div></details></div>
+
+  <div class="q"><p class="qt">SAN-এ একটা compute server বন্ধ হয়ে গেলে তার VM-এর disk-এর কী হয়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">কিছু হয় না। Disk আছে storage server-এ। Cluster-এর অন্য server সেই VM চালু করে, সাথে নিজের CPU আর RAM দেয়, আর storage আগের জায়গা থেকেই ব্যবহার হয়।</div></details></div>
+
+  <div class="q"><p class="qt">HDD type (st1/sc1) কি boot (root) volume হিসেবে ব্যবহার করা যায়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">না। st1 আর sc1 boot volume হতে পারে না। এছাড়া এদের সর্বনিম্ন size 125 GiB।</div></details></div>
+
+  <div class="q"><p class="qt">ক্লাসে উল্লেখ করা অন্য storage server বা উদাহরণ কী ছিল?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">একজন ছাত্র Proxmox virtualization দিয়ে সাধারণ PC-কে storage server বানিয়ে ব্যবহার করতেন (FTP বা share-এর মতো)। ওটাও এক ধরনের storage, তবে বাজারে enterprise পর্যায়ে ব্যবহার হয় <b>SAN</b> আর <b>NAS</b>। Disk-এর ধরন: SATA SSD, NVMe SSD, M.2, Magnetic HDD। এদের গতি আর দাম আলাদা।</div></details></div>
+
+  <div class="fix"><p class="ft">🟥 সংশোধন: সবচেয়ে সস্তা type</p>
+    <p><b>ক্লাসে:</b> "সবচেয়ে কম কস্টের হচ্ছে ম্যাগনেটিক স্ট্যান্ডার্ড"।</p>
+    <p><b>সঠিক:</b> বর্তমানে AWS-এর হিসেবে <b>sc1 (Cold HDD)</b> সবচেয়ে কম দামের EBS type। Magnetic (standard) হলো <b>previous generation</b>, আর প্রতি GB-তে এর দাম sc1-এর চেয়ে বেশি। ক্লাসে Magnetic বেছে নেওয়ার একটা কারণ ছিল: এটা 1 GiB-এর মতো ছোট size-এ বানানো যায়, কিন্তু sc1-এর সর্বনিম্ন size 125 GiB।</p></div>
+
+  <div class="fix"><p class="ft">🟥 সংশোধন: gp3a / io2a আসলে কী</p>
+    <p><b>ক্লাসে:</b> "জিপি থ্রি এ অ্যাডাপ্টিভ ভার্সন... এটার চেয়ে আরেকটু অ্যাডভান্স", আর ট্রান্সক্রিপ্টে "আইও থ্রি" শোনা গেছে।</p>
+    <p><b>সঠিক:</b> <b>gp3a</b> আর <b>io2a</b> হলো Amazon EBS <b>Adaptive Volumes</b> (নভেম্বর ২০২৬-এ এসেছে)। এদের মূল বিশেষত্ব performance বেশি হওয়া না। এগুলোতে যতটুকু size provision করো তার নয়, <b>যতটুকু data আসলে রাখা আছে</b> ততটুকুর বিল হয়। "io3" নামে কোনো type নেই, ঠিক নামগুলো হলো io1, io2, io2a।</p></div>
+
+  <div class="fix"><p class="ft">🟥 সংশোধন: এক volume একাধিক instance-এ</p>
+    <p><b>ক্লাসে:</b> "একটা 20 জিবি এটার সাথে এটাচ করে দিলাম, আবার চাইলে এটার সাথেও", অর্থাৎ যেকোনো volume একাধিক instance-এ লাগানো যায়।</p>
+    <p><b>সঠিক:</b> সাধারণভাবে একটা EBS volume একসাথে <b>একটাই</b> instance-এ attach হয়। ব্যতিক্রম <b>Multi-Attach</b>: শুধু <b>io1/io2</b>-তে, একই AZ-এর একাধিক Nitro instance-এ। একাধিক মেশিনের মধ্যে file share করতে <b>EFS</b> বা <b>FSx</b> ব্যবহার করা হয়। আর "টিভি" শব্দটা ট্রান্সক্রিপশনের ভুল, আসলে <b>TB</b>।</p></div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ================= T17 ================= -->
+<section id="t17" class="card">
+  <h2>১৭. নতুন EBS Volume তৈরি, Attach ও Windows-এ মাউন্ট</h2>
+  <div class="concept"><b class="t">মূল ধারণা</b>
+    ধাপ: EC2 → Elastic Block Store → <b>Volumes → Create volume</b> (type, size, <b>AZ</b>) → Name tag → State "Available" → <b>Actions → Attach volume</b> → instance বেছে নাও → Windows-এ Disk Management: <b>Online → Initialize → New Simple Volume → Format (NTFS) → Drive letter (D:)</b>।<br>
+    <b>গুরুত্বপূর্ণ:</b> Volume আর instance <b>একই Availability Zone</b>-এ হতে হবে।
+  </div>
+
+  <div class="q hot"><p class="qt">🟨 ap-south-1a-তে থাকা instance-এ ap-south-1b-তে বানানো EBS volume attach করা যাবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>না।</b> EBS volume একটা নির্দিষ্ট AZ-এ থাকে, আর শুধু সেই AZ-এর instance-এ attach হয়। অন্য AZ-এ নিতে হলে snapshot থেকে নতুন volume বানাতে হবে।</div></details></div>
+
+  <div class="q"><p class="qt">ক্লাসে কোন volume বানানো হয়েছিল, attach-এর আগে আর পরে তার state কী ছিল?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>1 GiB Magnetic (standard)</b> volume, ap-south-1a-তে। Attach-এর আগে state ছিল <b>Available</b>, পরে <b>In-use</b>। পাশের 30 GB gp2 root volume আগে থেকেই In-use ছিল।</div></details></div>
+
+  <div class="q"><p class="qt">Attach করার পর Windows-এ disk দেখা গেলেও ব্যবহার করা যাচ্ছিল না। কী করতে হলো?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Disk Management-এ <b>Online</b> → <b>Initialize</b> (GPT বা MBR) → <b>New Simple Volume</b> → <b>Format</b> → drive letter দেওয়া। এরপর "This PC"-তে D: drive দেখা গেল, আর সেখানে ফোল্ডার ও টেক্সট ফাইল বানানো গেল।</div></details></div>
+
+  <div class="q"><p class="qt">EBS ছাড়া AWS-এ আর কোন file storage আছে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>EFS (Elastic File System)</b>: Linux-এর জন্য NFS-ভিত্তিক shared file system। <b>FSx</b>: যেমন FSx for Windows File Server (SMB share), এছাড়া Lustre, NetApp ONTAP, OpenZFS। আর object storage হলো <b>S3</b>।</div></details></div>
+
+  <div class="q"><p class="qt">Volume detach করার আগে কী করা উচিত?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">OS থেকে disk-টা Offline বা unmount করে নেওয়া, যাতে data নষ্ট না হয়। তারপর Actions → Detach volume।</div></details></div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ================= T18 ================= -->
+<section id="t18" class="card">
+  <h2>১৮. EBS Snapshot, Restore ও KMS Encryption</h2>
+  <div class="concept"><b class="t">মূল ধারণা</b>
+    <b>Snapshot</b> হলো volume-এর ওই মুহূর্তের backup। এটা <b>incremental</b> (শুধু পরিবর্তিত block জমা হয়) আর AWS-এর নিয়ন্ত্রিত S3-তে সস্তায় রাখা হয়। Snapshot থেকে নতুন volume বানানো যায়: <b>বড় size-এ</b>, <b>অন্য type-এ</b>, একই region-এর <b>অন্য AZ-এ</b>। Data নিরাপদ রাখতে <b>KMS (Key Management Service)</b> দিয়ে volume ও snapshot encrypt করা যায়।
+  </div>
+
+  <div class="q hot"><p class="qt">🟨 Snapshot থেকে volume বানানোর সময় কী কী বদলানো যায়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Size (<b>শুধু বাড়ানো যায়</b>), Volume type (যেমন Magnetic থেকে gp3), Availability Zone (একই region-এর ভেতরে), আর encryption চালু করা। ভেতরের data সব থাকে।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 Snapshot থেকে volume-এর size কমানো যায়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>না।</b> কমালে data হারানোর ঝুঁকি থাকে, যেমন 1 GB ভরা থাকলে আধা GB-তে আঁটবে না। তাই শুধু সমান বা বড় size নেওয়া যায়।</div></details></div>
+
+  <div class="q hot"><p class="qt">🟨 EBS data encrypt করতে AWS-এর কোন সার্ভিস ব্যবহার হয়?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>AWS KMS (Key Management Service)</b>। Create volume-এর সময় "Encrypt this volume" টিক দিয়ে KMS key বেছে নিতে হয়।</div></details></div>
+
+  <div class="q"><p class="qt">EBS volume অন্য AZ-এ সরানোর উপায় কী?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">Snapshot নাও, তারপর Create volume from snapshot-এ লক্ষ্য AZ বেছে নাও, তারপর সেই AZ-এর instance-এ attach করো।</div></details></div>
+
+  <div class="q"><p class="qt">ক্লাসের ডেমোতে snapshot-এর নাম আর কাজ কী ছিল?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">1 GB volume-এর snapshot, নাম "my-1gb-snap"। State "Completed" হওয়ার পর দেখানো হলো যে এখান থেকে যেকোনো size (যেমন 100 GB), অন্য type বা অন্য AZ-এ volume বানানো যায়, আর আগের ফোল্ডার ও ফাইল সব থাকবে।</div></details></div>
+
+  <div class="q"><p class="qt">আগে থেকে থাকা unencrypted volume কীভাবে encrypted করবে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">সরাসরি encrypt করা যায় না। Snapshot নাও, তারপর হয় encryption চালু করে snapshot copy করো, নয়তো snapshot থেকে encryption চালু করে নতুন volume বানাও। এরপর পুরনোটার জায়গায় নতুন volume লাগাও। চাইলে region-এ "EBS encryption by default" চালু করে রাখা যায়।</div></details></div>
+
+  <div class="fix"><p class="ft">🟥 সংশোধন: Snapshot দিয়ে অন্য region</p>
+    <p><b>ক্লাসে:</b> "এটাকে অন্য রিজিয়নে..." বলে শুরু করে দেখানো হয়েছে অন্য <b>AZ</b>-এ নেওয়া।</p>
+    <p><b>সঠিক:</b> Snapshot থেকে সরাসরি volume বানানো যায় <b>একই region-এর যেকোনো AZ</b>-এ। <b>অন্য region</b>-এ নিতে হলে আগে <b>Copy snapshot</b> দিয়ে snapshot-টা সেই region-এ কপি করতে হবে, তারপর সেখানে volume বানাতে হবে।</p></div>
+
+  <div class="fix"><p class="ft">🟥 সংশোধন: Backup কোথায় থাকে</p>
+    <p><b>ক্লাসে:</b> "ব্যাকআপের জন্য আলাদা কম দামের রিসোর্স আছে"।</p>
+    <p><b>সঠিক:</b> EBS snapshot AWS নিজের নিয়ন্ত্রিত <b>Amazon S3</b>-তে রাখে (তোমার bucket-এ দেখা যায় না)। দীর্ঘদিন রাখার জন্য আরও সস্তা <b>Snapshot Archive</b> tier আছে (প্রায় ৭৫% কম খরচ, তবে ফেরত আনতে ২৪–৭২ ঘণ্টা লাগে)।</p></div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ================= T19 ================= -->
+<section id="t19" class="card">
+  <h2>১৯. ক্লাসের সারসংক্ষেপ ও পরের ক্লাস (VPC)</h2>
+  <div class="concept"><b class="t">মূল ধারণা</b>
+    আজ শেখা হলো: EC2 চালানো, নিজের <b>public key import</b>, Key pair সামলানো (দরকার না থাকলে মুছে ফেলা যায়, কোনো বিল নেই), <b>Security Group</b>-এর Inbound/Outbound filtering, <b>Port ও Ephemeral port</b>, Pricing model, আর <b>EBS</b> (volume, attach, snapshot, encryption)। পরের ক্লাসে <b>VPC</b> (প্রথম অংশ)। Advanced networking পড়ানো হবে কোর্সের শেষে। এরপর storage নিয়ে পুরো একটা ক্লাস হবে।
+  </div>
+
+  <div class="q"><p class="qt">পরের ক্লাসের বিষয় কী? আগে থেকে কী পড়ে রাখা ভালো?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>VPC (Virtual Private Cloud)</b>: Subnet, IP কোথা থেকে আসে, Route Table, Internet Gateway, NACL। EC2 সামলাতে গিয়েই দেখা গেছে network বোঝা আগে দরকার।</div></details></div>
+
+  <div class="q"><p class="qt">Security Group বোঝার জন্য আগে কোন কনসেপ্ট জানা লাগে?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>Port address</b>, কারণ SG rule মূলত protocol, port আর source IP দিয়ে লেখা হয়।</div></details></div>
+
+  <div class="q"><p class="qt">Lab account-এ সমস্যা হলে (যেমন MFA) ছাত্রদের কী পরামর্শ দেওয়া হলো?</p>
+    <details><summary>উত্তর দেখো</summary><div class="ans">সমস্যাটা গ্রুপে শেয়ার করা, যাতে সবাই শিখতে পারে। প্রয়োজনে শিক্ষক screen share করে দেখবেন। ছাত্রদের IAM user-এ full access দেওয়া আছে, তাই ক্লাসের সব ল্যাব নিজে করা যাবে।</div></details></div>
+
+  <div class="fix"><p class="ft">🟥 সংশোধন: "Secret key" আর "VPC"-র নাম</p>
+    <p><b>ক্লাসে:</b> সারসংক্ষেপে বলা হয়েছে "সিক্রেট কি", আর ট্রান্সক্রিপ্টে VPC এসেছে "বিপিসি / জিপিসি" হিসেবে।</p>
+    <p><b>সঠিক:</b> EC2-তে লগইনের জিনিসটা হলো <b>Key Pair</b> (public + private key)। AWS-এ "<b>Secret Access Key</b>" একটা আলাদা জিনিস: IAM user-এর programmatic access-এর (CLI/SDK) চাবি। দুটো গুলিয়ে ফেলো না। আর সঠিক নাম <b>VPC</b> (Virtual Private Cloud)।</p></div>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+<!-- ================= T20 ================= -->
+<section id="t20" class="card cheat">
+  <h2>২০. Quick Revision Cheat Sheet</h2>
+  <h3>Instance ও Launch</h3>
+  <ul>
+    <li>পরীক্ষা MCQ, ল্যাব থেকে প্রশ্ন আসবে না।</li>
+    <li>C = Compute, R = Memory, M = General, T = Burstable, I = Storage, P/G = GPU।</li>
+    <li>AMI = Amazon Machine Image। Username: Windows → Administrator, Ubuntu → ubuntu, Amazon Linux → ec2-user।</li>
+    <li>t3.micro = 2 vCPU, 1 GiB, Free Tier eligible। Instance type-এর সংখ্যা region-ভেদে আলাদা (Mumbai-তে ~847)।</li>
+    <li>Free Tier 750 ঘণ্টা/মাস পুরো <b>account</b> মিলিয়ে (১৫ জুলাই ২০২৫-এর আগের account; নতুন account-এ credit-ভিত্তিক Free Plan)।</li>
+    <li>Stop = compute বিল বন্ধ, EBS বিল চলে। Terminate = সব শেষ। Stop/Start করলে Public IP বদলায়।</li>
+  </ul>
+  <h3>Key Pair</h3>
+  <ul>
+    <li>Public key = তালা (AWS-এ), Private key = চাবি (তোমার কাছে)।</li>
+    <li><code>ssh-keygen -t rsa -b 4096 -m PEM</code> → import করো <b>id_rsa.pub</b>। Windows-এ ED25519 চলে না।</li>
+    <li>Windows password decrypt করতে লাগে <b>private key</b>, launch-এর key pair-এর সাথে মিলতে হবে।</li>
+    <li>Key pair region-ভিত্তিক, বিনামূল্যে।</li>
+  </ul>
+  <h3>Security Group ও Port</h3>
+  <ul>
+    <li>SG = instance-level virtual firewall, <b>stateful</b>, শুধু Allow rule, VPC-র অংশ, বিনামূল্যে।</li>
+    <li>নতুন SG: Inbound <b>সব বন্ধ</b>, Outbound <b>সব খোলা</b>।</li>
+    <li>Stateful: allowed inbound-এর reply-এর জন্য outbound rule লাগে না।</li>
+    <li>NACL = Network Access Control List, subnet-level, <b>stateless</b>, Allow + Deny।</li>
+    <li>Rule বদলালে চলমান (tracked) connection সাথে সাথে কাটে না।</li>
+    <li>Windows-এ ping ডিফল্টে বন্ধ, "ICMPv4 Echo Request" rule চালু করতে হয়।</li>
+    <li>Source অপশন: Anywhere (0.0.0.0/0), Custom IP/CIDR, My IP। Production-এ "All traffic" খোলা নিষেধ।</li>
+    <li>Port: SSH 22, HTTP 80, HTTPS 443, RDP 3389, MySQL 3306, PostgreSQL 5432, MSSQL 1433। ICMP-এ port নেই।</li>
+    <li>Port 0–65535 (মোট 65,536), well-known 0–1023। Ephemeral = client-এর random source port।</li>
+    <li>MAC = Layer 2, IP = Layer 3, Port = Layer 4। IP = বাড়ি, Port = ফ্ল্যাট।</li>
+    <li>Shared Responsibility: SG/OS/data-এর security তোমার দায়িত্ব।</li>
+  </ul>
+  <h3>Pricing</h3>
+  <ul>
+    <li>On-Demand: কমিটমেন্ট নেই, প্রতি সেকেন্ডে বিল (কমপক্ষে ৬০ সেকেন্ড), ছাড় নেই।</li>
+    <li>Standard RI: ১/৩ বছর, <b>~72%</b> পর্যন্ত, বদলানো যায় না। Convertible RI: <b>~66%</b>, exchange করা যায়। RI region বদলায় না।</li>
+    <li>RI পেমেন্ট: All Upfront &gt; Partial &gt; No Upfront (ছাড়ের ক্রম)। ব্যবহার না করলেও বিল আসে।</li>
+    <li>Savings Plans: প্রতি ঘণ্টায় নির্দিষ্ট $ খরচের চুক্তি, ১/৩ বছর। Compute SP (~66%, region/family-মুক্ত, Fargate/Lambda-তেও), EC2 Instance SP (~72%)।</li>
+    <li>Spot: <b>~90%</b> ছাড়, <b>২ মিনিটের নোটিশে</b> ফেরত নেয়, bidding নেই, Spot Block বন্ধ। Test, batch, CI/CD-র জন্য।</li>
+    <li>অন্যান্য: Dedicated Host, Dedicated Instance, Capacity Reservation। EBS-এর বিল আলাদা।</li>
+  </ul>
+  <h3>Storage (EBS)</h3>
+  <ul>
+    <li>EBS = Elastic Block Store, network-attached, persistent, detach/attach করা যায়, snapshot আছে।</li>
+    <li>Instance Store = host-এর ভেতরের disk, stop/terminate-এ data মুছে যায় (reboot-এ থাকে), snapshot নেই।</li>
+    <li>Root volume-এ DeleteOnTermination = <b>Yes</b> (ডিফল্ট)। পরে যোগ করা volume-এ = No।</li>
+    <li>Windows root volume ডিফল্ট 30 GB।</li>
+    <li>SSD: gp3 (3,000 IOPS ও 125 MiB/s baseline), gp2 (পুরনো), gp3a/io2a (Adaptive, ব্যবহৃত storage-এর বিল), io1/io2 (উচ্চ IOPS)। HDD: st1, sc1। Previous gen: Magnetic।</li>
+    <li><b>সবচেয়ে সস্তা = sc1 (Cold HDD)</b>। HDD boot volume হতে পারে না।</li>
+    <li>Volume আর instance একই <b>AZ</b>-এ হতে হবে। Multi-Attach শুধু io1/io2, একই AZ।</li>
+    <li>Windows-এ নতুন disk: Online → Initialize → New Simple Volume → Format → D:।</li>
+    <li>Snapshot: incremental, S3-তে থাকে। Restore-এ size শুধু বাড়ানো যায়, type বদলানো যায়, অন্য AZ-এ নেওয়া যায়। অন্য region = Copy snapshot।</li>
+    <li>Encryption = <b>KMS</b>। Unencrypted থেকে encrypted করতে snapshot → copy/create with encryption।</li>
+    <li>SAN = central storage pool + SAN switch, ফলে High Availability। Shared file: EFS (Linux/NFS), FSx (Windows/SMB ইত্যাদি)। Object: S3।</li>
+  </ul>
+  <h3>পরের ক্লাস</h3>
+  <ul><li>VPC (Virtual Private Cloud): Subnet, Route Table, IGW, NACL।</li></ul>
+  <a class="top" href="#top">↑ উপরে যাও</a>
+</section>
+
+</div>
+</body>
+</html>

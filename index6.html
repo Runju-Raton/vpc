@@ -774,6 +774,292 @@
   <div class="back"><a href="#top" onclick="window.scrollTo(0,0);return false;">↑ উপরে যাও</a></div>
 </section>
 
+<!-- ============ 26 ============ -->
+<section class="topic" id="t26">
+  <h2>26. AWS SAA-C03 MCQ প্র্যাকটিস সেট (৩০টি প্রশ্ন)</h2>
+  <div class="concept"><b class="label">নির্দেশনা</b>
+    নিচে আমাদের প্র্যাকটিস করা ৩টি কুইজের মোট ৩০টি MCQ প্রশ্ন উত্তর ও ব্যাখ্যাসহ দেওয়া হলো। প্রতিটি প্রশ্নের উত্তর প্রথমে নিজে ভেবে তারপর <b>"উত্তর দেখো"</b>-তে ক্লিক করো। প্রিন্ট করার সময় সব উত্তর নিজে থেকেই খুলে যাবে।
+  </div>
+
+  <h3 style="color:#1e3a8a;margin:18px 0 10px">পার্ট ক: Auto Scaling &amp; CloudWatch (১০টি প্রশ্ন)</h3>
+
+  <div class="q"><p class="qt">১. একটি Auto Scaling Group (ASG)-এ যদি আপনি চান গড় CPU utilization সবসময় ৫০%-এর কাছাকাছি থাকুক এবং AWS নিজে থেকেই প্রয়োজন অনুযায়ী ইনস্ট্যান্স সংখ্যা বাড়াক বা কমাক, তাহলে কোন Scaling Policy ব্যবহার করা সবচেয়ে উপযুক্ত?</p>
+    <ul>
+      <li>ক) Simple Scaling Policy</li>
+      <li>খ) Target Tracking Scaling Policy</li>
+      <li>গ) Scheduled Scaling Policy</li>
+      <li>ঘ) Step Scaling Policy</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: Target Tracking Scaling Policy</b><br>ব্যাখ্যা: Target Tracking-এ একটি নির্দিষ্ট লক্ষ্যমাত্রা (যেমন CPU ৫০%) সেট করে দিলে AWS নিজেই সেটি ধরে রাখার জন্য স্কেলিং করে।</div></details></div>
+
+  <div class="q"><p class="qt">২. একটি Auto Scaling Group-এ নতুন AMI এবং পরিবর্তিত Instance Type আপডেট করতে চান। নিচের কোন রিসোর্সটি ব্যবহার করলে ভার্সনিং (versioning) সুবিধা পাওয়া যাবে এবং আগের সেটিংস হারিয়ে না ফেলে পরিবর্তন করা সম্ভব হবে?</p>
+    <ul>
+      <li>ক) Launch Configuration</li>
+      <li>খ) Launch Template</li>
+      <li>গ) AMI Snapshot</li>
+      <li>ঘ) Placement Group</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: Launch Template</b><br>ব্যাখ্যা: Launch Template-এ একাধিক ভার্সন রাখা যায়, যা Launch Configuration-এ সম্ভব নয়।</div></details></div>
+
+  <div class="q"><p class="qt">৩. Auto Scaling Group-এ Cooldown Period-এর মূল কাজ কী?</p>
+    <ul>
+      <li>ক) নতুন ইনস্ট্যান্স চালু হওয়ার পর বুটস্ট্র্যাপ স্ক্রিপ্ট রান করতে সময় দেওয়া</li>
+      <li>খ) একটি স্কেলিং অ্যাক্টিভিটি শেষ হওয়ার পর পরবর্তী স্কেলিং অ্যাক্টিভিটি শুরু করার আগে অপেক্ষা করা</li>
+      <li>গ) আনহেলদি ইনস্ট্যান্সকে টার্মিনেট করার আগে রিকোয়েস্ট শেষ হওয়ার সময় দেওয়া</li>
+      <li>ঘ) CPU লোড কমানোর জন্য ইনস্ট্যান্সের ক্লক স্পিড কমিয়ে দেওয়া</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: একটি স্কেলিং অ্যাক্টিভিটি শেষ হওয়ার পর পরবর্তী স্কেলিং অ্যাক্টিভিটি শুরু করার আগে অপেক্ষা করা</b><br>ব্যাখ্যা: Cooldown Period (ডিফল্ট ৩০০ সেকেন্ড) সিস্টেমকে স্থির হতে সাহায্য করে যাতে ঘনঘন স্কেলিং না হয়।</div></details></div>
+
+  <div class="q exam"><p class="qt">৪. কোনো অ্যাপ্লিকেশন সার্ভারের Memory Utilization বা Disk Space মনিটর করে Auto Scaling ট্রিগার করতে চাইলে কোনটি প্রয়োজন হবে?</p>
+    <ul>
+      <li>ক) ডিফল্ট CloudWatch মেট্রিক ব্যবহার করা</li>
+      <li>খ) EC2-তে CloudWatch Agent ইনস্টল করে Custom Metric পাঠানো</li>
+      <li>গ) Detailed Monitoring চালু করা</li>
+      <li>ঘ) AWS CloudTrail লগ চালু করা</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: EC2-তে CloudWatch Agent ইনস্টল করে Custom Metric পাঠানো</b><br>ব্যাখ্যা: ডিফল্ট CloudWatch মেট্রিক শুধু CPU, Network এবং Disk I/O দেখায়; Memory বা Disk Space দেখায় না।</div></details></div>
+
+  <div class="q"><p class="qt">৫. একটি Auto Scaling Group-এ Minimum capacity = 2, Desired capacity = 4 এবং Maximum capacity = 8 সেট করা আছে। যদি হঠাৎ ট্রাফিক অনেক বেড়ে যায়, তবে ASG সর্বোচ্চ কয়টি EC2 ইনস্ট্যান্স চালু করতে পারবে?</p>
+    <ul>
+      <li>ক) 2টি</li>
+      <li>খ) 4টি</li>
+      <li>গ) 6টি</li>
+      <li>ঘ) 8টি</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: 8টি</b><br>ব্যাখ্যা: Maximum capacity হলো ASG-র সর্বোচ্চ সীমা।</div></details></div>
+
+  <div class="q"><p class="qt">৬. একটি ওয়েব অ্যাপ্লিকেশন Application Load Balancer (ALB)-এর পেছনে চলছে। আপনি চান প্রতিটি ইনস্ট্যান্সে আগত HTTP রিকোয়েস্টের সংখ্যার ওপর ভিত্তি করে স্কেলিং হোক। Target Tracking Scaling Policy-তে কোন মেট্রিকটি নির্বাচন করবেন?</p>
+    <ul>
+      <li>ক) CPUUtilization</li>
+      <li>খ) ALBRequestCountPerTarget</li>
+      <li>গ) NetworkIn</li>
+      <li>ঘ) HealthyHostCount</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: ALBRequestCountPerTarget</b><br>ব্যাখ্যা: প্রতিটি টার্গেট ইনস্ট্যান্সে প্রতি মিনিটে কতটি রিকোয়েস্ট আসছে তা এই মেট্রিকটি মনিটর করে।</div></details></div>
+
+  <div class="q"><p class="qt">৭. একটি ASG-এ Simple Scaling Policy ব্যবহার করা হচ্ছে যেখানে ডিফল্ট Cooldown Period ৩০০ সেকেন্ড (৫ মিনিট)। যদি এই পিরিয়ড চলাকালীন আরেকটি CloudWatch Alarm ট্রিগার হয়, তবে কী ঘটবে?</p>
+    <ul>
+      <li>ক) Cooldown Period শেষ না হওয়া পর্যন্ত নতুন স্কেলিং অ্যাকশনটি উপেক্ষা (ignore) করা হবে</li>
+      <li>খ) সাথে সাথে আরও একটি ইনস্ট্যান্স যুক্ত হবে</li>
+      <li>গ) Cooldown Period রিসেট হয়ে ০ হয়ে যাবে</li>
+      <li>ঘ) আগের স্কেলিং অ্যাকশনটি বাতিল হয়ে যাবে</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: Cooldown Period শেষ না হওয়া পর্যন্ত নতুন স্কেলিং অ্যাকশনটি উপেক্ষা (ignore) করা হবে</b></div></details></div>
+
+  <div class="q"><p class="qt">৮. একটি কোম্পানি প্রতিদিন সকাল ৯টা থেকে সন্ধ্যা ৬টা পর্যন্ত বেশি ট্রাফিক পায় এবং রাতের বেলা ট্রাফিক প্রায় শূন্যে নেমে আসে। এই পরিচিত ও নিয়মিত প্যাটার্নের জন্য সবচেয়ে সাশ্রয়ী স্কেলিং অপশন কোনটি?</p>
+    <ul>
+      <li>ক) Simple Scaling</li>
+      <li>খ) Step Scaling</li>
+      <li>গ) Scheduled Scaling</li>
+      <li>ঘ) Target Tracking Scaling</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: Scheduled Scaling</b><br>ব্যাখ্যা: ট্রাফিকের সময় আগে থেকে জানা থাকলে Scheduled Scaling সবচেয়ে কার্যকর।</div></details></div>
+
+  <div class="q exam"><p class="qt">৯. একটি ASG-এ নতুন লঞ্চ হওয়া EC2 ইনস্ট্যান্সকে বুটস্ট্র্যাপ স্ক্রিপ্ট চালিয়ে প্রস্তুত হতে ৪ মিনিট সময় লাগে। কিন্তু ASG বারবার ২ মিনিটের মাথায় ইনস্ট্যান্সটিকে আনহেলদি (unhealthy) ঘোষণা করে টার্মিনেট করে দিচ্ছে। কোন সেটিংসটি পরিবর্তন করলে এই সমস্যা সমাধান হবে?</p>
+    <ul>
+      <li>ক) Default Cooldown Period বাড়ানো</li>
+      <li>খ) Health Check Grace Period বাড়ানো</li>
+      <li>গ) Deregistration Delay বাড়ানো</li>
+      <li>ঘ) Maximum Capacity বাড়ানো</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: Health Check Grace Period বাড়ানো</b><br>ব্যাখ্যা: নতুন ইনস্ট্যান্স চালু হয়ে রেডি হওয়ার জন্য ASG যতক্ষণ অপেক্ষা করে, তাকে Health Check Grace Period বলে।</div></details></div>
+
+  <div class="q"><p class="qt">১০. কোন Scaling Policy-তে অ্যালার্ম ব্রিচের তীব্রতার (severity) ওপর ভিত্তি করে ভিন্ন ভিন্ন পরিমাণ ইনস্ট্যান্স যুক্ত বা বাদ দেওয়া যায় (যেমন CPU ৭০% হলে ১টি, ৯০% হলে ৩টি)?</p>
+    <ul>
+      <li>ক) Simple Scaling Policy</li>
+      <li>খ) Step Scaling Policy</li>
+      <li>গ) Target Tracking Scaling Policy</li>
+      <li>ঘ) Scheduled Scaling Policy</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: Step Scaling Policy</b></div></details></div>
+
+  <h3 style="color:#1e3a8a;margin:22px 0 10px">পার্ট খ: ELB Advanced Concepts (১০টি প্রশ্ন)</h3>
+
+  <div class="q"><p class="qt">১১. একটি Application Load Balancer (ALB)-এ দুটি Availability Zone (AZ-1 এবং AZ-2) রয়েছে। AZ-1-এ ২টি EC2 ইনস্ট্যান্স এবং AZ-2-তে ৮টি EC2 ইনস্ট্যান্স চলছে। যদি Cross-Zone Load Balancing চালু (enabled) থাকে, তাহলে মোট ট্রাফিকের কত শতাংশ AZ-1-এর প্রতিটি ইনস্ট্যান্স পাবে?</p>
+    <ul>
+      <li>ক) ১০%</li>
+      <li>খ) ২৫%</li>
+      <li>গ) ১২.৫%</li>
+      <li>ঘ) ২০%</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: ১০%</b><br>ব্যাখ্যা: Cross-Zone চালু থাকলে সব AZ-এর মোট ১০টি ইনস্ট্যান্স সমানভাবে ১০% করে ট্রাফিক পাবে।</div></details></div>
+
+  <div class="q"><p class="qt">১২. AWS-এ Network Load Balancer (NLB) এবং Application Load Balancer (ALB)-এর ক্ষেত্রে Cross-Zone Load Balancing-এর ডিফল্ট আচরণ ও খরচের পার্থক্য কোনটি?</p>
+    <ul>
+      <li>ক) দুটোতেই ডিফল্টভাবে বন্ধ থাকে এবং বিনামূল্যে চালু করা যায়</li>
+      <li>খ) ALB-তে ডিফল্টভাবে চালু থাকে (বিনামূল্যে); NLB-তে ডিফল্টভাবে বন্ধ থাকে এবং চালু করলে ইন্টার-AZ ডেটা ট্রান্সফার চার্জ প্রযোজ্য</li>
+      <li>গ) NLB-তে ডিফল্টভাবে চালু থাকে; ALB-তে বন্ধ থাকে</li>
+      <li>ঘ) দুটোতেই ডিফল্টভাবে চালু থাকে এবং চার্জ প্রযোজ্য</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: ALB-তে ডিফল্টভাবে চালু থাকে (বিনামূল্যে); NLB-তে ডিফল্টভাবে বন্ধ থাকে এবং চালু করলে ইন্টার-AZ ডেটা ট্রান্সফার চার্জ প্রযোজ্য</b></div></details></div>
+
+  <div class="q"><p class="qt">১৩. একটি ই-কমার্স ওয়েবসাইটের ব্যবহারকারীদের সেশন ডেটা (যেমন শপিং কার্ট) প্রতিটি EC2 ইনস্ট্যান্সের লোকাল মেমোরিতে সংরক্ষিত থাকে। ব্যবহারকারী যেন প্রতিবার রিকোয়েস্ট পাঠানোর সময় একই EC2 ইনস্ট্যান্সে যান, তা নিশ্চিত করতে ALB-তে কোন ফিচারটি চালু করতে হবে?</p>
+    <ul>
+      <li>ক) Cross-Zone Load Balancing</li>
+      <li>খ) Sticky Sessions (Session Affinity)</li>
+      <li>গ) Deregistration Delay</li>
+      <li>ঘ) Server Name Indication (SNI)</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: Sticky Sessions (Session Affinity)</b></div></details></div>
+
+  <div class="q"><p class="qt">১৪. Application Load Balancer (ALB)-এ Sticky Sessions (Session Affinity) কনফিগার করলে নিচের কোন অসুবিধা বা ঝুঁকিটি তৈরি হতে পারে?</p>
+    <ul>
+      <li>ক) SSL সার্টিফিকেট কাজ করা বন্ধ করে দেয়</li>
+      <li>খ) ব্যাকএন্ড EC2 ইনস্ট্যান্সগুলোর মধ্যে ট্রাফিক বা লোড অসম (imbalanced) হয়ে যেতে পারে</li>
+      <li>গ) Health Check কাজ করে না</li>
+      <li>ঘ) Cross-Zone Load Balancing বন্ধ হয়ে যায়</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: ব্যাকএন্ড EC2 ইনস্ট্যান্সগুলোর মধ্যে ট্রাফিক বা লোড অসম (imbalanced) হয়ে যেতে পারে</b></div></details></div>
+
+  <div class="q"><p class="qt">১৫. ALB-তে কত ধরনের কুকি দিয়ে Sticky Sessions কনফিগার করা যায়?</p>
+    <ul>
+      <li>ক) ১ ধরনের (শুধু Load Balancer-generated)</li>
+      <li>খ) ২ ধরনের (Load Balancer-generated এবং Application-based cookie)</li>
+      <li>গ) ৩ ধরনের</li>
+      <li>ঘ) কুকি ছাড়া শুধু IP দিয়ে হয়</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: ২ ধরনের (Load Balancer-generated এবং Application-based cookie)</b></div></details></div>
+
+  <div class="q"><p class="qt">১৬. একটি কোম্পানি একই Application Load Balancer (ALB)-এর একটি HTTPS (port 443) লিসেনারে একাধিক ভিন্ন ডোমেইনের (যেমন example.com এবং test.org) জন্য আলাদা আলাদা SSL/TLS সার্টিফিকেট যুক্ত করতে চায়। কোন প্রযুক্তি এটি সম্ভব করে?</p>
+    <ul>
+      <li>ক) X-Forwarded-Proto</li>
+      <li>খ) Server Name Indication (SNI)</li>
+      <li>গ) Sticky Sessions</li>
+      <li>ঘ) Deregistration Delay</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: Server Name Indication (SNI)</b></div></details></div>
+
+  <div class="q"><p class="qt">১৭. Server Name Indication (SNI) নিচের কোন লোড ব্যালেন্সারগুলোতে সাপোর্ট করে?</p>
+    <ul>
+      <li>ক) শুধু Classic Load Balancer (CLB)</li>
+      <li>খ) Application Load Balancer (ALB), Network Load Balancer (NLB) এবং CloudFront</li>
+      <li>গ) শুধু Gateway Load Balancer (GWLB)</li>
+      <li>ঘ) সব লোড ব্যালেন্সারেই</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: Application Load Balancer (ALB), Network Load Balancer (NLB) এবং CloudFront</b></div></details></div>
+
+  <div class="q"><p class="qt">১৮. একটি Auto Scaling Group ইনস্ট্যান্স স্কেল-ইন করার সময় একটি EC2 ইনস্ট্যান্স টার্মিনেট করতে যাচ্ছে, যেখানে তখনও কিছু ব্যবহারকারীর লং-রানিং HTTP রিকোয়েস্ট প্রক্রিয়াধীন (in-flight) আছে। কোনো রিকোয়েস্ট যেন মাঝপথে ড্রপ না হয়, তা নিশ্চিত করতে কোন ফিচারটি কাজ করে?</p>
+    <ul>
+      <li>ক) Health Check Grace Period</li>
+      <li>খ) Cooldown Period</li>
+      <li>গ) Deregistration Delay (Connection Draining)</li>
+      <li>ঘ) Sticky Sessions</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: Deregistration Delay (Connection Draining)</b></div></details></div>
+
+  <div class="q"><p class="qt">১৯. Application Load Balancer (ALB)-এ Deregistration Delay-এর ডিফল্ট সময় কত এবং এটি সর্বোচ্চ কত সেকেন্ড পর্যন্ত সেট করা যায়?</p>
+    <ul>
+      <li>ক) ডিফল্ট ৬০ সেকেন্ড, সর্বোচ্চ ১৮০০ সেকেন্ড</li>
+      <li>খ) ডিফল্ট ৩০০ সেকেন্ড (৫ মিনিট), রেঞ্জ ১ থেকে ৩৬০০ সেকেন্ড</li>
+      <li>গ) ডিফল্ট ১২০ সেকেন্ড, সর্বোচ্চ ২৪০০ সেকেন্ড</li>
+      <li>ঘ) ডিফল্ট ৬০০ সেকেন্ড, সর্বোচ্চ ৩৬০০ সেকেন্ড</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: ডিফল্ট ৩০০ সেকেন্ড (৫ মিনিট), রেঞ্জ ১ থেকে ৩৬০০ সেকেন্ড</b></div></details></div>
+
+  <div class="q"><p class="qt">২০. একটি API সার্ভিসের প্রতিটি রিকোয়েস্ট সম্পন্ন হতে মাত্র ১-২ সেকেন্ড সময় লাগে। ডেপ্লয়মেন্ট বা স্কেল-ইন প্রক্রিয়া দ্রুত করার জন্য এবং অপ্রয়োজনীয় অপেক্ষা কমানোর জন্য Deregistration Delay-এর ক্ষেত্রে কী করা উচিত?</p>
+    <ul>
+      <li>ক) Deregistration Delay কমিয়ে ১০-৩০ সেকেন্ডের মতো ছোট মান সেট করা</li>
+      <li>খ) Deregistration Delay বাড়িয়ে ৩৬০০ সেকেন্ড করা</li>
+      <li>গ) Health Check বন্ধ করে দেওয়া</li>
+      <li>ঘ) Cross-Zone Load Balancing বন্ধ করা</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: Deregistration Delay কমিয়ে ১০-৩০ সেকেন্ডের মতো ছোট মান সেট করা</b></div></details></div>
+
+  <h3 style="color:#1e3a8a;margin:22px 0 10px">পার্ট গ: Scalability &amp; ELB Core (১০টি প্রশ্ন)</h3>
+
+  <div class="q"><p class="qt">২১. একটি কোম্পানির ওয়েব অ্যাপ্লিকেশন একটি t3.medium EC2 ইনস্ট্যান্সে চলছে। ট্রাফিক বেড়ে যাওয়ায় তারা ইনস্ট্যান্সটির সাইজ বাড়িয়ে m5.2xlarge-এ আপগ্রেড করল। AWS-এ এই ধরনের স্কেলিংকে কী বলা হয়?</p>
+    <ul>
+      <li>ক) Horizontal Scalability (Scale Out)</li>
+      <li>খ) Vertical Scalability (Scale Up)</li>
+      <li>গ) Elastic Load Balancing</li>
+      <li>ঘ) High Availability</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: Vertical Scalability (Scale Up)</b></div></details></div>
+
+  <div class="q exam"><p class="qt">২২. একটি স্ট্যাটলেস ওয়েব অ্যাপ্লিকেশনের জন্য কোন আর্কিটেকচারটি প্রকৃত High Availability (HA) নিশ্চিত করবে?</p>
+    <ul>
+      <li>ক) একটি বড় ইনস্ট্যান্সের বদলে একটি সিঙ্গেল Availability Zone-এ ৫টি ছোট ইনস্ট্যান্স চালানো</li>
+      <li>খ) অন্তত দুটি ভিন্ন Availability Zone-এ একাধিক EC2 ইনস্ট্যান্স চালিয়ে একটি Load Balancer-এর পেছনে রাখা</li>
+      <li>গ) একটি সিঙ্গেল Availability Zone-এ সবচেয়ে বড় ইনস্ট্যান্স সাইজ ব্যবহার করা</li>
+      <li>ঘ) ইনস্ট্যান্সের নিয়মিত Snapshot নেওয়া</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: অন্তত দুটি ভিন্ন Availability Zone-এ একাধিক EC2 ইনস্ট্যান্স চালিয়ে একটি Load Balancer-এর পেছনে রাখা</b><br>ব্যাখ্যা: একটি AZ ডাউন হলেও অন্য AZ থেকে সেবা চালু রাখতে একাধিক AZ-এ ইনস্ট্যান্স চালানো জরুরি।</div></details></div>
+
+  <div class="q exam"><p class="qt">২৩. একটি Elastic Load Balancer (ELB) যখন কোনো ব্যাকএন্ড EC2 ইনস্ট্যান্সে Health Check পাঠিয়ে বারবার ব্যর্থ (unhealthy) হিসেবে চিহ্নিত করে, তখন ELB কী পদক্ষেপ নেয়?</p>
+    <ul>
+      <li>ক) ইনস্ট্যান্সটি সাথে সাথে টার্মিনেট করে নতুন একটি চালু করে</li>
+      <li>খ) ওই আনহেলদি ইনস্ট্যান্সে নতুন ট্রাফিক পাঠানো বন্ধ করে দেয় এবং বাকি হেলদি ইনস্ট্যান্সে পাঠায়</li>
+      <li>গ) ইনস্ট্যান্সটি রিবুট করে</li>
+      <li>ঘ) Security Group ব্লক করে দেয়</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: ওই আনহেলদি ইনস্ট্যান্সে নতুন ট্রাফিক পাঠানো বন্ধ করে দেয় এবং বাকি হেলদি ইনস্ট্যান্সে পাঠায়</b><br>ব্যাখ্যা: ইনস্ট্যান্স টার্মিনেট ও রিপ্লেস করা ASG-এর কাজ, ELB-এর কাজ শুধু ট্রাফিক রাউট করা।</div></details></div>
+
+  <div class="q"><p class="qt">২৪. আপনাকে একটি মাইক্রোসার্ভিসেস অ্যাপ্লিকেশন ডিজাইন করতে হবে যেখানে <code>example.com/users</code> রিকোয়েস্ট যাবে User Service-এ এবং <code>example.com/orders</code> রিকোয়েস্ট যাবে Order Service-এ। কোন লোড ব্যালেন্সারটি ব্যবহার করবেন?</p>
+    <ul>
+      <li>ক) Network Load Balancer (NLB)</li>
+      <li>খ) Application Load Balancer (ALB)</li>
+      <li>গ) Gateway Load Balancer (GWLB)</li>
+      <li>ঘ) Classic Load Balancer (CLB)</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: Application Load Balancer (ALB)</b></div></details></div>
+
+  <div class="q"><p class="qt">২৫. একটি অনলাইন গেমিং প্ল্যাটফর্মের জন্য প্রতি সেকেন্ডে লাখ লাখ UDP রিকোয়েস্ট হ্যান্ডেল করা, আল্ট্রা-লো ল্যাটেন্সি এবং প্রতিটি Availability Zone-এ একটি করে Static IP অ্যাড্রেস প্রয়োজন। কোন লোড ব্যালেন্সারটি সবচেয়ে উপযুক্ত?</p>
+    <ul>
+      <li>ক) Application Load Balancer (ALB)</li>
+      <li>খ) Network Load Balancer (NLB)</li>
+      <li>গ) Gateway Load Balancer (GWLB)</li>
+      <li>ঘ) Classic Load Balancer (CLB)</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: Network Load Balancer (NLB)</b></div></details></div>
+
+  <div class="q"><p class="qt">২৬. একটি কোম্পানি তাদের VPC-তে প্রবেশ করা সমস্ত নেটওয়ার্ক ট্রাফিক থার্ড-পার্টি ভার্চুয়াল ফায়ারওয়াল এবং Intrusion Detection System (IDS)-এর মাধ্যমে পরীক্ষা (inspect) ও স্কেল করতে চায়। কোন AWS লোড ব্যালেন্সারটি এই কাজের জন্য তৈরি?</p>
+    <ul>
+      <li>ক) Application Load Balancer (ALB)</li>
+      <li>খ) Network Load Balancer (NLB)</li>
+      <li>গ) Gateway Load Balancer (GWLB)</li>
+      <li>ঘ) Classic Load Balancer (CLB)</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: Gateway Load Balancer (GWLB)</b></div></details></div>
+
+  <div class="q"><p class="qt">২৭. একটি ইন্টারনেট-ফেসিং ALB-এর পেছনে প্রাইভেট সাবনেটে কিছু EC2 ইনস্ট্যান্স চলছে। আপনি নিশ্চিত করতে চান যে EC2 ইনস্ট্যান্সগুলোতে সরাসরি কোনো ট্রাফিক না ঢুকে শুধু ALB থেকেই ট্রাফিক আসবে। EC2 ইনস্ট্যান্সের Security Group-এ কী Inbound Rule দেবেন?</p>
+    <ul>
+      <li>ক) Source হিসেবে 0.0.0.0/0 দিয়ে পোর্ট ৮০ অনুমোদন করবেন</li>
+      <li>খ) Source হিসেবে ALB-এর Security Group ID নির্বাচন করে অ্যাপ্লিকেশন পোর্ট অনুমোদন করবেন</li>
+      <li>গ) Source হিসেবে ALB-এর Static IP দেবেন</li>
+      <li>ঘ) NACL-এ Deny rule দেবেন</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: Source হিসেবে ALB-এর Security Group ID নির্বাচন করে অ্যাপ্লিকেশন পোর্ট অনুমোদন করবেন</b></div></details></div>
+
+  <div class="q"><p class="qt">২৮. একটি Application Load Balancer (ALB)-এর পেছনে নিচের কোন রিসোর্সটি Target Group হিসেবে যুক্ত করা যায় না?</p>
+    <ul>
+      <li>ক) EC2 Instance</li>
+      <li>খ) AWS Lambda Function</li>
+      <li>গ) ECS Task</li>
+      <li>ঘ) Amazon S3 Bucket (সরাসরি)</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: Amazon S3 Bucket (সরাসরি)</b></div></details></div>
+
+  <div class="q"><p class="qt">২৯. একটি EC2 ইনস্ট্যান্স ALB-এর পেছনে চলছে। ইনস্ট্যান্সের অ্যাপ্লিকেশন লগে সব রিকোয়েস্টের সোর্স IP হিসেবে ক্লায়েন্টের আসল IP-র বদলে ALB-এর প্রাইভেট IP দেখা যাচ্ছে। ব্যবহারকারীর আসল IP পেতে অ্যাপ্লিকেশনকে কোন HTTP হেডারটি পড়তে হবে?</p>
+    <ul>
+      <li>ক) <code>X-Forwarded-Proto</code></li>
+      <li>খ) <code>X-Forwarded-For</code></li>
+      <li>গ) <code>X-Forwarded-Port</code></li>
+      <li>ঘ) <code>X-Client-IP</code></li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: <code>X-Forwarded-For</code></b></div></details></div>
+
+  <div class="q"><p class="qt">৩০. ALB-তে HTTPS লিসেনারে SSL টার্মিনেশন হওয়ার পর HTTP প্রোটোকলে ব্যাকএন্ড EC2-তে রিকোয়েস্ট পাঠানো হয়। ব্যাকএন্ড অ্যাপ্লিকেশনটি কীভাবে বুঝবে যে মূল ব্যবহারকারী HTTP নাকি HTTPS ব্যবহার করে সংযুক্ত হয়েছেন?</p>
+    <ul>
+      <li>ক) <code>X-Forwarded-For</code> হেডারের মান দেখে</li>
+      <li>খ) <code>X-Forwarded-Proto</code> হেডারের মান দেখে</li>
+      <li>গ) <code>X-Forwarded-Port</code> হেডারের মান দেখে</li>
+      <li>ঘ) User-Agent হেডার দেখে</li>
+    </ul>
+    <details><summary>উত্তর দেখো</summary><div class="ans"><b>সঠিক উত্তর: <code>X-Forwarded-Proto</code> হেডারের মান দেখে</b></div></details></div>
+
+  <div class="back"><a href="#top" onclick="window.scrollTo(0,0);return false;">↑ উপরে যাও</a></div>
+</section>
+
 </div>
 </body>
 <script>
